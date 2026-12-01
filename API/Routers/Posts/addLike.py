@@ -1,7 +1,7 @@
 from Database.Conn.posts import connect_database, poolPost 
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
-from API.Schemas.Posts.like import idPostSchema
+from Schemas.Posts.like import idPostSchema
 router = APIRouter()
 @router.post('/addLike')
 def addLike(data: idPostSchema, request: Request):
