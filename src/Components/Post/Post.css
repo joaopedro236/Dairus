@@ -2,19 +2,21 @@
 .post {
     width: 100%;
     min-width: 0;
-    padding: 20px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 14px;
     background: #ffffff;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
-    color: #1c1c1c;
-    transition: border-color 0.2s ease;
+    color: #1a1a1b;
+    overflow: hidden;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .post:hover {
-    border-color: #c8cdd4;
+    border-color: #d1d5db;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
 }
 
 .post header {
@@ -25,12 +27,13 @@
 }
 
 .post header img {
-    width: 36px;
-    height: 36px;
-    flex: 0 0 36px;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 50%;
     object-fit: cover;
     object-position: center;
-    border-radius: 50%;
+    background: #f1f2f3;
     border: 1px solid #e5e7eb;
 }
 
@@ -39,26 +42,37 @@
     color: #57606a;
     font-size: 13px;
     font-weight: 600;
+    line-height: 1.4;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+.post > div:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
 .post h1 {
     margin: 0;
-    color: #1c1c1c;
-    font-size: 18px;
-    font-weight: 650;
-    line-height: 1.4;
+    color: #1a1a1b;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.35px;
     overflow-wrap: anywhere;
 }
 
-.post h1 + p,
-.post .text-gray.text-sm {
-    margin: 0;
+.post .text-gray {
     color: #57606a;
+}
+
+.post > div:nth-child(2) > p {
+    margin: 0;
     font-size: 14px;
-    line-height: 1.6;
+    line-height: 1.65;
+    color: #42464d;
     overflow-wrap: anywhere;
 }
 
@@ -71,20 +85,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #f0f0f0;
-    border-radius: 8px;
+    background: #f6f7f8;
+    border: 1px solid #f0f0f0;
+    border-radius: 10px;
     isolation: isolate;
 }
 
 .post-image-blur {
     position: absolute;
-    inset: -20px;
+    inset: -25px;
     z-index: -1;
     background-position: center;
     background-size: cover;
-    filter: blur(25px) saturate(0.7);
-    opacity: 0.45;
-    transform: scale(1.1);
+    filter: blur(30px) saturate(0.65);
+    opacity: 0.4;
+    transform: scale(1.15);
 }
 
 .post-image-original {
@@ -94,6 +109,7 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+    object-position: center;
 }
 
 .likes {
@@ -101,39 +117,58 @@
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: auto;
-    padding-top: 12px;
+    margin-top: 2px;
+    padding-top: 13px;
     border-top: 1px solid #f0f0f0;
 }
 
 .likes > div {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 7px;
-    min-height: 34px;
-    padding: 6px 12px;
+    min-height: 36px;
+    padding: 7px 13px;
     border-radius: 20px;
-    color: #57606a;
     background: #f6f7f8;
+    color: #57606a;
     font-size: 13px;
-    font-weight: 600;
-    transition: background 0.2s ease, color 0.2s ease;
+    font-weight: 650;
+    cursor: pointer;
+    user-select: none;
+    transition: background 0.18s ease, color 0.18s ease;
 }
 
 .likes > div:hover {
     background: #e9ebed;
-    color: #1c1c1c;
+    color: #1a1a1b;
+}
+
+.likes > div:active {
+    background: #dfe2e5;
 }
 
 .likes svg {
     width: 17px;
     height: 17px;
     flex-shrink: 0;
+    stroke-width: 2;
 }
 
 .likes p {
     margin: 0;
+    line-height: 1;
+    font-size: 13px;
+}
+
+@media (min-width: 1100px) {
+    .post {
+        padding: 20px;
+    }
+
+    .post-image-container {
+        height: 480px;
+    }
 }
 
 @media (max-width: 650px) {
@@ -143,19 +178,39 @@
         border-radius: 10px;
     }
 
+    .post header img {
+        width: 34px;
+        height: 34px;
+        flex-basis: 34px;
+    }
+
     .post h1 {
-        font-size: 16px;
+        font-size: 17px;
+    }
+
+    .post > div:nth-child(2) > p {
+        font-size: 13px;
     }
 
     .post-image-container {
-        height: 350px;
+        height: 340px;
+        border-radius: 8px;
     }
 
     .likes {
         gap: 6px;
+        padding-top: 10px;
     }
 
     .likes > div {
-        padding: 6px 10px;
+        min-height: 34px;
+        padding: 6px 11px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .post,
+    .likes > div {
+        transition: none;
     }
 }
