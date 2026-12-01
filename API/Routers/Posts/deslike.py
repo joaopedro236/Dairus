@@ -2,7 +2,7 @@ from Database.Conn.posts import connect_database, poolPost
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
 from Schemas.Posts.like import idPostSchema
-from uuid import UUID
+
 router = APIRouter()
 @router.post('/deslike')
 def deslike(data: idPostSchema, request: Request):
@@ -12,23 +12,23 @@ def deslike(data: idPostSchema, request: Request):
         session_token = request.cookies.get("user_session_token")
         if not session_token:
             return {"Status": False, "Message": "Don't have an account"}
-        session_token = UUID(session_token)
+        
         conn, cursor = connect_database()
         cursor.execute("""
             UPDATE "Posts"
             SET
                 deslikes = CASE
-                    WHEN disliked_by_user_session_token = %s THEN GREATEST(deslikes - 1, 0)
+                    WHEN disliked_by_user_session_token = %s::uuid THEN GREATEST(deslikes - 1, 0)
                     ELSE deslikes + 1
                 END,
                 disliked_by_user_session_token = CASE
-                    WHEN disliked_by_user_session_token = %s THEN NULL
-                    ELSE %s
+                    WHEN disliked_by_user_session_token = %s::uuid THEN NULL
+                    ELSE %s::uuid
                 END
             WHERE id = %s
             AND (
                 disliked_by_user_session_token IS NULL
-                OR disliked_by_user_session_token = %s
+                OR disliked_by_user_session_token = %s::uuid
             )
             RETURNING deslikes, disliked_by_user_session_token IS NOT NULL
         """, (
