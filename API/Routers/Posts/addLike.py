@@ -15,11 +15,11 @@ def addLike(data: idPostSchema, request: Request):
         cursor.execute("""
             UPDATE "Posts"
             SET
-                "Likes" = "Likes" + 1,
+                likes = likes + 1,
                 liked_by_user_session_token = %s
             WHERE id = %s
             AND liked_by_user_session_token IS NULL
-            RETURNING "Likes"
+            RETURNING likes
         """, (session_token, data.post_id))
 
         result = cursor.fetchone()
