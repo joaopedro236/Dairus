@@ -42,7 +42,7 @@ def getPosts():
                 "deslikes": row[5],
                 "viewsQuantity": row[6],
                 "name": row[7],
-                "user_image_url": row[8]
+                "image_url": row[8]
             }
             posts.append(post)
         response = {"Status":True, "posts":posts}
