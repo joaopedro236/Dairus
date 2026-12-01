@@ -2,6 +2,7 @@ from Database.Conn.posts import connect_database, poolPost
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
 from Schemas.Posts.like import idPostSchema
+from uuid import UUID
 router = APIRouter()
 @router.post('/deslike')
 def deslike(data: idPostSchema, request: Request):
@@ -11,6 +12,7 @@ def deslike(data: idPostSchema, request: Request):
         session_token = request.cookies.get("user_session_token")
         if not session_token:
             return {"Status": False, "Message": "Don't have an account"}
+        session_token = UUID(session_token)
         conn, cursor = connect_database()
         cursor.execute("""
             UPDATE "Posts"
