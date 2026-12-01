@@ -1,7 +1,7 @@
 from Database.Conn.posts import connect_database, poolPost 
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
-from Schemas.Posts.addLike import idPostSchema
+from API.Schemas.Posts.like import idPostSchema
 router = APIRouter()
 @router.post('/addLike')
 def addLike(data: idPostSchema, request: Request):
@@ -15,12 +15,27 @@ def addLike(data: idPostSchema, request: Request):
         cursor.execute("""
             UPDATE "Posts"
             SET
-                likes = likes + 1,
-                liked_by_user_session_token = %s
+                likes = CASE
+                    WHEN liked_by_user_session_token = %s THEN GREATEST(likes - 1, 0)
+                    ELSE likes + 1
+                END,
+                liked_by_user_session_token = CASE
+                    WHEN liked_by_user_session_token = %s THEN NULL
+                    ELSE %s
+                END
             WHERE id = %s
-            AND liked_by_user_session_token IS NULL
-            RETURNING likes
-        """, (session_token, data.post_id))
+            AND (
+                liked_by_user_session_token IS NULL
+                OR liked_by_user_session_token = %s
+            )
+            RETURNING likes, liked_by_user_session_token IS NOT NULL
+        """, (
+            session_token,
+            session_token,
+            session_token,
+            data.post_id,
+            session_token,
+        ))
 
         result = cursor.fetchone()
 
@@ -29,12 +44,14 @@ def addLike(data: idPostSchema, request: Request):
         if result:
             return {
                 "Status": True,
-                "message": "Like adicionado!"
+                "message": "Like atualizado!",
+                "likes": result[0],
+                "liked": result[1],
             }
 
         return {
             "Status": False,
-            "message": "Você já curtiu esse post ou ele não existe."
+            "message": "Não foi possível atualizar o like desse post."
         }
     except Exception as e:
         return {"Status": False, 'Error': str(e)}

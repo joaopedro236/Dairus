@@ -1,26 +1,43 @@
 import './Post.css'
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
+import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useState } from "react";
 
 export default function Post({ info, setErrorMessage }) {
     const [likes, setLikes] = useState(info?.likes || 0);
+    const [deslikes, setDeslikes] = useState(info?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
+    const [deslikeLoading, setDeslikeLoading] = useState(false);
 
     useEffect(() => {
         setLikes(info?.likes || 0);
     }, [info?.likes]);
 
+    useEffect(() => {
+        setDeslikes(info?.deslikes || 0);
+    }, [info?.deslikes]);
     const addLike = async  () => {
         if (likeLoading || !info?.id) return;
 
         setLikeLoading(true);
         const result = await addLikeRequisition(setErrorMessage, info.id);
 
-        if (result?.Status) {
-            setLikes((currentLikes) => currentLikes + 1);
+        if (result?.Status && Number.isInteger(result.likes)) {
+            setLikes(result.likes);
         }
         setLikeLoading(false);
+    }
+    const desLike = async  () => {
+        if (deslikeLoading || !info?.id) return;
+
+        setDeslikeLoading(true);
+        const result = await deslikesRequisition(setErrorMessage, info.id);
+
+        if (result?.Status && Number.isInteger(result.deslikes)) {
+            setDeslikes(result.deslikes);
+        }
+        setDeslikeLoading(false);
     }
     return (
         <>
@@ -63,7 +80,7 @@ export default function Post({ info, setErrorMessage }) {
                 <div className="likes flex flex-wrap gap-3 items-center">
                     <div
 
-                        title="Quantidade de gostei"
+                        title="Curtir ou remover curtida"
                         className="cursor-pointer flex flex-wrap gap-2 items-center"
                         onClick={addLike}
                         aria-disabled={likeLoading}
@@ -87,8 +104,9 @@ export default function Post({ info, setErrorMessage }) {
                         <p>{likes}</p>
                     </div>
                     <div
-
-                        title="Quantidade de não gostei"
+                        onClick={desLike}
+                        aria-disabled={deslikeLoading}
+                        title="Descurtir ou remover deslike"
                         className="cursor-pointer flex flex-wrap gap-2 items-center"
                     >
                         <svg
@@ -105,7 +123,7 @@ export default function Post({ info, setErrorMessage }) {
                             <path d="M17 14V2" />
                             <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L11 22a3 3 0 0 1-2-3.88Z" />
                         </svg>
-                        <p>{info?.deslikes}</p>
+                        <p>{deslikes}</p>
                     </div>
                     <div title='Quantidade de views' className='cursor-pointer flex flex-wrap gap-2 items-center '>
                         <svg

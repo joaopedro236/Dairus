@@ -16,7 +16,11 @@ export default async function addLikeRequisition(setErrorMessage, idPost) {
         if (data?.Status === false && data?.message) {
             setErrorMessage(data.message)
         }
-        return {'Status': data?.Status}
+        return {
+            Status: data?.Status,
+            likes: data?.likes,
+            liked: data?.liked
+        }
     }catch(error) {
         setErrorMessage(error)
     }
