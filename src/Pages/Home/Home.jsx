@@ -4,7 +4,12 @@ export default function Home({postsInformations }){
     return (
         <>
         <section className="home flex flex-col gap-5">
-            <Post info={postsInformations}/>
+            {postsInformations?.map((post, index) => (
+                <Post
+                    key={post.id || index}
+                    info={post}
+                />
+            ))}
         </section>
         </>
     )
