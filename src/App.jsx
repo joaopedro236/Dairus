@@ -11,10 +11,13 @@ import checkUserRequisition from "./Requisitions/checkUser";
 import Profile from "./Pages/Profile/Profile";
 import Alert from "./Components/Alert/Alert";
 import CreatePost from "./Pages/CreatePost/createPost";
+import Home from "./Pages/Home/Home";
+import getPostRequisition from "./Requisitions/getPosts";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
   const [loading, setLoading] = useState(false);
+  const [posts, setPosts] = useState([])
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
   useEffect(() => {
@@ -23,6 +26,7 @@ function App() {
   useEffect(() => {
     if (accountExists){
         getUserRequisition(setUserInformations, setErrorMessage);
+        getPostRequisition(setErrorMessage, setPosts)
     }
   }, [accountExists]);
   useEffect(() => {
@@ -70,6 +74,7 @@ function App() {
         />
       </section>
       <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
+        <Home postsInformations={posts}/>
         <Navbar userInformations={userInformations} setSection={setSection} />
         <Profile  userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage}/>
         <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading}/>
