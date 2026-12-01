@@ -17,6 +17,7 @@ def getUser(request: Request):
         cursor.execute(
             """
     SELECT
+            p.id,
         u.name,
         u.description,
         u.image_url,
@@ -40,18 +41,18 @@ def getUser(request: Request):
         if not response:
             return {"Status": False, "Message": "User not found"}
         posts = [
-            {"title": row[6], "description": row[7], "post_image_url": row[8], 'likes': row[9], 'deslikes': row[10], 'viewsQuantity': row[11]}
+            {"id": row[0], "title": row[7], "description": row[8], "post_image_url": row[9], 'likes': row[10], 'deslikes': row[11], 'viewsQuantity': row[12]}
             for row in response
-            if row[6] is not None
+            if row[7] is not None
         ]
         return {
             "Status": True,
-            "name": response[0][0],
-            "description": response[0][1],
-            "image_url": response[0][2],
-            "followersQuantity": response[0][3],
-            "followingQuantity": response[0][4],
-            "postsQuantity": response[0][5],
+            "name": response[0][1],
+            "description": response[0][2],
+            "image_url": response[0][3],
+            "followersQuantity": response[0][4],
+            "followingQuantity": response[0][5],
+            "postsQuantity": response[0][6],
             "posts": posts,
         }
     except Exception as e:

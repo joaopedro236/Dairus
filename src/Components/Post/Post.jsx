@@ -1,7 +1,27 @@
 import './Post.css'
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
+import addLikeRequisition from '../../Requisitions/addLikeRequisition';
+import { useEffect, useState } from "react";
 
-export default function Post({ info }) {
+export default function Post({ info, setErrorMessage }) {
+    const [likes, setLikes] = useState(info?.likes || 0);
+    const [likeLoading, setLikeLoading] = useState(false);
+
+    useEffect(() => {
+        setLikes(info?.likes || 0);
+    }, [info?.likes]);
+
+    const addLike = async  () => {
+        if (likeLoading || !info?.id) return;
+
+        setLikeLoading(true);
+        const result = await addLikeRequisition(setErrorMessage, info.id);
+
+        if (result?.Status) {
+            setLikes((currentLikes) => currentLikes + 1);
+        }
+        setLikeLoading(false);
+    }
     return (
         <>
             <section className="post flex flex-col w-full gap-4">
@@ -45,6 +65,8 @@ export default function Post({ info }) {
 
                         title="Quantidade de gostei"
                         className="cursor-pointer flex flex-wrap gap-2 items-center"
+                        onClick={addLike}
+                        aria-disabled={likeLoading}
 
                     >
                         <svg
@@ -62,7 +84,7 @@ export default function Post({ info }) {
                             <path d="M7 10v12" />
                             <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L13 2a3 3 0 0 1 2 3.88Z" />
                         </svg>
-                        <p>{info?.likes}</p>
+                        <p>{likes}</p>
                     </div>
                     <div
 
@@ -85,7 +107,7 @@ export default function Post({ info }) {
                         </svg>
                         <p>{info?.deslikes}</p>
                     </div>
-                    <div  title='Quantidade de views' className='cursor-pointer flex flex-wrap gap-2 items-center '>
+                    <div title='Quantidade de views' className='cursor-pointer flex flex-wrap gap-2 items-center '>
                         <svg
                             xmlns="http://www.w3.org/2000/svg"
                             width="19"
@@ -98,8 +120,8 @@ export default function Post({ info }) {
                             strokeLinejoin="round"
                         >
                             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
-                                <circle cx="12" cy="12" r="3" />
-                            </svg>
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
                         <p>{info?.viewsQuantity}</p>
                     </div>
                 </div>

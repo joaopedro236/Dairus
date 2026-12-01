@@ -1,6 +1,6 @@
 import './home.css'
 import Post from '../../Components/Post/Post'
-export default function Home({postsInformations }){
+export default function Home({postsInformations, setErrorMessage }){
     return (
         <>
         <section className="home flex flex-col gap-5">
@@ -11,6 +11,7 @@ export default function Home({postsInformations }){
                 <Post
                     key={post.id || index}
                     info={post}
+                    setErrorMessage={setErrorMessage}
                 />
             ))}
             </div> 

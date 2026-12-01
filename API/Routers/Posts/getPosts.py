@@ -17,6 +17,7 @@ def getPosts():
         connPosts, cursorPosts = connect_database()
         cursorPosts.execute("""
             SELECT
+                p.id,
                 p.title,
                 p.description,
                 p.image_url,
@@ -34,15 +35,16 @@ def getPosts():
         posts = []
         for row in results:
             post = {
-                "title": row[0],
-                "description": row[1],
-                "post_image_url": row[2],
-                "session_token": row[3],
-                "likes": row[4],
-                "deslikes": row[5],
-                "viewsQuantity": row[6],
-                "name": row[7],
-                "image_url": row[8]
+                "id": row[0],
+                "title": row[1],
+                "description": row[2],
+                "post_image_url": row[3],
+                "session_token": row[4],
+                "likes": row[5],
+                "deslikes": row[6],
+                "viewsQuantity": row[7],
+                "name": row[8],
+                "image_url": row[9]
             }
             posts.append(post)
         response = {"Status":True, "posts":posts}

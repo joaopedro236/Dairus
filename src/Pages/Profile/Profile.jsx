@@ -57,6 +57,7 @@
               <Post
                 key={index}
                 info={post}
+                setErrorMessage={setErrorMessage}
               />
             ))}
           </div>

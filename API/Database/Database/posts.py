@@ -15,7 +15,9 @@ def database():
 
             Likes INTEGER NOT NULL DEFAULT 0,
             Deslikes INTEGER NOT NULL DEFAULT 0,
-            "viewsQuantity" INTEGER NOT NULL DEFAULT 0
+            "viewsQuantity" INTEGER NOT NULL DEFAULT 0,
+            liked_by_user_session_token UUID DEFAULT null,
+            disliked_by_user_session_token UUID DEFAULT null
         )""")
         conn.commit()
     except Exception:
