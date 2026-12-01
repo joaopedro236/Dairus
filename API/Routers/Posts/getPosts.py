@@ -16,9 +16,19 @@ def getPosts():
     try:
         connPosts, cursorPosts = connect_database()
         cursorPosts.execute("""
-        select p.title, p.description, p.image_url, p.session_token, p.'Likes', p.'Deslikes',  p."viewsQuantity", u.name, u.image_url
-        from posts p
-        left join users u on p.session_token = u.session_token
+            SELECT
+                p.title,
+                p.description,
+                p.image_url,
+                p.session_token,
+                p.likes,
+                p.deslikes,
+                p."viewsQuantity",
+                u.name,
+                u.image_url
+            FROM "Posts" p
+            LEFT JOIN users u
+                ON p.session_token = u.session_token
         """)
         results = cursorPosts.fetchall()
         posts = []
