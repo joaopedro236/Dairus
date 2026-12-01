@@ -17,8 +17,6 @@ async def AuthMiddleware(request: Request, call_next):
         return await call_next(request)
 
     path = request.url.path.rstrip("/") or "/"
-    if path in {"/redoc", "/openapi.json"}:
-        return JSONResponse(status_code=404, content={"detail": "Not Found"})
     if (request.method, path) in PUBLIC_ROUTES:
         return await call_next(request)
 
