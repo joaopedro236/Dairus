@@ -1,9 +1,9 @@
 import './home.css'
 import Post from '../../Components/Post/Post'
-export default function Home({postsInformations, setErrorMessage }){
+export default function Home({postsInformations, setErrorMessage, section }){
     return (
         <>
-        <section className="home flex flex-col gap-5">
+        <section className={`home ${section === 'Home' ? 'flex' : 'hidden'} flex-col gap-5`}>
             <div className="posts">
 
             

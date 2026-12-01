@@ -74,7 +74,7 @@ function App() {
         />
       </section>
       <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
-        <Home postsInformations={posts} setErrorMessage={setErrorMessage}/>
+        <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage}/>
         <Navbar userInformations={userInformations} setSection={setSection} />
         <Profile  userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage}/>
         <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading}/>
