@@ -25,6 +25,7 @@ function App() {
   }, []);
   useEffect(() => {
     if (accountExists){
+      setSection("home");
         getUserRequisition(setUserInformations, setErrorMessage);
         getPostRequisition(setErrorMessage, setPosts)
     }

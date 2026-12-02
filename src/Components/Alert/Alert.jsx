@@ -2,7 +2,6 @@ import "./alert.css";
 import { useEffect } from "react";
 export default function Alert({ setErrorMessage, errorMessage }) {
   useEffect (() => {
-    console.log("Mensagem recebida:", errorMessage);
 
       if (!errorMessage) return;
 
