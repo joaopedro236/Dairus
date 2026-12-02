@@ -90,6 +90,17 @@ export default function Navbar({ userInformations, setSection }) {
                 →
               </span>
             </a>
+            <a
+              onClick={() => {
+                setIsMenuOpen(false);
+                setSection("LikedOrDeslikedPosts");
+              }}
+            >
+              <span>Seus likes e deslikes</span>
+              <span className="navbar-navigation-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
           </nav>
         </div>
       </div>

@@ -1,0 +1,120 @@
+.liked-or-disliked {
+    width: 100%;
+    min-height: 100vh;
+    flex-direction: column;
+    gap: 24px;
+    padding: 35px 20px;
+    background: #f4f5f9;
+}
+
+.liked-or-disliked > h1 {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    color: #1a1a1b;
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.liked-post-type-filter {
+    display: flex;
+    width: 100%;
+    max-width: 1100px;
+    margin: -10px auto 0;
+    flex-direction: column;
+    gap: 7px;
+    color: #42464d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.liked-post-type-filter select {
+    width: 100%;
+    max-width: 360px;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1b;
+    font: inherit;
+    font-weight: 400;
+}
+
+.liked-post-type-filter select:focus {
+    border-color: #6474e5;
+    outline: 2px solid rgba(100, 116, 229, 0.2);
+}
+
+.liked-post-groups {
+    display: grid;
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+    gap: 28px;
+}
+
+.liked-post-group {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.liked-post-group h2 {
+    margin: 0;
+    color: #1a1a1b;
+    font-size: 19px;
+    font-weight: 650;
+}
+
+.liked-post-filter {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #42464d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.liked-post-filter input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+    color: #1a1a1b;
+    font: inherit;
+    font-weight: 400;
+}
+
+.liked-post-filter input:focus {
+    border-color: #6474e5;
+    outline: 2px solid rgba(100, 116, 229, 0.2);
+}
+
+.liked-post-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+}
+
+.liked-post-empty {
+    margin: 0;
+    padding: 18px;
+    border: 1px dashed #cbd0d8;
+    border-radius: 10px;
+    color: #57606a;
+    text-align: center;
+}
+
+@media (max-width: 650px) {
+    .liked-or-disliked {
+        padding: 20px 10px;
+    }
+
+    .liked-or-disliked > h1 {
+        font-size: 21px;
+    }
+}

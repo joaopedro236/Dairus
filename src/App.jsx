@@ -13,6 +13,7 @@ import Alert from "./Components/Alert/Alert";
 import CreatePost from "./Pages/CreatePost/createPost";
 import Home from "./Pages/Home/Home";
 import getPostRequisition from "./Requisitions/getPosts";
+import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -76,6 +77,7 @@ function App() {
       </section>
       <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
         <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage}/>
+        <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage}/>
         <Navbar userInformations={userInformations} setSection={setSection} />
         <Profile  userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage}/>
         <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading}/>
