@@ -25,19 +25,21 @@ def getLikedPost(request: Request):
                 u.image_url,
 
                 CASE
-                    WHEN p.liked_by_user_session_token = %s THEN TRUE
+                    WHEN %s::uuid = ANY(p.liked_by_user_session_token)
+                    THEN TRUE
                     ELSE FALSE
                 END AS user_liked,
 
                 CASE
-                    WHEN p.disliked_by_user_session_token = %s THEN TRUE
+                    WHEN %s::uuid = ANY(p.disliked_by_user_session_token)
+                    THEN TRUE
                     ELSE FALSE
                 END AS user_disliked
 
             FROM "Posts" p
 
             LEFT JOIN users u
-                ON p.session_token = u.session_token 
+                ON p.session_token = u.session_token
         """, (session_token, session_token))
 
         posts = cursor.fetchall()
