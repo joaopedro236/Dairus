@@ -14,6 +14,7 @@ import CreatePost from "./Pages/CreatePost/createPost";
 import Home from "./Pages/Home/Home";
 import getPostRequisition from "./Requisitions/getPosts";
 import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
+import Accessibility from "./Components/Accessibility/Accessibility";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -21,14 +22,15 @@ function App() {
   const [posts, setPosts] = useState([])
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
+  const [selectedPosts, setSelectedPosts] = useState(null);
   useEffect(() => {
     checkUserRequisition({ setAccountExists, setLoading, setErrorMessage });
   }, []);
   useEffect(() => {
-    if (accountExists){
+    if (accountExists) {
       setSection("Home");
-        getUserRequisition(setUserInformations, setErrorMessage);
-        getPostRequisition(setErrorMessage, setPosts)
+      getUserRequisition(setUserInformations, setErrorMessage);
+      getPostRequisition(setErrorMessage, setPosts)
     }
   }, [accountExists]);
   useEffect(() => {
@@ -57,11 +59,12 @@ function App() {
       document.body.style.paddingTop = "";
     };
   }, [accountExists]);
-  
+
   return (
     <>
+      <Accessibility />
       <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
-      
+
       {loading && <Loading />}
       <section className={`${!accountExists ? "flex" : "hidden"}`}>
         <CreateAccount
@@ -76,11 +79,11 @@ function App() {
         />
       </section>
       <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
-        <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage}/>
-        <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage}/>
+        <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+        <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <Navbar userInformations={userInformations} setSection={setSection} />
-        <Profile  userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage}/>
-        <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading}/>
+        <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+        <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
       </main>
     </>
   );

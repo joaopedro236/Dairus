@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@accesspath/core": "^0.1.5",
+    "@accesspath/react": "^0.1.5",
     "@react-oauth/google": "^0.13.5",
     "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",

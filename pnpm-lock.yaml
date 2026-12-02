@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@accesspath/core':
+        specifier: ^0.1.5
+        version: 0.1.5
+      '@accesspath/react':
+        specifier: ^0.1.5
+        version: 0.1.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@react-oauth/google':
         specifier: ^0.13.5
         version: 0.13.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -47,6 +53,15 @@ importers:
         version: 8.3.8(jiti@2.7.0)
 
 packages:
+
+  '@accesspath/core@0.1.5':
+    resolution: {integrity: sha512-N9mX0eWu2QiNzfMh7rFkPpvEu0ea48q2ZEecrC6jTObhqZeHtUBTJGlAD5SIDjRDYFlZ++G99hkUZiKtMwzQcg==}
+
+  '@accesspath/react@0.1.5':
+    resolution: {integrity: sha512-QtsmxMg8oPPXWh0iKjAw4V4XpkCdrNBbd8rkrlM+wfVaPS5Rb0jOc7ppOjcEPaGuoiyvGesTG4CnnrmwlI2TMQ==}
+    peerDependencies:
+      react: '>=18'
+      react-dom: '>=18'
 
   '@emnapi/core@2.0.0-beta.2':
     resolution: {integrity: sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==}
@@ -667,6 +682,14 @@ packages:
     resolution: {integrity: sha512-Bq0B+ixT/DMyG8kgX2xWcI5jUvCwqrMxSFam7m0lAf78nf04hv6lNCsyLYdyYTrCVMqNDY/206K7eExYCeSyUQ==}
 
 snapshots:
+
+  '@accesspath/core@0.1.5': {}
+
+  '@accesspath/react@0.1.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+    dependencies:
+      '@accesspath/core': 0.1.5
+      react: 19.3.1
+      react-dom: 19.3.1(react@19.3.1)
 
   '@emnapi/core@2.0.0-beta.2':
     dependencies:

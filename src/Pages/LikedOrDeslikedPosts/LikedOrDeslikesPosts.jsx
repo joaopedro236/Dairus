@@ -13,7 +13,7 @@ function filterPosts(posts, filter) {
     );
 }
 
-export default function LikedOrDislikedPosts({ section, setErrorMessage }) {
+export default function LikedOrDislikedPosts({ section, setErrorMessage, setSelectedPosts,setSection, selectedPosts }) {
     const [likedPosts, setLikedPosts] = useState([]);
     const [deslikedPosts, setDeslikedPosts] = useState([]);
     const [likedFilter, setLikedFilter] = useState("");
@@ -79,7 +79,10 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage }) {
                                     <Post
                                         key={post.id || `${group.id}-${index}`}
                                         info={post}
+                                        setSection={setSection}
                                         setErrorMessage={setErrorMessage}
+                                        setSelectedPosts={setSelectedPosts}
+                                        selectedPosts={selectedPosts}
                                     />
                                 ))}
                             </div>

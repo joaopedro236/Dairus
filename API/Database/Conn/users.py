@@ -6,13 +6,18 @@ from psycopg2.pool import ThreadedConnectionPool
 load_dotenv(encoding="utf-8")
 poolUser = ThreadedConnectionPool(
     minconn=1,
-    maxconn=30,
+    maxconn=10,
     host=os.getenv("DB_HOST"),
     port=os.getenv("DB_PORT"),
     dbname=os.getenv("DB_NAME"),
     user=os.getenv("DB_USER"),
     password=os.getenv("DB_PASSWORD"),
     sslmode=os.getenv("DB_SSLMODE"),
+    connect_timeout=10,
+    keepalives=1,
+    keepalives_idle=30,
+    keepalives_interval=10,
+    keepalives_count=5,
 )
 
 

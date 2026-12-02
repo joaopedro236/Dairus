@@ -1,0 +1,128 @@
+import './postsActive.css';
+import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
+import addLikeRequisition from '../../Requisitions/addLikeRequisition';
+import deslikesRequisition from '../../Requisitions/deslikeRequisition';
+import { useEffect, useState } from "react";
+
+export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
+    const [likes, setLikes] = useState(selectedPosts?.likes || 0);
+    const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
+    const [likeLoading, setLikeLoading] = useState(false);
+    const [deslikeLoading, setDeslikeLoading] = useState(false);
+
+    useEffect(() => {
+        setLikes(selectedPosts?.likes || 0);
+        setDeslikes(selectedPosts?.deslikes || 0);
+    }, [selectedPosts]);
+
+    useEffect(() => {
+        if (selectedPosts == null) return;
+
+        const closeWithEscape = (event) => {
+            if (event.key === 'Escape') setSelectedPosts(null);
+        };
+
+        document.body.style.overflow = 'hidden';
+        window.addEventListener('keydown', closeWithEscape);
+
+        return () => {
+            document.body.style.overflow = '';
+            window.removeEventListener('keydown', closeWithEscape);
+        };
+    }, [selectedPosts, setSelectedPosts]);
+
+    const addLike = async (event) => {
+        event.stopPropagation();
+        if (likeLoading || !selectedPosts?.id) return;
+
+        setLikeLoading(true);
+        const result = await addLikeRequisition(setErrorMessage, selectedPosts.id);
+        if (result?.Status && Number.isInteger(result.likes)) setLikes(result.likes);
+        setLikeLoading(false);
+    };
+
+    const desLike = async (event) => {
+        event.stopPropagation();
+        if (deslikeLoading || !selectedPosts?.id) return;
+
+        setDeslikeLoading(true);
+        const result = await deslikesRequisition(setErrorMessage, selectedPosts.id);
+        if (result?.Status && Number.isInteger(result.deslikes)) setDeslikes(result.deslikes);
+        setDeslikeLoading(false);
+    };
+
+    return (
+        <section
+            className={`PostsActive ${selectedPosts != null ? 'flex' : 'hidden'} fixed left-0 z-50`}
+            onClick={() => setSelectedPosts(null)}
+        >
+            <article className="postsContent" onClick={(event) => event.stopPropagation()}>
+
+
+                <button
+                    type="button"
+                    className="postsActive-close"
+                    onClick={() => setSelectedPosts(null)}
+                    aria-label="Fechar publicação"
+                >
+                    🠘
+                </button>
+                <div className="postsActive-author mt-7!">
+                    <img
+                        src={selectedPosts?.image_url || hiddenPhoto}
+                        alt="Imagem do autor"
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                            event.currentTarget.onerror = null;
+                            event.currentTarget.src = hiddenPhoto;
+                        }}
+                    />
+                    <p>{selectedPosts?.name}</p>
+                </div>
+
+                <div className="postsActive-body">
+                    <h1 className='font-bold'>{selectedPosts?.title}</h1>
+                    <p className="postsActive-description font-medium">{selectedPosts?.description}</p>
+                </div>
+
+                {selectedPosts?.post_image_url && (
+                    <div className="postsActive-image-container">
+                        <div
+                            className="postsActive-image-blur"
+                            style={{ backgroundImage: `url(${selectedPosts.post_image_url})` }}
+                        />
+                        <img
+                            src={selectedPosts.post_image_url}
+                            alt="Imagem da publicação"
+                            className="postsActive-image-original"
+                        />
+                    </div>
+                )}
+
+                <div className="postsActive-likes">
+                    <button type="button" onClick={addLike} disabled={likeLoading} aria-label="Curtir publicação">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M7 10v12" />
+                            <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L13 2a3 3 0 0 1 2 3.88Z" />
+                        </svg>
+                        <span>{likes}</span>
+                    </button>
+                    <button type="button" onClick={desLike} disabled={deslikeLoading} aria-label="Descurtir publicação">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M17 14V2" />
+                            <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L11 22a3 3 0 0 1-2-3.88Z" />
+                        </svg>
+                        <span>{deslikes}</span>
+                    </button>
+                    <div className="postsActive-views" title="Quantidade de views">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+                            <circle cx="12" cy="12" r="3" />
+                        </svg>
+                        <span>{selectedPosts?.viewsQuantity}</span>
+                    </div>
+                </div>
+            </article>
+        </section>
+    );
+}

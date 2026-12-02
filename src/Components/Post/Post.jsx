@@ -3,8 +3,8 @@ import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useState } from "react";
+export default function Post({ info, setErrorMessage, setSelectedPosts }) {
 
-export default function Post({ info, setErrorMessage }) {
     const [likes, setLikes] = useState(info?.likes || 0);
     const [deslikes, setDeslikes] = useState(info?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
@@ -17,7 +17,7 @@ export default function Post({ info, setErrorMessage }) {
     useEffect(() => {
         setDeslikes(info?.deslikes || 0);
     }, [info?.deslikes]);
-    const addLike = async  () => {
+    const addLike = async () => {
         if (likeLoading || !info?.id) return;
 
         setLikeLoading(true);
@@ -28,7 +28,7 @@ export default function Post({ info, setErrorMessage }) {
         }
         setLikeLoading(false);
     }
-    const desLike = async  () => {
+    const desLike = async () => {
         if (deslikeLoading || !info?.id) return;
 
         setDeslikeLoading(true);
@@ -41,7 +41,9 @@ export default function Post({ info, setErrorMessage }) {
     }
     return (
         <>
-            <section className="post flex flex-col w-full gap-4">
+            <section className="post flex flex-col w-full gap-4" onClick={() => {
+                setSelectedPosts(info)
+            }}>
                 <header className='flex gap-2 items-center'>
                     <img
                         src={info?.image_url || hiddenPhoto}

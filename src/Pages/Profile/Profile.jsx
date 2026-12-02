@@ -2,7 +2,7 @@
   import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
   import EditProfile from "../EditProfile/EditProfile";
   import Post from "../../Components/Post/Post";
-  export default function Profile({ userInformations, section, setSection, setErrorMessage }) {
+  export default function Profile({ userInformations, section, setSection, setErrorMessage, setSelectedPosts, selectedPosts }) {
     const posts = userInformations?.posts?.map((post) => ({
       ...post,
       name: userInformations.name,
@@ -56,8 +56,11 @@
             {posts.map((post, index) => (
               <Post
                 key={index}
+                setSection={setSection}
                 info={post}
                 setErrorMessage={setErrorMessage}
+                setSelectedPosts={setSelectedPosts}
+                selectedPosts={selectedPosts}
               />
             ))}
           </div>
