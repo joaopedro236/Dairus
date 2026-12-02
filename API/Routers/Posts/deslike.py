@@ -15,29 +15,30 @@ def deslike(data: idPostSchema, request: Request):
         
         conn, cursor = connect_database()
         cursor.execute("""
-            UPDATE "Posts"
-            SET
-                deslikes = CASE
-                    WHEN disliked_by_user_session_token = %s::uuid THEN GREATEST(deslikes - 1, 0)
-                    ELSE deslikes + 1
-                END,
-                disliked_by_user_session_token = CASE
-                    WHEN disliked_by_user_session_token = %s::uuid THEN NULL
-                    ELSE %s::uuid
-                END
-            WHERE id = %s
-            AND (
-                disliked_by_user_session_token IS NULL
-                OR disliked_by_user_session_token = %s::uuid
-            )
-            RETURNING deslikes, disliked_by_user_session_token IS NOT NULL
-        """, (
-            session_token,
-            session_token,
-            session_token,
-            data.post_id,
-            session_token,
-        ))
+        UPDATE "Posts"
+        SET
+            deslikes = CASE
+                WHEN %s::uuid = ANY(disliked_by_user_session_token)
+                THEN GREATEST(deslikes - 1, 0)
+                ELSE deslikes + 1
+            END,
+            disliked_by_user_session_token = CASE
+                WHEN %s::uuid = ANY(disliked_by_user_session_token)
+                THEN array_remove(disliked_by_user_session_token, %s::uuid)
+                ELSE array_append(disliked_by_user_session_token, %s::uuid)
+            END
+        WHERE id = %s
+        RETURNING
+            deslikes,
+            %s::uuid = ANY(disliked_by_user_session_token) AS disliked
+    """, (
+        session_token,
+        session_token,
+        session_token,
+        session_token,
+        data.post_id,
+        session_token,
+    ))
 
         result = cursor.fetchone()
 

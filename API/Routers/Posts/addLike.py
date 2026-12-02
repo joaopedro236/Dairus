@@ -15,28 +15,29 @@ def addLike(data: idPostSchema, request: Request):
         conn, cursor = connect_database()
         cursor.execute("""
             UPDATE "Posts"
-            SET
-                likes = CASE
-                    WHEN liked_by_user_session_token = %s::uuid THEN GREATEST(likes - 1, 0)
-                    ELSE likes + 1
-                END,
-                liked_by_user_session_token = CASE
-                    WHEN liked_by_user_session_token = %s::uuid THEN NULL
-                    ELSE %s::uuid
-                END
-            WHERE id = %s
-            AND (
-                liked_by_user_session_token IS NULL
-                OR liked_by_user_session_token = %s::uuid
-            )
-            RETURNING likes, liked_by_user_session_token IS NOT NULL
+SET
+    likes = CASE
+        WHEN %s::uuid = ANY(liked_by_user_session_token)
+            THEN GREATEST(likes - 1, 0)
+        ELSE likes + 1
+    END,
+    liked_by_user_session_token = CASE
+        WHEN %s::uuid = ANY(liked_by_user_session_token)
+            THEN array_remove(liked_by_user_session_token, %s::uuid)
+        ELSE array_append(liked_by_user_session_token, %s::uuid)
+    END
+WHERE id = %s
+RETURNING
+    likes,
+    %s::uuid = ANY(liked_by_user_session_token) AS liked
         """, (
-            session_token,
-            session_token,
-            session_token,
-            data.post_id,
-            session_token,
-        ))
+    session_token,
+    session_token,
+    session_token,
+    session_token,
+    data.post_id,
+    session_token
+))
 
         result = cursor.fetchone()
 
