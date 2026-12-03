@@ -34,6 +34,7 @@
 }
 
 .createPost form input,
+.createPost form select,
 .createPost form textarea {
     width: 100%;
     padding: 13px 15px;
@@ -57,6 +58,7 @@
     line-height: 1.6;
 }
 
+.createPost form select::placeholder,
 .createPost form input::placeholder,
 .createPost form textarea::placeholder {
     color: #a0a5b0;
@@ -72,7 +74,6 @@
 .createPost form textarea:hover {
     border-color: #c5cad4;
 }
-
 @media (max-width: 640px) {
     .createPost {
         padding: 18px;

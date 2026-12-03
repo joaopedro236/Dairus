@@ -13,10 +13,27 @@ def create_post(
     title: str = Form(...),
     description: str = Form(...),
     image: UploadFile = File(None),
+    chart_value: str | None = Form(None),
+    chart_type: str | None = Form(None),    
 ):
     conn, cursor = connect_database()
     session_token = request.cookies.get("user_session_token")
     try:
+        if chart_value:
+            try:
+                values = [float(v.strip()) for v in chart_value.split(",")]
+                if not all(map(lambda v: v == v and abs(v) != float("inf"), values)):
+                    raise ValueError
+            except ValueError:
+                return {
+                    "Status": False,
+                    "Error": "Digite apenas números separados por vírgula."
+                }   
+        if chart_type and chart_type not in ["bar", "line"]:
+            return {
+                "Status": False,
+                "Error": "Tipo de gráfico inválido. Escolha 'bar' ou 'line'."
+            }
         image_url = None
         if image and image.filename:
             image_data = image.file.read()
@@ -33,16 +50,18 @@ def create_post(
                     title,
                     description,
                     image_url,
-                    session_token
+                    session_token,
+                    chart_value,
+                    chart_type
                 )
-                VALUES (%s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 RETURNING session_token
             )
             UPDATE users
             SET posts_quantity = COALESCE(posts_quantity, 0) + 1
             WHERE session_token = (SELECT session_token FROM post);
             """,
-            (title, description, image_url, session_token),
+            (title, description, image_url, session_token, chart_value, chart_type),
         )
 
         conn.commit()

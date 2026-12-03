@@ -17,8 +17,10 @@ def database():
             Deslikes INTEGER NOT NULL DEFAULT 0,
             "viewsQuantity" INTEGER NOT NULL DEFAULT 0,
             liked_by_user_session_token UUID[] DEFAULT null,
-            disliked_by_user_session_token UUID[] DEFAULT null
-        )""")
+            disliked_by_user_session_token UUID[] DEFAULT null,
+            chart_value int[],
+            chart_type text
+        )""")   
         conn.commit()
     except Exception:
         if conn:
