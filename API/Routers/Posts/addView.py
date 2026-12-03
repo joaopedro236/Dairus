@@ -12,7 +12,7 @@ def addView(data:AddViewSchema,   ):
         
         conn, cursor = connect_database()
         cursor.execute('''
-        update orders
+        update "Posts"
         set "viewsQuantity" = "viewsQuantity" +1
         where id = %s and title = %s''', (data.id, data.title))
         conn.commit()
