@@ -29,7 +29,9 @@ def getUser(request: Request):
         p.image_url,
         p.likes,
         p.deslikes,
-        p."viewsQuantity"
+        p."viewsQuantity",
+        p.chart_value,
+        p.chart_type
     FROM users u
     LEFT JOIN "Posts" p
         ON u.session_token = p.session_token
@@ -41,7 +43,17 @@ def getUser(request: Request):
         if not response:
             return {"Status": False, "Message": "User not found"}
         posts = [
-            {"id": row[0], "title": row[7], "description": row[8], "post_image_url": row[9], 'likes': row[10], 'deslikes': row[11], 'viewsQuantity': row[12]}
+            {
+                "id": row[0],
+                "title": row[7],
+                "description": row[8],
+                "post_image_url": row[9],
+                "likes": row[10],
+                "deslikes": row[11],
+                "viewsQuantity": row[12],
+                "chart_value": row[13],
+                "chart_type": row[14],
+            }
             for row in response
             if row[7] is not None
         ]

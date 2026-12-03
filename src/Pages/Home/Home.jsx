@@ -1,7 +1,6 @@
 import './home.css'
 import Post from '../../Components/Post/Post'
-import PostsActive from '../../Components/PostsActive/PostsActive'
-export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts, selectedPosts }) {
+export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts }) {
     
     return (
         <>
@@ -19,12 +18,8 @@ export default function Home({ postsInformations, setErrorMessage, section, setS
                         />
                     ))}
                 </div>
-                <PostsActive
-                    setSelectedPosts={setSelectedPosts}
-                    selectedPosts={selectedPosts}
-                    setErrorMessage={setErrorMessage}
-                />
             </section>
+                
             
         </>
     )

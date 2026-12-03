@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Post from "../../Components/Post/Post";
+import PostsActive from "../../Components/PostsActive/PostsActive";
 import getLikedPostsRequisition from "../../Requisitions/getLikedPosts";
 import "./LikedOrDesliked.css";
 
@@ -48,6 +49,7 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage, setSele
     const visiblePostGroups = postGroups.filter(
         (group) => viewFilter === "all" || group.id === viewFilter
     );
+    const activeSelectedPost = section === "LikedOrDeslikedPosts" ? selectedPosts : null;
 
     return (
         <section className={`liked-or-disliked ${section === "LikedOrDeslikedPosts" ? "flex" : "hidden"}`}>
@@ -94,6 +96,11 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage, setSele
                     </section>
                 ))}
             </div>
+            <PostsActive
+                setSelectedPosts={setSelectedPosts}
+                selectedPosts={selectedPosts}
+                setErrorMessage={setErrorMessage}
+            />
         </section>
     );
 }

@@ -41,7 +41,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     }
     return (
         <>
-            <section className="post flex flex-col w-full gap-4" onClick={() => {
+            <section className="post flex flex-col w-full gap-4 cursor-pointer" onClick={() => {
                 setSelectedPosts(info)
             }}>
                 <header className='flex gap-2 items-center'>
