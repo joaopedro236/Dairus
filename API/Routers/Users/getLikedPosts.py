@@ -21,6 +21,8 @@ def getLikedPost(request: Request):
                 p.likes,
                 p.deslikes,
                 p."viewsQuantity",
+                p.chart_value,
+                p.chart_type,
                 u.name,
                 u.image_url,
 
@@ -56,10 +58,11 @@ def getLikedPost(request: Request):
                     "likes": row[5],
                     "deslikes": row[6],
                     "viewsQuantity": row[7],
-                    "name": row[8],
-                    "image_url": row[9],
-                    "user_liked": row[10],
-                    "user_disliked": row[11]
+                    "chart_type": row[8],
+                    "name": row[9],
+                    "image_url": row[10],
+                    "user_liked": row[11],
+                    "user_disliked": row[12]
                 }
                 liked_posts.append(post)
             elif row[11]: 
@@ -72,10 +75,11 @@ def getLikedPost(request: Request):
                     "likes": row[5],
                     "deslikes": row[6],
                     "viewsQuantity": row[7],
-                    "name": row[8],
-                    "image_url": row[9],
-                    "user_liked": row[10],
-                    "user_disliked": row[11]
+                    "chart_type": row[8],
+                    "name": row[9],
+                    "image_url": row[10],
+                    "user_liked": row[11],
+                    "user_disliked": row[12]
                 }
                 desliked_posts.append(post)
         
