@@ -4,6 +4,7 @@ import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useState } from "react";
 import addViewRequisition from '../../Requisitions/addViewRequisition';
+import { ResponsiveContainer,LineChart, BarChart,Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
@@ -134,6 +135,32 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         <span>{selectedPosts?.viewsQuantity}</span>
                     </div>
                 </div>
+                {selectedPosts?.chart_value && selectedPosts?.chart_type && (
+                    <div className="postsActive-chart">
+                        <ResponsiveContainer width="100%" height={300}>
+                        {selectedPosts.chart_type === 'bar' ? (
+                               
+                            <BarChart width={300} height={300} data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="name" />
+                                <YAxis />
+                                <Tooltip />
+                                <Legend />
+                                <Bar dataKey="value" fill="#8884d8" />
+                            </BarChart>
+                        ) : (
+                            <LineChart width={500} height={300} data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
+                                <CartesianGrid strokeDasharray="3 3" />
+                                <XAxis dataKey="name" fontSize={12}/>
+                                <YAxis fontSize={12}/>
+                                <Tooltip />
+                                <Legend />
+                                <Line type="monotone" dataKey="value" stroke="#8884d8" strokeWidth={2}/>
+                            </LineChart>
+                        )}
+                        </ResponsiveContainer>
+                    </div>
+                )}
             </article>
         </section>
     );
