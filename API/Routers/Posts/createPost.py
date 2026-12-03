@@ -19,9 +19,10 @@ def create_post(
     conn, cursor = connect_database()
     session_token = request.cookies.get("user_session_token")
     try:
+        values = None
         if chart_value:
             try:
-                values = [float(v.strip()) for v in chart_value.split(",")]
+                values = [int(v.strip()) for v in chart_value.split(",")]
                 if not all(map(lambda v: v == v and abs(v) != float("inf"), values)):
                     raise ValueError
             except ValueError:
@@ -61,7 +62,7 @@ def create_post(
             SET posts_quantity = COALESCE(posts_quantity, 0) + 1
             WHERE session_token = (SELECT session_token FROM post);
             """,
-            (title, description, image_url, session_token, chart_value, chart_type),
+            (title, description, image_url, session_token, values if values else None, chart_type if chart_type else None),
         )
 
         conn.commit()

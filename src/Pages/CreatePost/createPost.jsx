@@ -37,7 +37,8 @@ export default function CreatePost({ section, setErrorMessage }) {
                     <label htmlFor="title" className='text-lg'>Titulo <span className='text-red-600 text-lg font-bold'>*</span></label>
                     <input type="text" name="title" id="title" placeholder='Preencha o titulo' required minLength={3} maxLength={100} />
                     <label htmlFor="description" className='text-lg'>Descrição <span className='text-red-600 text-lg font-bold'>*</span></label>
-                    <textarea name="description" id="description" placeholder='Digite sua descrição' required minLength={10} maxLength={200} />
+                    <textarea name="description" id="description" placeholder='Digite sua descrição' required minLength={10} maxLength={1000} />
+                    <p className='text-sm text-gray'>A partir daqui não é obrigatorio preencher os inputs</p>
                     <label htmlFor="image" className='text-lg'>Imagem</label>
                     <input type="file" name="image" id="image" accept='image/*' />
                     <label htmlFor='chart_value'>Valores dos graficos</label>
