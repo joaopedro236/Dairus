@@ -15,6 +15,7 @@ import Home from "./Pages/Home/Home";
 import getPostRequisition from "./Requisitions/getPosts";
 import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
 import Accessibility from "./Components/Accessibility/Accessibility";
+import PostsActive from './Components/PostsActive/PostsActive'
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -79,6 +80,11 @@ function App() {
         />
       </section>
       <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
+        <PostsActive
+                setSelectedPosts={setSelectedPosts}
+                selectedPosts={selectedPosts}
+                setErrorMessage={setErrorMessage}
+            />
         <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <Navbar userInformations={userInformations} setSection={setSection} />

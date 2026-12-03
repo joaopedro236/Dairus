@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import Post from "../../Components/Post/Post";
-import PostsActive from "../../Components/PostsActive/PostsActive";
 import getLikedPostsRequisition from "../../Requisitions/getLikedPosts";
 import "./LikedOrDesliked.css";
 
@@ -96,11 +95,6 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage, setSele
                     </section>
                 ))}
             </div>
-            <PostsActive
-                setSelectedPosts={setSelectedPosts}
-                selectedPosts={selectedPosts}
-                setErrorMessage={setErrorMessage}
-            />
         </section>
     );
 }

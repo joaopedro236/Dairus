@@ -1,7 +1,6 @@
 import "./profile.css";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import EditProfile from "../EditProfile/EditProfile";
-import PostsActive from "../../Components/PostsActive/PostsActive";
 import Post from "../../Components/Post/Post";
 export default function Profile({ userInformations, section, setSection, setErrorMessage, setSelectedPosts, selectedPosts }) {
   const posts = userInformations?.posts?.map((post) => ({
@@ -50,7 +49,7 @@ export default function Profile({ userInformations, section, setSection, setErro
           <button onClick={() => { setSection('editProfile') }}>Editar Perfil</button>
           <button>Compartilhar Perfil</button>
         </div>
-        <div className="profilePosts   flex flex-col w-full gap-8 mt-5">
+        <div className="profilePosts   flex flex-col items-center justify-center w-full gap-8 mt-5">
           <header className="flex flex-col">
             <h1 className="text-lg">Seus Posts</h1>
           </header>
@@ -64,11 +63,7 @@ export default function Profile({ userInformations, section, setSection, setErro
             />
           ))}
         </div>
-        <PostsActive
-          setSelectedPosts={setSelectedPosts}
-          selectedPosts={selectedPosts}
-          setErrorMessage={setErrorMessage}
-        />
+        
       </section>
 
       <EditProfile section={section} setSection={setSection} setErrorMessage={setErrorMessage} />
