@@ -26,6 +26,11 @@ function App() {
   const [selectedPosts, setSelectedPosts] = useState(null);
   useEffect(() => {
     checkUserRequisition({ setAccountExists, setLoading, setErrorMessage });
+    const windowWidth = window.innerWidth
+    if (windowWidth > 900 ) {
+      alert('Esse site foi projetado pra ser melhor em tela menor q 900px')
+    }
+    
   }, []);
   useEffect(() => {
     if (accountExists) {

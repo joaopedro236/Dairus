@@ -3,6 +3,7 @@ import createPostRequisition from '../../Requisitions/createPost'
 import { useState } from 'react'
 export default function CreatePost({ section, setErrorMessage }) {
     const [loading, setLoading] = useState(false);
+    const [activeInputs, setActiveInputs ] = useState(false)
     const [chartValue, setChartValue] = useState('');
     const chartValueArray = chartValue
         .split(',')
@@ -41,13 +42,18 @@ export default function CreatePost({ section, setErrorMessage }) {
                     <p className='text-sm text-gray'>A partir daqui não é obrigatorio preencher os inputs</p>
                     <label htmlFor="image" className='text-lg'>Imagem</label>
                     <input type="file" name="image" id="image" accept='image/*' />
-                    <label htmlFor='chart_value'>Valores dos graficos</label>
-                    <input type="text" name="chart_value" id="chart_value" pattern="-?\d+(\.\d+)?(\s*,\s*-?\d+(\.\d+)?)*" placeholder='Digite os valores, exemplo 10,20,30' value={chartValue} onChange={(e) => setChartValue(e.target.value)} />
-                    <label htmlFor='chart_type'>Tipo do grafico</label>
-                    <select name="chart_type" id="chart_type">
+                    <p className={`text-sm cursor-pointer text-blue-600 ${activeInputs ? 'hidden' : 'flex'}`} onClick={() => setActiveInputs(prev => !prev)}>Mais Personalização ∨</p>
+                    <label htmlFor='chart_value' className={`${activeInputs ? 'flex': 'hidden'}`}>Valores dos graficos</label>
+                    <input type="text" className={`${activeInputs ? 'flex': 'hidden'}`} name="chart_value" id="chart_value" pattern="-?\d+(\.\d+)?(\s*,\s*-?\d+(\.\d+)?)*" placeholder='Digite os valores, exemplo 10,20,30' value={chartValue} onChange={(e) => setChartValue(e.target.value)} />
+                    <label htmlFor='chart_type' className={`${activeInputs ? 'flex': 'hidden'}`}>Tipo do grafico</label>
+                    <select name="chart_type" id="chart_type" className={`${activeInputs ? 'flex': 'hidden'}`}>
                         <option value="bar">Barra</option>
                         <option value="line">Linha</option>
                     </select>
+                    <label className={`${activeInputs ? 'flex': 'hidden'}`} htmlFor="linkQrCode">Link para gerar qrcode</label>
+                    <input type="url" className={`${activeInputs ? 'flex': 'hidden'}`} name="linkQrCode" id="linkQrCode" placeholder='Coloque um link em formato de texto'/>
+                    <p className={`text-sm cursor-pointer text-blue-600 ${activeInputs ? 'flex' : 'hidden'}`} onClick={() => setActiveInputs(prev => !prev)}>Menos Personalização ∧</p>
+
                     <div className="buttons flex flex-wrap gap-3 mt-8!">
                         <button type='submit' className='bg-color-primary text-white w-full max-w-28 h-12  rounded-md ' disabled={loading}>
                             {loading ? 'Enviando...' : 'Enviar'}

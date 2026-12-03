@@ -7,7 +7,7 @@ def editProfileValidation(name, description):
         description = str(description).strip() if description is not None else ""
         if not validateWithJSON(name or "") or not validateWithJSON(description or ""):
             return {"Status": False, "Error": "Inappropriate content"}
-        prompt = f"""Analyze the following name, description and determine whether it contains inappropriate, offensive, vulgar, hateful, or sexually explicit content. Return only "BLOCK" if inappropriate, or "SAFE" if acceptable.
+        prompt = f"""Analyze the following or post name or title, description and determine whether it contains inappropriate, offensive, vulgar, hateful, or sexually explicit content. Return only "BLOCK" if inappropriate, or "SAFE" if acceptable.
                 Name: {name},
                 Description: {description}"""
         try:

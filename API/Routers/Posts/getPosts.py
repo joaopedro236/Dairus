@@ -4,6 +4,7 @@ from Database.Conn.release_database import release_database
 from Database.Conn.redis import redis_client
 import json
 from fastapi.encoders import jsonable_encoder
+from Services.qrcode import get_qrcode
 router = APIRouter()
 CACHE_KEY = "posts:getposts:v1"
 CACHE_TTL = 60
@@ -31,6 +32,7 @@ def getPosts():
                 p."viewsQuantity",
                 p.chart_value,
                 p.chart_type,
+                p.link_qrcode,
                 u.name,
                 u.image_url
             FROM "Posts" p
@@ -40,6 +42,13 @@ def getPosts():
         results = cursorPosts.fetchall()
         posts = []
         for row in results:
+            qrcode = None
+            if row[10]:
+                qrcode_result = get_qrcode(row[10])
+                if qrcode_result["Status"]:
+                    qrcode = qrcode_result["Qrcode"]
+                else:
+                    return {"Status": False, "Error": qrcode_result["Error"]}
             post = {
                 "id": row[0],
                 "title": row[1],
@@ -51,8 +60,9 @@ def getPosts():
                 "viewsQuantity": row[7],
                 "chart_value": row[8],
                 "chart_type": row[9],
-                "name": row[10],
-                "image_url": row[11]
+                "qrcode": qrcode    ,
+                "name": row[11],
+                "image_url": row[12]
             }
             posts.append(post)
         response = {"Status":True, "posts":posts}

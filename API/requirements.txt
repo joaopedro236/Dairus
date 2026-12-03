@@ -12,3 +12,4 @@ openai
 argon2
 google-auth
 httpx
+qrcode[pil]

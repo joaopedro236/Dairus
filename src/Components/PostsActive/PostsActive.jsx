@@ -74,11 +74,11 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
 
                 <button
                     type="button"
-                    className="postsActive-close"
+                    className="postsActive-close text-sm"
                     onClick={() => setSelectedPosts(null)}
                     aria-label="Fechar publicação"
                 >
-                    🠘
+                    X
                 </button>
                 <div className="postsActive-author mt-7!">
                     <img
@@ -136,11 +136,11 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     </div>
                 </div>
                 {selectedPosts?.chart_value && selectedPosts?.chart_type && (
-                    <div className="postsActive-chart">
+                    <div className="postsActive-chart flex flex-col items-center justify-center">
                         <ResponsiveContainer width="100%" height={300}>
                         {selectedPosts.chart_type === 'bar' ? (
                                
-                            <BarChart width={300} height={300} data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
+                            <BarChart data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="name" />
                                 <YAxis />
@@ -149,7 +149,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                                 <Bar dataKey="value" fill="#8884d8" />
                             </BarChart>
                         ) : (
-                            <LineChart width={500} height={300} data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
+                            <LineChart data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
                                 <CartesianGrid strokeDasharray="3 3" />
                                 <XAxis dataKey="name" fontSize={12}/>
                                 <YAxis fontSize={12}/>
@@ -161,6 +161,14 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         </ResponsiveContainer>
                     </div>
                 )}
+                {
+                    selectedPosts?.qrcode ? (
+                        <div className="postsActive-qrcode flex flex-col items-center justify-center">
+                            <h2 className='font-bold'>QR Code</h2>
+                            <img src={selectedPosts.qrcode} alt="QR Code" />
+                        </div>
+                    ) : null
+                }
             </article>
         </section>
     );

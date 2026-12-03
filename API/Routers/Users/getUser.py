@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Request
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
-
+from Services.qrcode import get_qrcode
 router = APIRouter()
 
 
@@ -31,7 +31,8 @@ def getUser(request: Request):
         p.deslikes,
         p."viewsQuantity",
         p.chart_value,
-        p.chart_type
+        p.chart_type,
+        P.link_qrcode
     FROM users u
     LEFT JOIN "Posts" p
         ON u.session_token = p.session_token
@@ -42,6 +43,13 @@ def getUser(request: Request):
         response = cursor.fetchall()
         if not response:
             return {"Status": False, "Message": "User not found"}
+        qrcode = None
+        if response[0][15]:
+            qrcode_result = get_qrcode(response[0][15])
+            if qrcode_result["Status"]:
+                qrcode = qrcode_result["Qrcode"]
+            else:
+                return {"Status": False, "Error": qrcode_result["Error"]}
         posts = [
             {
                 "id": row[0],
@@ -53,6 +61,7 @@ def getUser(request: Request):
                 "viewsQuantity": row[12],
                 "chart_value": row[13],
                 "chart_type": row[14],
+                "qrcode": qrcode,
             }
             for row in response
             if row[7] is not None

@@ -29,13 +29,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 35px;
-    height: 40px;
+    width: 34px;
+
+    height: 35px;
     border: 1px solid #e5e7eb;
     border-radius: 50%;
     background: #fff;
     color: #1a1a1b;
-    font-size: 20px;
+    font-size: 18px;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
 }
 
@@ -164,6 +165,12 @@
 
 .postsActive-likes span {
     line-height: 1;
+}
+
+.postsActive-chart {
+    width: 100%;
+    max-width: 800px;
+    margin-inline: auto;
 }
 
 @media (max-width: 650px) {

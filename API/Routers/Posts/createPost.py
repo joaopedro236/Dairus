@@ -3,7 +3,7 @@ from fastapi import APIRouter, File, Form, Form, File, UploadFile, UploadFile, R
 from Services.imgbb import imgbbUpload
 from Database.Conn.posts import connect_database, poolPost
 from Database.Conn.release_database import release_database
-
+from Validation.editProfileValidation import editProfileValidation
 router = APIRouter()
 
 
@@ -14,12 +14,14 @@ def create_post(
     description: str = Form(...),
     image: UploadFile = File(None),
     chart_value: str | None = Form(None),
-    chart_type: str | None = Form(None),    
+    chart_type: str | None = Form(None), 
+    linkQrCode: str | None = Form(None),   
 ):
     conn, cursor = connect_database()
     session_token = request.cookies.get("user_session_token")
     try:
         values = None
+            
         if chart_value:
             try:
                 values = [int(v.strip()) for v in chart_value.split(",")]
@@ -43,7 +45,9 @@ def create_post(
                 image_url = upload_result["Url"]
             else:
                 return {"Status": False, "Error": upload_result["Error"]}
-
+        createPostValidation = editProfileValidation(title, description)
+        if not createPostValidation["Status"]:
+            return createPostValidation
         cursor.execute(
             """
             WITH post AS (
@@ -53,16 +57,17 @@ def create_post(
                     image_url,
                     session_token,
                     chart_value,
-                    chart_type
+                    chart_type,
+                    link_qrcode
                 )
-                VALUES (%s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 RETURNING session_token
             )
             UPDATE users
             SET posts_quantity = COALESCE(posts_quantity, 0) + 1
             WHERE session_token = (SELECT session_token FROM post);
             """,
-            (title, description, image_url, session_token, values if values else None, chart_type if chart_type else None),
+            (title, description, image_url, session_token, values if values else None, chart_type if chart_type else None, linkQrCode if linkQrCode else None),
         )
 
         conn.commit()

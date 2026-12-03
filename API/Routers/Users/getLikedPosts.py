@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request
 from Database.Conn.release_database import release_database
 from Database.Conn.posts import connect_database, poolPost
+from Services.qrcode import get_qrcode
 router = APIRouter()
 @router.get('/getLikedPost')
 def getLikedPost(request: Request):
@@ -23,6 +24,7 @@ def getLikedPost(request: Request):
                 p."viewsQuantity",
                 p.chart_value,
                 p.chart_type,
+                p.link_qrcode,
                 u.name,
                 u.image_url,
 
@@ -48,7 +50,14 @@ def getLikedPost(request: Request):
         liked_posts = []
         desliked_posts = []
         for row in posts:
+            qrcode = None
             if row[10]:
+                qrcode_result = get_qrcode(row[10])
+                if qrcode_result["Status"]:
+                    qrcode = qrcode_result["Qrcode"]
+                else:
+                    return {"Status": False, "Error": qrcode_result["Error"]}
+            if row[11]:
                 post = {
                     "id": row[0],
                     "title": row[1],
@@ -59,10 +68,11 @@ def getLikedPost(request: Request):
                     "deslikes": row[6],
                     "viewsQuantity": row[7],
                     "chart_type": row[8],
-                    "name": row[9],
-                    "image_url": row[10],
-                    "user_liked": row[11],
-                    "user_disliked": row[12]
+                    "qrcode": qrcode,
+                    "name": row[11],
+                    "image_url": row[12],
+                    "user_liked": row[13],
+                    "user_disliked": row[14]
                 }
                 liked_posts.append(post)
             elif row[11]: 
@@ -76,10 +86,11 @@ def getLikedPost(request: Request):
                     "deslikes": row[6],
                     "viewsQuantity": row[7],
                     "chart_type": row[8],
-                    "name": row[9],
-                    "image_url": row[10],
-                    "user_liked": row[11],
-                    "user_disliked": row[12]
+                    "qrcode": qrcode,
+                    "name": row[11],
+                    "image_url": row[12],
+                    "user_liked": row[13],
+                    "user_disliked": row[14]
                 }
                 desliked_posts.append(post)
         
