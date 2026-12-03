@@ -1,4 +1,4 @@
-export default async function createAccountRequisition(data, setLoading, setErrorMessage, token) {
+export default async function createAccountRequisition(data, setLoading, setErrorMessage) {
     try {
         setLoading(true)
         const response = await fetch(`${import.meta.env.VITE_API_URL}/createAccount`, {
@@ -9,7 +9,7 @@ export default async function createAccountRequisition(data, setLoading, setErro
             },
             body: JSON.stringify({
                 ...data,
-                recaptcha_token: token
+                recaptcha_token: data.recaptcha_token
             }),
         })
         const responseData = await response.json()

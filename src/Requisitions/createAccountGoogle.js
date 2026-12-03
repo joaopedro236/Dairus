@@ -1,4 +1,4 @@
-export default async function createAccountRequisition(data, setErrorMessage, setLoading,token) {
+export default async function createAccountGoogleRequisition(data, setLoading, setErrorMessage) {
     try {
         setLoading(true)
 
@@ -14,7 +14,7 @@ export default async function createAccountRequisition(data, setErrorMessage, se
                     credential: data.credential,
                     password: data.password,
 
-                    recaptcha_token: token
+                    recaptcha_token: data.recaptcha_token
                 })
             }
         )
