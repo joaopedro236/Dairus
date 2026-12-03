@@ -19,6 +19,7 @@ from Routers.Posts.getPosts import router as getPosts
 from Routers.Posts.addLike import router as addLike
 from Routers.Posts.deslike import router as deslike
 from Routers.Users.getLikedPosts import router as getLikedPosts
+from Routers.Posts.addView import router as addView
 app = FastAPI()
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -70,6 +71,7 @@ app.include_router(getPosts)
 app.include_router(addLike)
 app.include_router(deslike)
 app.include_router(getLikedPosts)
+app.include_router(addView)
 
 @app.on_event("startup")
 def startup():

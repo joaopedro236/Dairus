@@ -3,7 +3,7 @@ import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useState } from "react";
-
+import addViewRequisition from '../../Requisitions/addViewRequisition';
 export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
@@ -11,8 +11,21 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [deslikeLoading, setDeslikeLoading] = useState(false);
 
     useEffect(() => {
+
         setLikes(selectedPosts?.likes || 0);
         setDeslikes(selectedPosts?.deslikes || 0);
+        if (!selectedPosts?.id) return;
+        const data = {
+            id: selectedPosts?.id,
+            title: selectedPosts?.title,
+        };
+        const interval =
+            setInterval(() => {
+                addViewRequisition({ setErrorMessage, data });
+            }, 15000);
+        return () => {
+            clearInterval(interval);
+        };
     }, [selectedPosts]);
 
     useEffect(() => {

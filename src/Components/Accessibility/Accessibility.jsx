@@ -23,7 +23,7 @@ export default function Accessibility() {
         className='buttonAccessibility fixed right-2'
         onClick={() => panelRef.current?.open()}
       >
-        <img src={accessibilityIcon} alt="accessibilidade icon" className='w-9 h-9 ' />
+        <img src={accessibilityIcon} alt="accessibilidade icon" className='w-10 h-10 ' />
       </button>
     </>
   );
