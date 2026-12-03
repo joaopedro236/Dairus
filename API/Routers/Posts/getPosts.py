@@ -29,6 +29,8 @@ def getPosts():
                 p.likes,
                 p.deslikes,
                 p."viewsQuantity",
+                p.chart_value,
+                p.chart_type,
                 u.name,
                 u.image_url
             FROM "Posts" p
@@ -47,8 +49,10 @@ def getPosts():
                 "likes": row[5],
                 "deslikes": row[6],
                 "viewsQuantity": row[7],
-                "name": row[8],
-                "image_url": row[9]
+                "chart_value": row[8],
+                "chart_type": row[9],
+                "name": row[10],
+                "image_url": row[11]
             }
             posts.append(post)
         response = {"Status":True, "posts":posts}
