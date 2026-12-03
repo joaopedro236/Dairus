@@ -1,32 +1,31 @@
+
 import os
-import psycopg2
 from dotenv import load_dotenv
 from psycopg2.pool import ThreadedConnectionPool
 
 load_dotenv(encoding="utf-8")
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+SSL_CERT = os.path.join(BASE_DIR, "root.crt")
+
 poolUser = ThreadedConnectionPool(
     minconn=1,
     maxconn=10,
-    host=os.getenv("DB_HOST"),
-    port=os.getenv("DB_PORT"),
-    dbname=os.getenv("DB_NAME"),
-    user=os.getenv("DB_USER"),
-    password=os.getenv("DB_PASSWORD"),
-    sslmode=os.getenv("DB_SSLMODE"),
+    dsn=os.getenv("DATABASE_URL"),
+    sslrootcert=SSL_CERT,
     connect_timeout=10,
     keepalives=1,
     keepalives_idle=30,
     keepalives_interval=10,
-    keepalives_count=5,
-    sslrootcert=os.getenv('DB_SSLROOTCERT')
+    keepalives_count=5
 )
 
 
 def connect_database():
     conn = poolUser.getconn()
     try:
-
         cursor = conn.cursor()
         return conn, cursor
     except Exception as e:
+        poolUser.putconn(conn, close=True)
         raise Exception(f"Database Error: {e}")
