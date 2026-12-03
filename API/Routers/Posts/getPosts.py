@@ -2,6 +2,8 @@ from fastapi import APIRouter
 from Database.Conn.posts import connect_database,poolPost
 from Database.Conn.release_database import release_database
 from Database.Conn.redis import redis_client
+import json
+from fastapi.encoders import jsonable_encoder
 router = APIRouter()
 CACHE_KEY = "posts:getposts:v1"
 CACHE_TTL = 60
@@ -11,6 +13,8 @@ def getPosts():
     cursorPosts = None
     try:
         cached = redis_client.get(CACHE_KEY)
+        if cached:
+            return json.loads(cached)
     except Exception as e:
         print(f'Redis Error {str(e)}')
     try:

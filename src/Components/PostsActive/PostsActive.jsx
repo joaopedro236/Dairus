@@ -9,7 +9,6 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
     const [deslikeLoading, setDeslikeLoading] = useState(false);
-
     useEffect(() => {
 
         setLikes(selectedPosts?.likes || 0);
