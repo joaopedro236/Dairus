@@ -1,357 +1,323 @@
 # Dairus
 
-**A modern full-stack social platform built with React and FastAPI.**
+**Rede social moderna desenvolvida com React, FastAPI e PostgreSQL.**
 
-Dairus is a social web application where users can create accounts, manage their profiles, and share posts through a clean and responsive interface.
+Dairus é uma aplicação full-stack para criar contas, compartilhar publicações, visualizar perfis e interagir com conteúdo por curtidas e descurtidas. O projeto possui interface web em React e API em Python com FastAPI.
+
+**Aplicação:** https://dairus.vercel.app
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=python,fastapi,postgres,html,css,bootstrap,js,react,vite,git,github,vscode,pnpm,vercel,render&perline=8" alt="Dairus Technologies" />
+  <img src="https://skillicons.dev/icons?i=react,vite,js,html,css,python,fastapi,postgres,redis,git,github,vercel,render&perline=7" alt="Tecnologias usadas no Dairus" />
 </p>
 
----
+## Funcionalidades
 
-## ✨ Features
+- Cadastro tradicional e login com e-mail e senha
+- Cadastro e autenticação com Google OAuth
+- Proteção com Google reCAPTCHA v3
+- Sessões seguras por cookie HttpOnly
+- Visualização e edição de perfil
+- Atualização de nome, descrição, e-mail, senha e foto
+- Criação de publicações com título, descrição e imagem opcional
+- Feed público de publicações
+- Curtidas e descurtidas com atualização individual por usuário
+- Contagem de visualizações
+- Separação de publicações curtidas e descurtidas
+- Cache de publicações com Redis
+- Limitação de requisições por endereço IP
+- Interface responsiva e recursos de acessibilidade
 
-### Authentication
-- Email and password registration.
-- Google account registration.
-- Google reCAPTCHA v3 verification.
-- Secure cookie-based user sessions.
+## Tecnologias
 
-### User Profiles
-- Profile viewing and management.
-- Profile information editing.
-- Profile picture uploads.
+### Frontend
 
-### Social Features
-- Post creation.
-- Optional image uploads.
-- User-generated content.
-
-### Backend & Infrastructure
-- PostgreSQL database integration.
-- Automatic database table initialization.
-- Request rate limiting.
-- API request validation.
-- External service integrations.
-
----
-
-## 🛠️ Tech Stack
-
-**Frontend**
-
-<p>
-  <img src="https://skillicons.dev/icons?i=html,css,bootstrap,js,react,vite,pnpm&perline=8" alt="Frontend Technologies" />
-</p>
-
-**Backend & Database**
-
-<p>
-  <img src="https://skillicons.dev/icons?i=python,fastapi,postgres&perline=8" alt="Backend Technologies" />
-</p>
-
-**Development & Deployment**
-
-<p>
-  <img src="https://skillicons.dev/icons?i=git,github,vscode,vercel,render&perline=8" alt="Development and Deployment Technologies" />
-</p>
-
-**Additional Integrations**
-
+- React 19
+- Vite 8
+- JavaScript
+- CSS
+- Tailwind CSS
 - Google OAuth
 - Google reCAPTCHA v3
-- ImgBB
-- Groq API
+- pnpm
+
+### Backend
+
+- Python 3
+- FastAPI
+- PostgreSQL
+- Redis
+- Psycopg2
 - Argon2
+- Google Auth
+- ImgBB
 
----
+### Infraestrutura
 
-## 📁 Project Structure
+- Vercel para o frontend
+- Render para o backend
+- GitHub para versionamento
+
+## Estrutura do projeto
 
 ```text
 Dairus/
-│
 ├── API/
-│   ├── Database/
-│   │   ├── Conn/             # Database connections
-│   │   └── Database/         # Database operations and initialization
-│   │
-│   ├── Middlewares/          # Authentication and request middleware
-│   ├── Routers/              # API route handlers
-│   │   └── Users/
-│   │
-│   ├── Services/             # External service integrations
-│   ├── Validation/           # Request validation
-│   │
-│   ├── main.py               # FastAPI entry point
+│   ├── Database/       # Conexões e inicialização do banco
+│   ├── Middlewares/    # Middleware de autenticação
+│   ├── Routers/
+│   │   ├── Posts/      # Rotas de publicações
+│   │   └── Users/      # Rotas de usuários
+│   ├── Schemas/        # Modelos de entrada da API
+│   ├── Services/       # Redis, reCAPTCHA, ImgBB e integrações
+│   ├── Validation/     # Validações dos dados recebidos
+│   ├── main.py         # Inicialização da aplicação FastAPI
 │   └── requirements.txt
-│
 ├── src/
-│   ├── Components/           # Reusable UI components
-│   ├── Pages/                # Application pages
-│   ├── Requisitions/         # API requests
-│   ├── Services/             # Frontend integrations
-│   └── StylesGlobals/        # Global styles
-│
+│   ├── Components/     # Componentes reutilizáveis
+│   ├── Pages/          # Telas da aplicação
+│   ├── Requisitions/   # Funções de comunicação com a API
+│   ├── Services/       # Serviços do frontend
+│   └── StylesGlobals/  # Estilos globais
 ├── .env.example
 ├── package.json
-├── pnpm-lock.yaml
 └── README.md
 ```
 
----
+## Pré-requisitos
 
-## ⚙️ Getting Started
+- Node.js
+- pnpm
+- Python 3.10 ou superior
+- PostgreSQL
+- Redis opcional, mas recomendado
 
-### Prerequisites
+## Instalação
 
-Make sure you have the following installed:
-
-- [Node.js](https://nodejs.org/)
-- [pnpm](https://pnpm.io/)
-- [Python 3.10+](https://www.python.org/)
-- [PostgreSQL](https://www.postgresql.org/)
-
-### 1. Clone the repository
+### 1. Clonar o repositório
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Dairus.git
-
+git clone https://github.com/joaopedro236/Dairus.git
 cd Dairus
 ```
 
-### 2. Configure environment variables
+### 2. Configurar as variáveis de ambiente
 
-Create a `.env` file in the project root using `.env.example` as a reference.
-
-**Windows PowerShell:**
-
-```powershell
-Copy-Item .env.example .env
-```
-
-**Linux / macOS:**
+Crie um arquivo `.env` a partir do modelo:
 
 ```bash
 cp .env.example .env
 ```
 
-Configure the required variables:
+No Windows PowerShell:
 
-| Variable | Description |
+```powershell
+Copy-Item .env.example .env
+```
+
+Principais variáveis:
+
+| Variável | Finalidade |
 |---|---|
-| `DB_HOST` | PostgreSQL host |
-| `DB_PORT` | PostgreSQL port |
-| `DB_NAME` | Database name |
-| `DB_USER` | Database username |
-| `DB_PASSWORD` | Database password |
-| `DB_SSLMODE` | PostgreSQL SSL mode |
-| `FRONTEND_URLS` | Allowed frontend origins |
-| `VITE_API_URL` | Backend API base URL |
-| `VITE_RECAPTCHA_SITE_KEY` | reCAPTCHA public site key |
-| `RECAPTCHA_SECRET_KEY` | reCAPTCHA secret key |
-| `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID |
-| `GOOGLE_CLIENT_ID` | Backend Google OAuth client ID |
-| `IMGBB_URL` | ImgBB API key |
-| `GROQ_API_KEY` | Groq API key (optional) |
+| `VITE_API_URL` | URL base da API usada pelo frontend |
+| `VITE_GOOGLE_CLIENT_ID` | ID do cliente Google OAuth no frontend |
+| `VITE_RECAPTCHA_SITE_KEY` | Chave pública do reCAPTCHA |
+| `GOOGLE_CLIENT_ID` | ID do cliente Google OAuth usado no backend |
+| `RECAPTCHA_SECRET_KEY` | Chave secreta do reCAPTCHA |
+| `DB_HOST` | Host do PostgreSQL |
+| `DB_PORT` | Porta do PostgreSQL |
+| `DB_NAME` | Nome do banco de dados |
+| `DB_USER` | Usuário do PostgreSQL |
+| `DB_PASSWORD` | Senha do PostgreSQL |
+| `DB_SSLMODE` | Modo SSL do PostgreSQL |
+| `FRONTEND_URLS` | Origens permitidas pelo CORS, separadas por vírgula |
+| `REDIS_URL` | URL de conexão com Redis |
+| `IMGBB_URL` | Endpoint ou chave da integração com ImgBB |
+| `GROQ_API_KEY` | Chave opcional da API Groq |
 
-**Important:** Never expose secret keys through frontend environment variables. Variables prefixed with `VITE_` are exposed in the client-side build.
+> Variáveis iniciadas por `VITE_` são públicas no build do frontend. Nunca coloque credenciais secretas nelas.
 
-The PostgreSQL database must already exist. The API initializes the application tables when it starts.
+## Executando localmente
 
----
-
-## 💻 Running Locally
-
-### 1. Start the Backend
-
-Navigate to the API directory:
+### Backend
 
 ```bash
 cd API
-```
-
-Create a virtual environment:
-
-```bash
 python -m venv .venv
 ```
 
-Activate it:
+Ative o ambiente virtual.
 
-**Windows PowerShell:**
+Windows:
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-**Linux / macOS:**
+Linux/macOS:
 
 ```bash
 source .venv/bin/activate
 ```
 
-Install Python dependencies:
+Instale as dependências e execute a API:
 
 ```bash
 pip install -r requirements.txt
-```
-
-Start the FastAPI server:
-
-```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-API address:
+API: http://localhost:8000
 
-`http://localhost:8000`
+Documentação automática do FastAPI:
 
-### 2. Start the Frontend
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
 
-Open another terminal in the project root.
+### Frontend
 
-Install dependencies:
+Em outro terminal, na raiz do projeto:
 
 ```bash
 pnpm install
-```
-
-Start the development server:
-
-```bash
 pnpm dev
 ```
 
-Frontend address:
+Frontend: http://localhost:5173
 
-`http://localhost:5173`
+## Scripts
 
----
-
-## 📜 Available Scripts
-
-Run these commands from the project root:
-
-| Command | Description |
+| Comando | Descrição |
 |---|---|
-| `pnpm dev` | Start the development server |
-| `pnpm build` | Generate the production build |
-| `pnpm preview` | Preview the production build |
-| `pnpm lint` | Run Oxlint |
+| `pnpm dev` | Inicia o servidor de desenvolvimento |
+| `pnpm build` | Gera a compilação de produção |
+| `pnpm preview` | Visualiza a compilação de produção |
+| `pnpm lint` | Executa o Oxlint |
 
----
+## Interface
 
-## 🔌 API Reference
+A aplicação usa estados internos no componente `App.jsx` em vez de URLs de React Router. As principais seções são:
 
-The backend exposes the following main endpoints:
+| Seção | Descrição |
+|---|---|
+| `login` | Entrada em uma conta existente |
+| `createAccount` | Criação de uma nova conta |
+| `Home` | Feed de publicações |
+| `Profile` | Perfil e publicações do usuário |
+| `CreatePost` | Formulário de nova publicação |
+| `LikedOrDeslikedPosts` | Publicações curtidas ou descurtidas |
 
-| Method | Endpoint | Description | Authentication |
+## Referência da API
+
+Todas as URLs abaixo devem ser combinadas com `VITE_API_URL`.
+
+### Autenticação e usuários
+
+| Método | Rota | Autenticação | Descrição |
 |---|---|---|---|
-| `POST` | `/createAccount` | Create an account | Public |
-| `POST` | `/createAccount/googleAuth` | Register with Google | Public |
-| `POST` | `/login` | Authenticate a user | Public |
-| `GET` | `/checkUser` | Validate the current session | Public |
-| `GET` | `/getUser` | Retrieve user information and posts | Required |
-| `POST` | `/createPost` | Create a new post | Required |
-| `PUT` | `/editProfile` | Update profile information | Required |
+| `POST` | `/createAccount` | Pública | Cria uma conta com nome, e-mail e senha |
+| `POST` | `/createAccount/googleAuth` | Pública | Cria ou autentica uma conta Google |
+| `POST` | `/login` | Pública | Realiza o login e cria o cookie de sessão |
+| `GET` | `/checkUser` | Pública | Verifica se existe uma sessão válida |
+| `GET` | `/getUser` | Sessão necessária | Retorna dados do usuário e suas publicações |
+| `PUT` | `/editProfile` | Sessão necessária | Atualiza dados do perfil |
+| `GET` | `/getLikedPost` | Sessão necessária | Lista publicações curtidas e descurtidas pelo usuário |
 
-### Authentication
+### Publicações
 
-- Sessions are managed through an HttpOnly cookie named `user_session_token`.
-- Passwords are hashed using Argon2.
-- Authentication endpoints require valid reCAPTCHA verification.
-- Post creation and profile editing use multipart form data.
+| Método | Rota | Autenticação | Descrição |
+|---|---|---|---|
+| `GET` | `/getPosts` | Sessão necessária | Lista todas as publicações |
+| `POST` | `/createPost` | Sessão necessária | Cria uma publicação |
+| `POST` | `/addLike` | Sessão necessária | Alterna a curtida em uma publicação |
+| `POST` | `/deslike` | Sessão necessária | Alterna a descurtida em uma publicação |
+| `POST` | `/addView` | Sessão necessária | Incrementa as visualizações de uma publicação |
 
----
+### Autenticação da API
 
-## 🚀 Deployment
+- Sessões são validadas pelo cookie `user_session_token`.
+- O cookie é configurado com `HttpOnly`, `Secure`, `SameSite=None` e `Path=/`.
+- Rotas não públicas exigem usuário autenticado pelo `AuthMiddleware`.
+- Requisições sem sessão recebem `401 Unauthorized`.
+- Senhas são armazenadas usando Argon2.
+- O backend aplica CORS com base em `FRONTEND_URLS`.
+- Existe limite básico de até 30 requisições por segundo por endereço IP.
 
-Dairus uses **Vercel** for frontend hosting and **Render** for backend hosting.
+## Exemplos de requisição
+
+### Login
+
+```bash
+curl -X POST http://localhost:8000/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"usuario@example.com","password":"sua-senha","recaptcha_token":"token"}'
+```
+
+### Criar publicação
+
+```bash
+curl -X POST http://localhost:8000/createPost \
+  -b "user_session_token=SEU_TOKEN" \
+  -F "title=Minha publicação" \
+  -F "description=Conteúdo da publicação" \
+  -F "image=@imagem.jpg"
+```
+
+### Curtir publicação
+
+```bash
+curl -X POST http://localhost:8000/addLike \
+  -b "user_session_token=SEU_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"post_id":1}'
+```
+
+## Banco de dados
+
+PostgreSQL deve estar disponível antes da inicialização da API. Ao iniciar o backend, o projeto executa os inicializadores de tabelas de usuários e publicações.
+
+Redis é usado para armazenar temporariamente o resultado de `/getPosts` por 60 segundos. Se o Redis estiver indisponível, a consulta ao banco continua sendo executada.
+
+## Deploy
 
 ### Frontend — Vercel
 
-The React application is deployed through [Vercel](https://vercel.com/).
-
-**Recommended configuration:**
-
-| Setting | Value |
+| Configuração | Valor |
 |---|---|
-| Framework Preset | Vite |
-| Root Directory | `./` |
-| Build Command | `pnpm build` |
-| Output Directory | `dist` |
-| Install Command | `pnpm install` |
+| Framework | Vite |
+| Diretório raiz | `./` |
+| Comando de instalação | `pnpm install` |
+| Comando de build | `pnpm build` |
+| Diretório de saída | `dist` |
 
-**Environment Variables:**
-
-Configure the following variables in the Vercel dashboard:
+Configure no Vercel:
 
 ```env
-VITE_API_URL=https://your-api.onrender.com
-VITE_RECAPTCHA_SITE_KEY=your_recaptcha_site_key
-VITE_GOOGLE_CLIENT_ID=your_google_client_id
+VITE_API_URL=https://sua-api.onrender.com
+VITE_RECAPTCHA_SITE_KEY=sua_chave_publica
+VITE_GOOGLE_CLIENT_ID=seu_google_client_id
 ```
-
-Deployments are automatically triggered when changes are pushed to the connected GitHub repository.
 
 ### Backend — Render
 
-The FastAPI application is hosted on [Render](https://render.com/).
-
-**Recommended configuration:**
-
-| Setting | Value |
+| Configuração | Valor |
 |---|---|
 | Runtime | Python |
-| Root Directory | `API` |
-| Build Command | `pip install -r requirements.txt` |
-| Start Command | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
+| Diretório raiz | `API` |
+| Comando de build | `pip install -r requirements.txt` |
+| Comando de inicialização | `uvicorn main:app --host 0.0.0.0 --port $PORT` |
 
-**Environment Variables:**
+No backend configure as variáveis de banco de dados, `FRONTEND_URLS`, `GOOGLE_CLIENT_ID`, `RECAPTCHA_SECRET_KEY`, `REDIS_URL`, `IMGBB_URL` e outras integrações utilizadas.
 
-Configure the backend environment variables in the Render dashboard:
+## Segurança
 
-- PostgreSQL connection credentials.
-- `FRONTEND_URLS` — deployed Vercel frontend origin.
-- `RECAPTCHA_SECRET_KEY`
-- `GOOGLE_CLIENT_ID`
-- `IMGBB_URL`
-- `GROQ_API_KEY` (optional).
+- Senhas protegidas com Argon2
+- Sessões armazenadas em cookies HttpOnly
+- Verificação reCAPTCHA em ações sensíveis
+- Middleware de autenticação
+- CORS restrito por configuração
+- Limite básico de requisições por IP
+- Credenciais mantidas em variáveis de ambiente
 
-### Production Configuration
+## Licença
 
-1. Deploy the frontend through Vercel.
-2. Deploy the backend through Render.
-3. Set `VITE_API_URL` to the deployed Render API URL.
-4. Add the Vercel frontend URL to `FRONTEND_URLS` on Render.
-5. Configure Google OAuth and reCAPTCHA with the production domains.
-6. Ensure PostgreSQL connectivity and HTTPS cookie settings are properly configured.
-
----
-
-## 🔒 Security
-
-Dairus implements several security measures:
-
-- **Argon2:** Secure password hashing.
-- **HttpOnly Cookies:** Protect session tokens from JavaScript access.
-- **Google reCAPTCHA v3:** Automated bot detection.
-- **Rate Limiting:** Helps prevent excessive API requests.
-- **CORS:** Controls permitted frontend origins.
-- **Environment Variables:** Keeps sensitive credentials outside the source code.
-
----
-
-## 📌 Project Status
-
-Dairus is under active development. New features, improvements, and optimizations are continuously being implemented.
-
----
-
-<p align="center">
-  <img src="https://skillicons.dev/icons?i=react,python,fastapi,postgres&perline=4" alt="Dairus Stack" />
-  <br />
-  <b>Built with passion and modern technologies.</b>
-</p>
+Este projeto está licenciado sob a GNU General Public License v3.0. Consulte o arquivo [LICENSE](LICENSE).
