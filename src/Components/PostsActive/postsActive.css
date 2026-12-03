@@ -84,9 +84,9 @@
 
 .postsActive-image-container {
     position: relative;
+    
+    min-height: 400px;
     width: 100%;
-    height: min(65vh, 650px);
-    min-height: 420px;
     overflow: hidden;
     display: flex;
     align-items: center;
@@ -181,8 +181,7 @@
     }
 
     .postsActive-image-container {
-        height: 340px;
-        min-height: 0;
+        
         border-radius: 8px;
     }
 }

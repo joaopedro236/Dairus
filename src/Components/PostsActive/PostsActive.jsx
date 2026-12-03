@@ -19,12 +19,12 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
             id: selectedPosts?.id,
             title: selectedPosts?.title,
         };
-        const interval =
-            setInterval(() => {
-                addViewRequisition({ setErrorMessage, data });
-            }, 15000);
+        const timeout = setTimeout(() => {
+            addViewRequisition({ setErrorMessage, data });
+        }, 15000);
+
         return () => {
-            clearInterval(interval);
+            clearTimeout(timeout);
         };
     }, [selectedPosts]);
 
