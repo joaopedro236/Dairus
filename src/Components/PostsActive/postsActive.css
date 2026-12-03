@@ -24,7 +24,9 @@
     display: flex;
     align-items: center;
 }
-
+.postsActive-qrcode {
+    padding: 20px;
+}
 .postsActive-close {
     display: inline-flex;
     align-items: center;
