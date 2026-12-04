@@ -18,14 +18,40 @@ def createComment(data: createCommentSchema, request:Request):
         if not createCommentValidation["Status"]:
             return createCommentValidation
         cursor.execute('''
-            UPDATE "Posts"
+            UPDATE "Posts" AS p
             SET
-                comments = array_append(comments, %s),
-                comments_session_token = array_append(comments_session_token, %s)
-            WHERE id = %s AND title = %s
-        ''', (data.comment, session_token, data.id, data.title))
+                comments = array_append(p.comments, %s),
+                comments_session_token = array_append(p.comments_session_token, %s),
+                comments_name = array_append(p.comments_name, u.name),
+                comments_image_url = array_append(p.comments_image_url, u.image_url)
+            FROM "Users" AS u
+            WHERE
+                u.session_token = %s
+                AND p.id = %s
+                AND p.title = %s
+            RETURNING u.name, u.image_url
+        ''', (
+            data.comment,
+            session_token,
+            session_token,
+            data.id,
+            data.title
+        ))
+
+        response = cursor.fetchone()
+
+        if not response:
+            conn.rollback()
+            return {'Status': False, 'Error': 'Post ou usuário não encontrado'}
+
         conn.commit()
-        return {'Status': True}
+
+        return {
+            'Status': True,
+            'newComment': data.comment,
+            'newCommentUserName': response[0],
+            'newCommentUserImageUrl': response[1]
+        }
     except Exception as e:
         return {"Status": False, 'Error': str(e)}
     finally:

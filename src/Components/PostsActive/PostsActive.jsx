@@ -10,13 +10,14 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
+    const [newComment, setNewComment] = useState([]);
     const [deslikeLoading, setDeslikeLoading] = useState(false);
     const handleCreateComment = async (event) => {
         event.preventDefault();
         const commentInput = event.target.elements.commentInput;
         const comment = commentInput.value.trim();
         if (!comment) return;
-        createComment(selectedPosts.id, selectedPosts.title, comment,    setErrorMessage);  
+        createComment(selectedPosts.id, selectedPosts.title, comment,    setErrorMessage, setNewComment);  
     };
     useEffect(() => {
 
@@ -183,9 +184,25 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                 </form>
                     <div className="comments">
                         {
-                            selectedPosts?.comments?.length > 0 ? (
-                                selectedPosts.comments.map((comment, index) => (
+                            newComment.length > 0 ? (
+                                newComment.map((comment, index) => (
                                     <div key={index} className="comment">
+                                        <div>
+                                            <img
+                                                src={comment?.comment_image_url || hiddenPhoto}
+                                                alt="Imagem do autor do comentario"
+                                                referrerPolicy="no-referrer"
+                                                onError={(event) => {
+                                                    event.currentTarget.onerror = null;
+                                                    event.currentTarget.src = hiddenPhoto;
+                                                }}/>
+                                            <p>{comment.name}</p>
+                                        </div>
+                                        <p>{comment.comment}</p>
+                                    </div>
+                                ))
+                            ) : None 
+                        }
                                         <div>
                                             <img
                                                 src={comment?.comment_image_url || hiddenPhoto}
