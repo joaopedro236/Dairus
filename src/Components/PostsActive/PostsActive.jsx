@@ -178,7 +178,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     ) : null
                 }
                 <form className='flex flex-col gap-3 mt-4' onSubmit={handleCreateComment}>
-                    <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario'/>
+                    <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required/>
                     <button type="submit">Enviar Comentário</button>
                 </form>
                     <div className="comments">
