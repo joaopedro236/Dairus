@@ -7,7 +7,7 @@ Dairus é uma aplicação full-stack para criar contas, compartilhar publicaçõ
 **Aplicação:** https://dairus.vercel.app
 
 <p align="center">
-  <img src="https://skillicons.dev/icons?i=react,vite,js,html,css,python,fastapi,postgres,redis,git,github,vercel,render&perline=7" alt="Tecnologias usadas no Dairus" />
+  <img src="https://skillicons.dev/icons?i=react,vite,js,html,css,python,fastapi,postgres,redis,git,github,vercel,pnpm&perline=7" alt="Tecnologias usadas no Dairus" />
 </p>
 
 ## Funcionalidades
