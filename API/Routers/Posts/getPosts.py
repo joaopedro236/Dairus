@@ -26,7 +26,6 @@ def getPosts():
                 p.title,
                 p.description,
                 p.image_url,
-                p.session_token,
                 p.likes,
                 p.deslikes,
                 p."viewsQuantity",
@@ -81,16 +80,15 @@ def getPosts():
                 "title": row[1],
                 "description": row[2],
                 "post_image_url": row[3],
-                "session_token": row[4],
-                "likes": row[5],
-                "deslikes": row[6],
-                "viewsQuantity": row[7],
-                "chart_value": row[8],
-                "chart_type": row[9],
+                "likes": row[4],
+                "deslikes": row[5],
+                "viewsQuantity": row[6],
+                "chart_value": row[7],
+                "chart_type": row[8],
                 "qrcode": qrcode    ,
-                "name": row[11],
-                "image_url": row[12],     
-                "comments": row[13]
+                "name": row[9],
+                "image_url": row[10],     
+                "comments": row[11]
             }
             posts.append(post)
         response = {"Status":True, "posts":posts}

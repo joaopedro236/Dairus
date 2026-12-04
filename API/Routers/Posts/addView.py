@@ -12,6 +12,11 @@ def addView(data:AddViewSchema,   ):
         
         conn, cursor = connect_database()
         cursor.execute('''
+            SELECT id FROM "Posts" WHERE id = %s AND title = %s''', (data.id, data.title))
+        post = cursor.fetchone()
+        if not post:
+            return {"Status": False, "Error": "Post not found"}
+        cursor.execute('''
         update "Posts"
         set "viewsQuantity" = "viewsQuantity" +1
         where id = %s and title = %s''', (data.id, data.title))

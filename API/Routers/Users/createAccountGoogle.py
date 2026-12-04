@@ -59,8 +59,15 @@ async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response)
             )
             user = cursor.fetchone()
         else:
-
-            return {"Status": False, "Error": "User already registered"}
+            responseCookie.set_cookie(
+                key="user_session_token",
+                value=session_token,
+                httponly=True,
+                max_age=60 * 60 * 24 * 14,
+                samesite="none",
+                secure=True,
+                path="/",
+            )
 
         if not user:
             raise Exception("Error creating user")
