@@ -20,7 +20,7 @@ def createComment(data: createCommentSchema, request:Request):
         cursor.execute('''
             UPDATE "Posts"
             SET
-                comment = array_append(comment, %s),
+                comments = array_append(comments, %s),
                 comments_session_token = array_append(comments_session_token, %s)
             WHERE id = %s AND title = %s
         ''', (data.comment, session_token, data.id, data.title))
