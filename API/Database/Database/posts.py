@@ -20,7 +20,9 @@ def database():
             disliked_by_user_session_token UUID[] DEFAULT null,
             chart_value int[],
             chart_type text,
-            link_qrcode text DEFAULT null
+            link_qrcode text DEFAULT null,
+            comments text[],
+            comments_session_token UUID[]
         )""")   
         conn.commit()
     except Exception:

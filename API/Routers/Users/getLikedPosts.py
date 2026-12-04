@@ -57,7 +57,7 @@ def getLikedPost(request: Request):
                     qrcode = qrcode_result["Qrcode"]
                 else:
                     return {"Status": False, "Error": qrcode_result["Error"]}
-            if row[11]:
+            if row[13]:
                 post = {
                     "id": row[0],
                     "title": row[1],
@@ -75,7 +75,7 @@ def getLikedPost(request: Request):
                     "user_disliked": row[14]
                 }
                 liked_posts.append(post)
-            elif row[11]: 
+            elif row[14]: 
                 post = {
                     "id": row[0],
                     "title": row[1],
