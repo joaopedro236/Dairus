@@ -34,6 +34,39 @@ h1 {
 button {
     cursor: pointer;
 }
+.translatorSelect {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 38px 0 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    appearance: none;
+    background-color: var(--bg-secondary);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='m5 7.5 5 5 5-5' stroke='%23666674' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.8'/%3E%3C/svg%3E");
+    background-position: right 12px center;
+    background-repeat: no-repeat;
+    background-size: 18px;
+    color: var(--text-primary);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+.translatorSelect:hover {
+    border-color: var(--color-primary);
+}
+.translatorSelect:focus-visible {
+    border-color: var(--color-primary);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+.translatorSelect:disabled {
+    cursor: wait;
+    opacity: 0.65;
+}
+.translatorSelect option {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+}
 .grecaptcha-badge {
     visibility: hidden;
 }

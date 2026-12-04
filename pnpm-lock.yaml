@@ -23,6 +23,9 @@ importers:
       darkreader:
         specifier: ^4.9.135
         version: 4.9.135
+      lingoweave:
+        specifier: ^0.3.1
+        version: 0.3.1(react@19.3.1)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -689,6 +692,15 @@ packages:
     resolution: {integrity: sha512-WkUDrojuJs0xkgGf2udWxa3yGBRxPtxUkB79i6aCZLRgc7PM8fZe9TosfPDcvEpQZbuFASnHYmRLBLUbmLOIIA==}
     engines: {node: '>= 12.0.0'}
 
+  lingoweave@0.3.1:
+    resolution: {integrity: sha512-GSMQX7ibRb5z2Y7c7Nl/EQ0bGDYHGgCSO/mqJ12H6D8gcEnGMy1MwR5aNDjNKZqyq9B1Ku1NEjupTarwFnB2lg==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      react: '>=17'
+    peerDependenciesMeta:
+      react:
+        optional: true
+
   magic-string@1.4.5:
     resolution: {integrity: sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==}
 
@@ -1292,6 +1304,10 @@ snapshots:
       lightningcss-linux-x64-musl: 1.33.0
       lightningcss-win32-arm64-msvc: 1.33.0
       lightningcss-win32-x64-msvc: 1.33.0
+
+  lingoweave@0.3.1(react@19.3.1):
+    optionalDependencies:
+      react: 19.3.1
 
   magic-string@1.4.5:
     dependencies:
