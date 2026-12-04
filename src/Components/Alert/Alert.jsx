@@ -13,7 +13,7 @@ export default function Alert({ setErrorMessage, errorMessage }) {
     },
       [errorMessage, setErrorMessage]);
   if (!errorMessage) return null;
-  if (setErrorMessage === 'SSL connection has been closed unexpectedly' ){
+  if (errorMessage === 'SSL connection has been closed unexpectedly' ){
     window.location.reload();
   }
   return (
