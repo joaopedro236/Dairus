@@ -17,10 +17,13 @@ def createComment(data: createCommentSchema, request:Request):
         createCommentValidation = editProfileValidation(data.comment, None)
         if not createCommentValidation["Status"]:
             return createCommentValidation
-        cursor.execute('''insert into "Posts"(
-                 comment, comments_session_token
-                 where id = %s and title = %s
-                 ) values (%s, %s)''', (data.id, data.title, data.comment, session_token))
+        cursor.execute('''
+            UPDATE "Posts"
+            SET
+                comment = array_append(comment, %s),
+                comments_session_token = array_append(comments_session_token, %s)
+            WHERE id = %s AND title = %s
+        ''', (data.comment, session_token, data.id, data.title))
         conn.commit()
         return {'Status': True}
     except Exception as e:
