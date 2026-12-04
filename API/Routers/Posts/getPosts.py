@@ -33,11 +33,38 @@ def getPosts():
                 p.chart_value,
                 p.chart_type,
                 p.link_qrcode,
+
                 u.name,
-                u.image_url
+                u.image_url AS user_image_url,
+
+                COALESCE(c.comments, '[]'::json) AS comments
+
             FROM "Posts" p
+
             LEFT JOIN users u
                 ON p.session_token = u.session_token
+
+            LEFT JOIN LATERAL (
+                SELECT
+                    json_agg(
+                        json_build_object(
+                            'text', comment.text,
+                            'session_token', comment.session_token,
+                            'name', cu.name,
+                            'image_url', cu.image_url
+                        )
+                    ) AS comments
+
+                FROM unnest(p.comments) WITH ORDINALITY AS comment(text, position)
+
+                LEFT JOIN unnest(p.comments_session_token)
+                    WITH ORDINALITY AS comment_user(session_token, position)
+                    USING (position)
+
+                LEFT JOIN users cu
+                    ON cu.session_token = comment_user.session_token
+
+            ) c ON TRUE;
         """)
         results = cursorPosts.fetchall()
         posts = []
@@ -62,7 +89,8 @@ def getPosts():
                 "chart_type": row[9],
                 "qrcode": qrcode    ,
                 "name": row[11],
-                "image_url": row[12]
+                "image_url": row[12],     
+                "comments": row[13]
             }
             posts.append(post)
         response = {"Status":True, "posts":posts}

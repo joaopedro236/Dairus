@@ -16,27 +16,56 @@ def getUser(request: Request):
             return {"Status": False, "Message": "Don't have an account"}
         cursor.execute(
             """
-    SELECT
-            p.id,
-        u.name,
-        u.description,
-        u.image_url,
-        u.followers_quantity,
-        u.following_quantity,
-        u.posts_quantity,
-        p.title,
-        p.description,
-        p.image_url,
-        p.likes,
-        p.deslikes,
-        p."viewsQuantity",
-        p.chart_value,
-        p.chart_type,
-        P.link_qrcode
-    FROM users u
-    LEFT JOIN "Posts" p
-        ON u.session_token = p.session_token
-    WHERE u.session_token = %s
+                SELECT
+                    p.id,
+                    u.name,
+                    u.description,
+                    u.image_url,
+                    u.followers_quantity,
+                    u.following_quantity,
+                    u.posts_quantity,
+                    p.title,
+                    p.description,
+                    p.image_url,
+                    p.likes,
+                    p.deslikes,
+                    p."viewsQuantity",
+                    p.chart_value,
+                    p.chart_type,
+                    p.link_qrcode,
+
+                    COALESCE(c.comments, '[]'::json) AS comments
+
+                FROM users u
+
+                LEFT JOIN "Posts" p
+                    ON u.session_token = p.session_token
+
+                LEFT JOIN LATERAL (
+                    SELECT
+                        json_agg(
+                            json_build_object(
+                                'text', comment.text,
+                                'session_token', comment_user.session_token,
+                                'name', cu.name,
+                                'image_url', cu.image_url
+                            )
+                            ORDER BY comment.position
+                        ) AS comments
+
+                    FROM unnest(p.comments)
+                        WITH ORDINALITY AS comment(text, position)
+
+                    LEFT JOIN unnest(p.comments_session_token)
+                        WITH ORDINALITY AS comment_user(session_token, position)
+                        USING (position)
+
+                    LEFT JOIN users cu
+                        ON cu.session_token = comment_user.session_token
+
+                ) c ON TRUE
+
+                WHERE u.session_token = %s;
     """,
             (session_token,),
         )
@@ -60,8 +89,9 @@ def getUser(request: Request):
                 "deslikes": row[11],
                 "viewsQuantity": row[12],
                 "chart_value": row[13],
-                "chart_type": row[14],
+                "chart_type": row[14],  
                 "qrcode": qrcode,
+                "comments": row[16]
             }
             for row in response
             if row[7] is not None

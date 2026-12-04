@@ -13,37 +13,64 @@ def getLikedPost(request: Request):
             return {'Status': False , 'message': 'not user'}
         conn, cursor = connect_database()
         cursor.execute("""
-            SELECT
-                p.id,
-                p.title,
-                p.description,
-                p.image_url,
-                p.session_token,
-                p.likes,
-                p.deslikes,
-                p."viewsQuantity",
-                p.chart_value,
-                p.chart_type,
-                p.link_qrcode,
-                u.name,
-                u.image_url,
+                SELECT
+                    p.id,
+                    p.title,
+                    p.description,
+                    p.image_url,
+                    p.session_token,
+                    p.likes,
+                    p.deslikes,
+                    p."viewsQuantity",
+                    p.chart_value,
+                    p.chart_type,
+                    p.link_qrcode,
 
-                CASE
-                    WHEN %s::uuid = ANY(p.liked_by_user_session_token)
-                    THEN TRUE
-                    ELSE FALSE
-                END AS user_liked,
+                    u.name,
+                    u.image_url,
 
-                CASE
-                    WHEN %s::uuid = ANY(p.disliked_by_user_session_token)
-                    THEN TRUE
-                    ELSE FALSE
-                END AS user_disliked
+                    CASE
+                        WHEN %s::uuid = ANY(p.liked_by_user_session_token)
+                        THEN TRUE
+                        ELSE FALSE
+                    END AS user_liked,
 
-            FROM "Posts" p
+                    CASE
+                        WHEN %s::uuid = ANY(p.disliked_by_user_session_token)
+                        THEN TRUE
+                        ELSE FALSE
+                    END AS user_disliked,
 
-            LEFT JOIN users u
-                ON p.session_token = u.session_token
+                    COALESCE(c.comments, '[]'::json) AS comments
+
+                FROM "Posts" p
+
+                LEFT JOIN users u
+                    ON p.session_token = u.session_token
+
+                LEFT JOIN LATERAL (
+                    SELECT
+                        json_agg(
+                            json_build_object(
+                                'text', comment.text,
+                                'session_token', comment_user.session_token,
+                                'name', cu.name,
+                                'image_url', cu.image_url
+                            )
+                            ORDER BY comment.position
+                        ) AS comments
+
+                    FROM unnest(p.comments)
+                        WITH ORDINALITY AS comment(text, position)
+
+                    LEFT JOIN unnest(p.comments_session_token)
+                        WITH ORDINALITY AS comment_user(session_token, position)
+                        USING (position)
+
+                    LEFT JOIN users cu
+                        ON cu.session_token = comment_user.session_token
+
+                ) c ON TRUE;
         """, (session_token, session_token))
 
         posts = cursor.fetchall()
@@ -72,7 +99,8 @@ def getLikedPost(request: Request):
                     "name": row[11],
                     "image_url": row[12],
                     "user_liked": row[13],
-                    "user_disliked": row[14]
+                    "user_disliked": row[14],
+                    "comments": row[15]
                 }
                 liked_posts.append(post)
             elif row[14]: 
@@ -90,7 +118,8 @@ def getLikedPost(request: Request):
                     "name": row[11],
                     "image_url": row[12],
                     "user_liked": row[13],
-                    "user_disliked": row[14]
+                    "user_disliked": row[14],
+                    "comments": row[15]
                 }
                 desliked_posts.append(post)
         
