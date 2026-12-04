@@ -2,8 +2,7 @@ export default async function createComment(
     id,
     title,
     comment,
-    setErrorMessage,
-    setNewComment
+    setErrorMessage
 ) {
     try {
         const response = await fetch(
@@ -22,19 +21,12 @@ export default async function createComment(
 
         if (!data?.Status) {
             setErrorMessage(data?.Error || "Erro ao criar comentário");
-            return;
+            return data;
         }
-
-        setNewComment(prev => [
-            ...prev,
-            {
-                comment: data.newComment,
-                name: data.newCommentUserName,
-                comment_image_url: data.newCommentUserImageUrl
-            }
-        ]);
+        return data;
 
     } catch (error) {
         setErrorMessage(String(error));
+        return null;
     }
 }

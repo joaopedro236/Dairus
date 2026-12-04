@@ -2,7 +2,7 @@ import './postsActive.css';
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import createComment from '../../Requisitions/createComment';
 import addViewRequisition from '../../Requisitions/addViewRequisition';
 import { ResponsiveContainer, LineChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
@@ -10,39 +10,60 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
-    const [newComment, setNewComment] = useState([]);
+    const [comments, setComments] = useState([]);
+    const [commentLoading, setCommentLoading] = useState(false);
+    const commentLoadingRef = useRef(false);
     const [deslikeLoading, setDeslikeLoading] = useState(false);
     const handleCreateComment = async (event) => {
         event.preventDefault();
+        if (commentLoadingRef.current) return;
 
         const form = event.currentTarget;
         const comment = form.elements.commentInput.value.trim();
 
         if (!comment) return;
 
-        await createComment(
+        commentLoadingRef.current = true;
+        setCommentLoading(true);
+
+        const data = await createComment(
             selectedPosts.id,
             selectedPosts.title,
             comment,
-            setErrorMessage,
-            setNewComment
+            setErrorMessage
         );
 
-        form.reset();
+        if (data?.Status) {
+            const newComment = {
+                text: data.newComment,
+                name: data.newCommentUserName,
+                comment_image_url: data.newCommentUserImageUrl
+            };
+
+            setComments(prev => [...prev, newComment]);
+
+            setSelectedPosts(prev => {
+                if (!prev) return prev;
+                const currentComments = prev.comments || [];
+                return { ...prev, comments: [...currentComments, newComment] };
+            });
+
+            form.reset();
+        }
+
+        commentLoadingRef.current = false;
+        setCommentLoading(false);
     };
     useEffect(() => {
-        setNewComment(
-            (selectedPosts?.comments || []).map((comment, index) => ({
-                comment: typeof comment === 'object'
-                    ? comment.text || comment.comment
-                    : comment,
-
-                name: selectedPosts?.comments_name?.[index] || '',
-
-                comment_image_url:
-                    selectedPosts?.comments_image_url?.[index] || hiddenPhoto
-            }))
-        );
+        setComments((selectedPosts?.comments || []).map(comment => (
+            typeof comment === 'object'
+                ? {
+                    text: comment.text || comment.comment || '',
+                    name: comment.name || '',
+                    comment_image_url: comment.comment_image_url || hiddenPhoto
+                }
+                : { text: comment, name: '', comment_image_url: hiddenPhoto }
+        )));
     }, [selectedPosts]);
     useEffect(() => {
 
@@ -205,11 +226,13 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                 }
                 <form className='flex flex-col gap-3 mt-4' onSubmit={handleCreateComment}>
                     <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required />
-                    <button type="submit">Enviar Comentário</button>
+                    <button type="submit" disabled={commentLoading}>
+                        {commentLoading ? 'Enviando...' : 'Enviar Comentário'}
+                    </button>
                 </form>
                 <div className="comments">
-                    {selectedPosts?.comments?.map((comment, index) => (
-                        <div key={`old-${index}`} className="comment">
+                    {comments.map((comment, index) => (
+                        <div key={`comment-${index}-${comment.text}`} className="comment">
                             <div>
                                 <img
                                     src={comment.comment_image_url || hiddenPhoto}
@@ -227,27 +250,8 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                             <p>{comment.text}</p>
                         </div>
                     ))}
-                    {newComment.map((comment, index) => (
-                        <div key={`new-${index}`} className="comment">
-                            <div>
-                                <img
-                                    src={comment.comment_image_url || hiddenPhoto}
-                                    alt="Imagem do autor"
-                                    referrerPolicy="no-referrer"
-                                    onError={(event) => {
-                                        event.currentTarget.onerror = null;
-                                        event.currentTarget.src = hiddenPhoto;
-                                    }}
-                                />
 
-                                <p>{comment.name}</p>
-                            </div>
-
-                            <p>{comment.comment}</p>
-                        </div>
-                    ))}
-
-                    {(!selectedPosts?.comments?.length && !newComment.length) && (
+                    {!comments.length && (
                         <p>Nenhum comentário ainda.</p>
                     )}
 
