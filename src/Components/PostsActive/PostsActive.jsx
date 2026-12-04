@@ -207,34 +207,52 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required />
                     <button type="submit">Enviar Comentário</button>
                 </form>
-
                 <div className="comments">
-                    {newComment.length > 0 ? (
-                        newComment.map((comment, index) => (
-                            <div key={index} className="comment">
-                                <div>
-                                    <img
-                                        src={comment.comment_image_url || hiddenPhoto}
-                                        alt="Imagem do autor"
-                                        onError={(event) => {
-                                            event.currentTarget.onerror = null;
-                                            event.currentTarget.src = hiddenPhoto;
-                                        }}
-                                    />
 
-                                    <p>{comment.name}</p>
-                                </div>
+                    {/* Comentários já registrados */}
+                    {selectedPosts?.comments?.map((comment, index) => (
+                        <div key={`old-${index}`} className="comment">
+                            <div>
+                                <img
+                                    src={selectedPosts?.comments_image_url?.[index] || hiddenPhoto}
+                                    alt="Imagem do autor"
+                                    onError={(event) => {
+                                        event.currentTarget.onerror = null;
+                                        event.currentTarget.src = hiddenPhoto;
+                                    }}
+                                />
 
-                                <p>
-                                    {typeof comment.comment === 'string'
-                                        ? comment.comment
-                                        : ''}
-                                </p>
+                                <p>{selectedPosts?.comments_name?.[index]}</p>
                             </div>
-                        ))
-                    ) : (
+
+                            <p>{typeof comment === 'string' ? comment : comment.text}</p>
+                        </div>
+                    ))}
+
+                    {/* Comentários recém-adicionados */}
+                    {newComment.map((comment, index) => (
+                        <div key={`new-${index}`} className="comment">
+                            <div>
+                                <img
+                                    src={comment.comment_image_url || hiddenPhoto}
+                                    alt="Imagem do autor"
+                                    onError={(event) => {
+                                        event.currentTarget.onerror = null;
+                                        event.currentTarget.src = hiddenPhoto;
+                                    }}
+                                />
+
+                                <p>{comment.name}</p>
+                            </div>
+
+                            <p>{comment.comment}</p>
+                        </div>
+                    ))}
+
+                    {!selectedPosts?.comments?.length && !newComment.length && (
                         <p>Nenhum comentário ainda.</p>
                     )}
+
                 </div>
             </article>
         </section>
