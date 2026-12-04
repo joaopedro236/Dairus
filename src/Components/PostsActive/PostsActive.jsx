@@ -252,7 +252,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     ))}
 
                     {!comments.length && (
-                        <p>Nenhum comentário ainda.</p>
+                            <p>Nenhum comentário ainda.</p>
                     )}
 
                 </div>
