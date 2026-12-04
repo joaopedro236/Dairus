@@ -208,34 +208,32 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     <button type="submit">Enviar Comentário</button>
                 </form>
                 <div className="comments">
-
-                    {/* Comentários já registrados */}
                     {selectedPosts?.comments?.map((comment, index) => (
                         <div key={`old-${index}`} className="comment">
                             <div>
                                 <img
-                                    src={selectedPosts?.comments_image_url?.[index] || hiddenPhoto}
+                                    src={comment.comment_image_url || hiddenPhoto}
                                     alt="Imagem do autor"
+                                    referrerPolicy="no-referrer"
                                     onError={(event) => {
                                         event.currentTarget.onerror = null;
                                         event.currentTarget.src = hiddenPhoto;
                                     }}
                                 />
 
-                                <p>{selectedPosts?.comments_name?.[index]}</p>
+                                <p>{comment.name}</p>
                             </div>
 
-                            <p>{typeof comment === 'string' ? comment : comment.text}</p>
+                            <p>{comment.text}</p>
                         </div>
                     ))}
-
-                    {/* Comentários recém-adicionados */}
                     {newComment.map((comment, index) => (
                         <div key={`new-${index}`} className="comment">
                             <div>
                                 <img
                                     src={comment.comment_image_url || hiddenPhoto}
                                     alt="Imagem do autor"
+                                    referrerPolicy="no-referrer"
                                     onError={(event) => {
                                         event.currentTarget.onerror = null;
                                         event.currentTarget.src = hiddenPhoto;
@@ -249,7 +247,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         </div>
                     ))}
 
-                    {!selectedPosts?.comments?.length && !newComment.length && (
+                    {(!selectedPosts?.comments?.length && !newComment.length) && (
                         <p>Nenhum comentário ainda.</p>
                     )}
 
