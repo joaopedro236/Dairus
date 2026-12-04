@@ -1,7 +1,7 @@
 import { useState } from "react";
 import "./navbar.css";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
-
+import ThemeButton from "../../Components/ThemeButton/ThemeButton";
 export default function Navbar({ userInformations, setSection }) {
   const userName = userInformations?.name?.trim() || "Minha conta";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -35,6 +35,7 @@ export default function Navbar({ userInformations, setSection }) {
               onClick={() => setSection("Profile")}
             />
           </div>
+          <ThemeButton/>
           <button
             type="button"
             className="navbar-menu-toggle"

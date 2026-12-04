@@ -14,6 +14,7 @@
     "@accesspath/react": "^0.1.5",
     "@react-oauth/google": "^0.13.5",
     "@tailwindcss/vite": "^4.3.5",
+    "darkreader": "^4.9.135",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-google-recaptcha-v3": "^1.11.0",

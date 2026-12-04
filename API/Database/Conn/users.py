@@ -20,13 +20,17 @@ poolUser = ThreadedConnectionPool(
     keepalives_count=5
 )
 
-
 def connect_database():
     conn = poolUser.getconn()
+
     try:
+        if conn.closed:
+            poolUser.putconn(conn, close=True)
+            conn = poolUser.getconn()
+
         cursor = conn.cursor()
         return conn, cursor
+
     except Exception as e:
         poolUser.putconn(conn, close=True)
         raise Exception(f"Database Error: {e}")
-

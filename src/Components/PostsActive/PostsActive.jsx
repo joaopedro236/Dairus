@@ -3,6 +3,7 @@ import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useState } from "react";
+import createComment from '../../Requisitions/createComment';
 import addViewRequisition from '../../Requisitions/addViewRequisition';
 import { ResponsiveContainer,LineChart, BarChart,Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
@@ -10,6 +11,13 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
     const [deslikeLoading, setDeslikeLoading] = useState(false);
+    const handleCreateComment = async (event) => {
+        event.preventDefault();
+        const commentInput = event.target.elements.commentInput;
+        const comment = commentInput.value.trim();
+        if (!comment) return;
+        createComment(selectedPosts.id, selectedPosts.title, comment,    setErrorMessage);  
+    };
     useEffect(() => {
 
         setLikes(selectedPosts?.likes || 0);
@@ -169,6 +177,34 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         </div>
                     ) : null
                 }
+                <form className='flex flex-col gap-3 mt-4' onSubmit={handleCreateComment}>
+                    <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario'/>
+                    <button type="submit">Enviar Comentário</button>
+                </form>
+                    <div className="comments">
+                        {
+                            selectedPosts?.comments?.length > 0 ? (
+                                selectedPosts.comments.map((comment, index) => (
+                                    <div key={index} className="comment">
+                                        <div>
+                                            <img
+                                                src={comment?.comment_image_url || hiddenPhoto}
+                                                alt="Imagem do autor do comentario"
+                                                referrerPolicy="no-referrer"
+                                                onError={(event) => {
+                                                    event.currentTarget.onerror = null;
+                                                    event.currentTarget.src = hiddenPhoto;
+                                                }}/>
+                                            <p>{comment.name}</p>
+                                        </div>
+                                        <p>{comment.text}</p>
+                                    </div>
+                                ))
+                            ) : (
+                                <p>No comments yet.</p>
+                            )
+                        }
+                    </div>
             </article>
         </section>
     );

@@ -14,7 +14,7 @@ import CreatePost from "./Pages/CreatePost/createPost";
 import Home from "./Pages/Home/Home";
 import getPostRequisition from "./Requisitions/getPosts";
 import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
-import Accessibility from "./Components/Accessibility/Accessibility";
+import Accessibility from "./Services/Accessibility/Accessibility";
 import PostsActive from './Components/PostsActive/PostsActive'
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
@@ -26,10 +26,7 @@ function App() {
   const [selectedPosts, setSelectedPosts] = useState(null);
   useEffect(() => {
     checkUserRequisition({ setAccountExists, setLoading, setErrorMessage });
-    const windowWidth = window.innerWidth
-    if (windowWidth > 900 ) {
-      alert('Esse site foi projetado pra ser melhor em tela menor q 900px')
-    }
+   
     
   }, []);
   useEffect(() => {
@@ -53,7 +50,7 @@ function App() {
     const updateBodyPadding = () => {
       navbar.style.position = "fixed";
       navbar.style.top = "0";
-      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height + 35}px`;
+      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height }px`;
     };
 
     updateBodyPadding();

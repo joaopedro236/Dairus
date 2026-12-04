@@ -45,7 +45,7 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                         className='editProfileField'
                         onSubmit={handleSubmit}
                     >
-                        <button className='buttonRemove fixed top-4 left-4 w-8! h-8 rounded-full bg-transparent' onClick={() => { setActiveField(null) }}>X</button>
+                        <button type='button' className='buttonRemove fixed top-4 left-4 w-8! h-8 rounded-full bg-transparent' onClick={() => { setActiveField(null) }}>X</button>
 
 
                         {activeField === 'name' && (
@@ -105,11 +105,11 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                                 )}
                             </>
                         )}
-                        <button type='submit' className='editProfileSubmit'  disabled={()=>{
-                            if(activeField === 'password'){
-                                return passwordStrength < 3
-                            }
-                        }}>
+                        <button
+                            type='submit'
+                            className='editProfileSubmit'
+                            disabled={loading || (activeField === 'password' && password.length > 0 && passwordStrength < 3)}
+                        >
                             {loading ? 'Enviando...' : 'Enviar'}    
                         </button>
                     </form>

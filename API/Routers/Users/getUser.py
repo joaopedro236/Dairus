@@ -46,9 +46,9 @@ def getUser(request: Request):
                         json_agg(
                             json_build_object(
                                 'text', comment.text,
-                                'session_token', comment_user.session_token,
+                                
                                 'name', cu.name,
-                                'image_url', cu.image_url
+                                'comment_image_url', cu.image_url
                             )
                             ORDER BY comment.position
                         ) AS comments
