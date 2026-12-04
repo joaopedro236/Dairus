@@ -2,7 +2,6 @@ import { useState } from "react";
 import "./navbar.css";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import ThemeButton from "../../Services/ThemeButton/ThemeButton";
-import LanguageSelector from "../../Services/Language/LanguageService";
 export default function Navbar({ userInformations, setSection }) {
   const userName = userInformations?.name?.trim() || "Minha conta";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -103,7 +102,6 @@ export default function Navbar({ userInformations, setSection }) {
                 →
               </span>
             </a>
-            <LanguageSelector/>
           </nav>
         </div>
       </div>
