@@ -2,15 +2,24 @@ import "./alert.css";
 import { useEffect } from "react";
 
 export default function Alert({ setErrorMessage, errorMessage }) {
+  const message =
+    typeof errorMessage === "string"
+      ? errorMessage
+      : errorMessage?.message ?? "";
 
   useEffect(() => {
-    if (!errorMessage) return;
+    if (!message) return;
 
-    if (errorMessage === "SSL connection has been closed unexpectedly") {
-      const alreadyReloaded = sessionStorage.getItem("sslReloaded");
+    if (
+      message.toLowerCase().includes(
+        "ssl connection has been closed unexpectedly"
+      )
+    ) {
+      const reloadKey = "sslReloaded";
+      const lastReloadAt = Number(sessionStorage.getItem(reloadKey));
 
-      if (!alreadyReloaded) {
-        sessionStorage.setItem("sslReloaded", "true");
+      if (!Number.isFinite(lastReloadAt) || Date.now() - lastReloadAt > 30000) {
+        sessionStorage.setItem(reloadKey, String(Date.now()));
         window.location.reload();
       }
 
@@ -24,14 +33,14 @@ export default function Alert({ setErrorMessage, errorMessage }) {
 
     return () => clearTimeout(timer);
 
-  }, [errorMessage, setErrorMessage]);
+  }, [message, setErrorMessage]);
 
-  if (!errorMessage) return null;
+  if (!message) return null;
 
   return (
     <div className="alert bg-alert flex flex-col gap-1">
       <h1>Alerta de Error</h1>
-      <p className="text-sm">{errorMessage}</p>
+      <p className="text-sm">{message}</p>
     </div>
   );
 }
