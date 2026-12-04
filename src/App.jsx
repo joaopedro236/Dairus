@@ -7,6 +7,7 @@ import CreateAccount from "./Pages/CreateAccount/CreateAccount";
 import Login from "./Pages/Login/Login";
 import getUserRequisition from "./Requisitions/getUser";
 import Navbar from "./Pages/Navbar/Navbar";
+import { LingoweaveProvider } from "lingoweave/react";
 import checkUserRequisition from "./Requisitions/checkUser";
 import Profile from "./Pages/Profile/Profile";
 import Alert from "./Components/Alert/Alert";
@@ -64,7 +65,8 @@ function App() {
   }, [accountExists]);
 
   return (
-    <>
+    <> 
+      <LingoweaveProvider to="pt">
       <Accessibility />
       <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
 
@@ -93,6 +95,7 @@ function App() {
         <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
       </main>
+      </LingoweaveProvider>
     </>
   );
 }
