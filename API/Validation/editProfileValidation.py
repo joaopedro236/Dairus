@@ -25,9 +25,7 @@ def editProfileValidation(name=None, description=None):
 
         result = groqResponse(prompt)
 
-        if not isinstance(result, dict) or "response" not in result:
-            raise ValueError("Groq response invalid")
-
+       
         response = str(result["response"]).strip().upper()
 
         if response == "BLOCK":
