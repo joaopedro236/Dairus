@@ -33,9 +33,14 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     useEffect(() => {
         setNewComment(
             (selectedPosts?.comments || []).map((comment, index) => ({
-                comment,
-                name: selectedPosts?.comments_name?.[index],
-                comment_image_url: selectedPosts?.comments_image_url?.[index]
+                comment: typeof comment === 'object'
+                    ? comment.text || comment.comment
+                    : comment,
+
+                name: selectedPosts?.comments_name?.[index] || '',
+
+                comment_image_url:
+                    selectedPosts?.comments_image_url?.[index] || hiddenPhoto
             }))
         );
     }, [selectedPosts]);
@@ -202,25 +207,29 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required />
                     <button type="submit">Enviar Comentário</button>
                 </form>
+
                 <div className="comments">
                     {newComment.length > 0 ? (
                         newComment.map((comment, index) => (
                             <div key={index} className="comment">
                                 <div>
                                     <img
-                                        src={comment?.comment_image_url || hiddenPhoto}
-                                        alt="Imagem do autor do comentário"
-                                        referrerPolicy="no-referrer"
+                                        src={comment.comment_image_url || hiddenPhoto}
+                                        alt="Imagem do autor"
                                         onError={(event) => {
                                             event.currentTarget.onerror = null;
                                             event.currentTarget.src = hiddenPhoto;
                                         }}
                                     />
 
-                                    <p>{comment?.name}</p>
+                                    <p>{comment.name}</p>
                                 </div>
 
-                                <p>{comment?.comment}</p>
+                                <p>
+                                    {typeof comment.comment === 'string'
+                                        ? comment.comment
+                                        : ''}
+                                </p>
                             </div>
                         ))
                     ) : (
@@ -231,4 +240,4 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         </section>
     );
 }
-        
+

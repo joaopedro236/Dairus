@@ -13,6 +13,9 @@ export default function Alert({ setErrorMessage, errorMessage }) {
     },
       [errorMessage, setErrorMessage]);
   if (!errorMessage) return null;
+  if (setErrorMessage === 'SSL connection has been closed unexpectedly' ){
+    window.location.reload();
+  }
   return (
     <>
       <div className="alert bg-alert flex flex-col gap-1">
