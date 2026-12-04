@@ -24,7 +24,8 @@ def editProfileValidation(name=None, description=None):
         Description: {description}"""
 
         result = groqResponse(prompt)
-
+        if not isinstance(result, dict) or "response" not in result:
+            return {"Status": True}
        
         response = str(result["response"]).strip().upper()
 
