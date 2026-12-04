@@ -1,9 +1,10 @@
+
 import { useState } from "react";
 import { weave } from "lingoweave";
 import { chromeBuiltIn } from "lingoweave/providers";
 
 export default function LanguageSelector() {
-  const [locale, setLocale] = useState("pt-BR");
+  const [locale, setLocale] = useState("pt");
   const [loading, setLoading] = useState(false);
 
   async function changeLanguage(lang) {
@@ -11,9 +12,11 @@ export default function LanguageSelector() {
 
     try {
       await weave({
-        from: "pt-BR",
         to: lang,
-        providers: [chromeBuiltIn()],
+        providers: [
+          chromeBuiltIn()
+        ],
+        debug: true,
       });
 
       setLocale(lang);
@@ -31,7 +34,7 @@ export default function LanguageSelector() {
       className="translatorSelect"
       onChange={(e) => changeLanguage(e.target.value)}
     >
-      <option value="pt-BR">Português</option>
+      <option value="pt">Português</option>
       <option value="en">English</option>
       <option value="es">Español</option>
       <option value="fr">Français</option>
