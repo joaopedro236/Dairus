@@ -5,7 +5,7 @@ import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useState } from "react";
 import createComment from '../../Requisitions/createComment';
 import addViewRequisition from '../../Requisitions/addViewRequisition';
-import { ResponsiveContainer,LineChart, BarChart,Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
+import { ResponsiveContainer, LineChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
@@ -14,11 +14,31 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [deslikeLoading, setDeslikeLoading] = useState(false);
     const handleCreateComment = async (event) => {
         event.preventDefault();
-        const commentInput = event.target.elements.commentInput;
-        const comment = commentInput.value.trim();
+
+        const form = event.currentTarget;
+        const comment = form.elements.commentInput.value.trim();
+
         if (!comment) return;
-        createComment(selectedPosts.id, selectedPosts.title, comment,    setErrorMessage, setNewComment);  
+
+        await createComment(
+            selectedPosts.id,
+            selectedPosts.title,
+            comment,
+            setErrorMessage,
+            setNewComment
+        );
+
+        form.reset();
     };
+    useEffect(() => {
+        setNewComment(
+            (selectedPosts?.comments || []).map((comment, index) => ({
+                comment,
+                name: selectedPosts?.comments_name?.[index],
+                comment_image_url: selectedPosts?.comments_image_url?.[index]
+            }))
+        );
+    }, [selectedPosts]);
     useEffect(() => {
 
         setLikes(selectedPosts?.likes || 0);
@@ -147,26 +167,26 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                 {selectedPosts?.chart_value && selectedPosts?.chart_type && (
                     <div className="postsActive-chart flex flex-col items-center justify-center">
                         <ResponsiveContainer width="100%" height={300}>
-                        {selectedPosts.chart_type === 'bar' ? (
-                               
-                            <BarChart data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" />
-                                <YAxis />
-                                <Tooltip />
-                                <Legend />
-                                <Bar dataKey="value" fill="#8884d8" />
-                            </BarChart>
-                        ) : (
-                            <LineChart data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
-                                <CartesianGrid strokeDasharray="3 3" />
-                                <XAxis dataKey="name" fontSize={12}/>
-                                <YAxis fontSize={12}/>
-                                <Tooltip />
-                                <Legend />
-                                <Line type="monotone" dataKey="value" stroke="#8884d8" strokeWidth={2}/>
-                            </LineChart>
-                        )}
+                            {selectedPosts.chart_type === 'bar' ? (
+
+                                <BarChart data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="name" />
+                                    <YAxis />
+                                    <Tooltip />
+                                    <Legend />
+                                    <Bar dataKey="value" fill="#8884d8" />
+                                </BarChart>
+                            ) : (
+                                <LineChart data={selectedPosts.chart_value.map((value, index) => ({ name: `Item ${index + 1}`, value }))}>
+                                    <CartesianGrid strokeDasharray="3 3" />
+                                    <XAxis dataKey="name" fontSize={12} />
+                                    <YAxis fontSize={12} />
+                                    <Tooltip />
+                                    <Legend />
+                                    <Line type="monotone" dataKey="value" stroke="#8884d8" strokeWidth={2} />
+                                </LineChart>
+                            )}
                         </ResponsiveContainer>
                     </div>
                 )}
@@ -179,50 +199,36 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     ) : null
                 }
                 <form className='flex flex-col gap-3 mt-4' onSubmit={handleCreateComment}>
-                    <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required/>
+                    <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required />
                     <button type="submit">Enviar Comentário</button>
                 </form>
-                    <div className="comments">
-                        {
-                            newComment.length > 0 ? (
-                                newComment.map((comment, index) => (
-                                    <div key={index} className="comment">
-                                        <div>
-                                            <img
-                                                src={comment?.comment_image_url || hiddenPhoto}
-                                                alt="Imagem do autor do comentario"
-                                                referrerPolicy="no-referrer"
-                                                onError={(event) => {
-                                                    event.currentTarget.onerror = null;
-                                                    event.currentTarget.src = hiddenPhoto;
-                                                }}/>
-                                            <p>{comment.name}</p>
-                                        </div>
-                                        <p>{comment.comment}</p>
-                                    </div>
-                                ))
-                            ) : None 
-                        }
-                                        <div>
-                                            <img
-                                                src={comment?.comment_image_url || hiddenPhoto}
-                                                alt="Imagem do autor do comentario"
-                                                referrerPolicy="no-referrer"
-                                                onError={(event) => {
-                                                    event.currentTarget.onerror = null;
-                                                    event.currentTarget.src = hiddenPhoto;
-                                                }}/>
-                                            <p>{comment.name}</p>
-                                        </div>
-                                        <p>{comment.text}</p>
-                                    </div>
-                                ))
-                            ) : (
-                                <p>No comments yet.</p>
-                            )
-                        }
-                    </div>
+                <div className="comments">
+                    {newComment.length > 0 ? (
+                        newComment.map((comment, index) => (
+                            <div key={index} className="comment">
+                                <div>
+                                    <img
+                                        src={comment?.comment_image_url || hiddenPhoto}
+                                        alt="Imagem do autor do comentário"
+                                        referrerPolicy="no-referrer"
+                                        onError={(event) => {
+                                            event.currentTarget.onerror = null;
+                                            event.currentTarget.src = hiddenPhoto;
+                                        }}
+                                    />
+
+                                    <p>{comment?.name}</p>
+                                </div>
+
+                                <p>{comment?.comment}</p>
+                            </div>
+                        ))
+                    ) : (
+                        <p>Nenhum comentário ainda.</p>
+                    )}
+                </div>
             </article>
         </section>
     );
 }
+        
