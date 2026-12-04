@@ -1,21 +1,23 @@
 import "./alert.css";
 import { useEffect } from "react";
 export default function Alert({ setErrorMessage, errorMessage }) {
-  useEffect (() => {
+  useEffect(() => {
 
-      if (!errorMessage) return;
+    if (!errorMessage) return;
 
-      const timer = setTimeout(() => {
-        setErrorMessage("");
-      }, 10000);
+    const timer = setTimeout(() => {
+      setErrorMessage("");
+    }, 10000);
 
-      return () => clearTimeout(timer);
-    },
-      [errorMessage, setErrorMessage]);
+    return () => clearTimeout(timer);
+  },
+    [errorMessage, setErrorMessage]);
+  useEffect(() => {
+    if (errorMessage === "SSL connection has been closed unexpectedly") {
+      window.location.reload();
+    }
+  }, [errorMessage]);
   if (!errorMessage) return null;
-  if (errorMessage === 'SSL connection has been closed unexpectedly' ){
-    window.location.reload();
-  }
   return (
     <>
       <div className="alert bg-alert flex flex-col gap-1">
