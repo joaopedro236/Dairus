@@ -20,7 +20,7 @@ def createComment(data: createCommentSchema, request:Request):
         cursor.execute('''insert into "Posts"(
                  comment, comments_session_token
                  where id = %s and title = %s
-                 ) values (%s, %s)''', (data.post_id, data.title, data.comment, session_token))
+                 ) values (%s, %s)''', (data.id, data.title, data.comment, session_token))
         conn.commit()
         return {'Status': True}
     except Exception as e:

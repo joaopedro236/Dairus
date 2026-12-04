@@ -13,7 +13,9 @@ export default async function createComment(id, title, comment, setErrorMessage)
         if (data?.Error) {
             setErrorMessage(data.Error);
         }
-        window.location.reload();
+        if ( data?.Status ){
+            window.location.reload();
+        }
     } catch (error) {
         setErrorMessage(error)
     }
