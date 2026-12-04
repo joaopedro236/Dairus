@@ -21,9 +21,7 @@ def createComment(data: createCommentSchema, request:Request):
             UPDATE "Posts" AS p
             SET
                 comments = array_append(p.comments, %s),
-                comments_session_token = array_append(p.comments_session_token, %s),
-                comments_name = array_append(p.comments_name, u.name),
-                comments_image_url = array_append(p.comments_image_url, u.image_url)
+                comments_session_token = array_append(p.comments_session_token, %s)
             FROM users AS u
             WHERE
                 u.session_token = %s
