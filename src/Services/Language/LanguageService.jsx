@@ -25,7 +25,7 @@ export default function LanguageSelector() {
       className="translatorSelect"
       onChange={(e) => changeLanguage(e.target.value)}
     >
-      <option value="pt">Português</option>
+      <option value="pt-BR">Português</option>
       <option value="en">English</option>
       <option value="es">Español</option>
       <option value="fr">Français</option>
