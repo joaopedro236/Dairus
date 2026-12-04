@@ -1,4 +1,4 @@
-from openai import OpenAI
+﻿from openai import OpenAI
 import os
 from dotenv import load_dotenv
 
@@ -15,3 +15,4 @@ def groqResponse(prompt):
         return {"response": response.output_text}
     except Exception as e:
         return {"Status": False, "Error": str(e)}
+

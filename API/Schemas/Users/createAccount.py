@@ -1,4 +1,4 @@
-from pydantic import BaseModel, EmailStr
+﻿from pydantic import BaseModel, EmailStr
 
 
 class createAccountSchema(BaseModel):
@@ -6,3 +6,4 @@ class createAccountSchema(BaseModel):
     recaptcha_token: str
     email: EmailStr
     password: str
+

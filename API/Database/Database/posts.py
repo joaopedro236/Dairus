@@ -1,4 +1,4 @@
-from ..Conn.posts import connect_database
+﻿from ..Conn.posts import connect_database
 
 
 def database():
@@ -37,3 +37,4 @@ def database():
 
         if conn:
             conn.close()
+

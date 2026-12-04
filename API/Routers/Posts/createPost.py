@@ -1,4 +1,4 @@
-from fastapi import APIRouter, File, Form, Form, File, UploadFile, UploadFile, Request
+﻿from fastapi import APIRouter, File, Form, Form, File, UploadFile, UploadFile, Request
 
 from Services.imgbb import imgbbUpload
 from Database.Conn.posts import connect_database, poolPost
@@ -30,12 +30,12 @@ def create_post(
             except ValueError:
                 return {
                     "Status": False,
-                    "Error": "Digite apenas números separados por vírgula."
+                    "Error": "Digite apenas nÃºmeros separados por vÃ­rgula."
                 }   
         if chart_type and chart_type not in ["bar", "line"]:
             return {
                 "Status": False,
-                "Error": "Tipo de gráfico inválido. Escolha 'bar' ou 'line'."
+                "Error": "Tipo de grÃ¡fico invÃ¡lido. Escolha 'bar' ou 'line'."
             }
         image_url = None
         if image and image.filename:
@@ -77,3 +77,4 @@ def create_post(
         return {"Status": False, "Error": str(e)}
     finally:
         release_database(conn, cursor, poolPost)
+

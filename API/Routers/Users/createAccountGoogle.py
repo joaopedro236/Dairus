@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Response
+﻿from fastapi import APIRouter, Response
 from google.oauth2 import id_token
 from google.auth.transport import requests
 from Schemas.Users.createAccountGoogle import createAccountGoogleSchema
@@ -25,7 +25,7 @@ async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response)
         recaptcha_valid = await verify_recaptcha(data.recaptcha_token, "google_signup")
 
         if not recaptcha_valid:
-            return {"Status": False, "Error": "Falha na verificação de segurança."}
+            return {"Status": False, "Error": "Falha na verificaÃ§Ã£o de seguranÃ§a."}
         credential = data.credential
 
         if not credential:
@@ -85,3 +85,4 @@ async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response)
 
     finally:
         release_database(conn, cursor, poolUser)
+

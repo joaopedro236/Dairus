@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Form, File, UploadFile, Request
+﻿from fastapi import APIRouter, Form, File, UploadFile, Request
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
 from Services.imgbb import imgbbUpload
@@ -86,3 +86,4 @@ async def edit_profile(
     finally:
         if conn:
             release_database(conn, cursor, poolUser)
+

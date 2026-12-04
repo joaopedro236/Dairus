@@ -1,4 +1,4 @@
-import requests
+﻿import requests
 
 
 def testAPI():
@@ -13,3 +13,4 @@ def testAPI():
 
 
 print(testAPI())
+

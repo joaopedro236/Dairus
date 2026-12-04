@@ -1,4 +1,4 @@
-from ..Conn.users import connect_database
+﻿from ..Conn.users import connect_database
 
 
 def database():
@@ -10,7 +10,7 @@ def database():
         id serial primary key,
         name text not null,
         email text not null, 
-        description text not null default 'Sem Descrição',
+        description text not null default 'Sem DescriÃ§Ã£o',
         password text not null,
         session_token UUID,
         image_url text,
@@ -31,3 +31,4 @@ def database():
 
         if conn:
             conn.close()
+

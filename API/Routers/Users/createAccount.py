@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Response
+﻿from fastapi import APIRouter, Response
 from Schemas.Users.createAccount import createAccountSchema
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
@@ -48,3 +48,4 @@ async def createAccount(data: createAccountSchema, responseCookie: Response):
         return {"Status": False, "Error": str(e)}
     finally:
         release_database(conn, cursor, poolUser)
+

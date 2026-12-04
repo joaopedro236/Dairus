@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+﻿from fastapi import APIRouter
 from Database.Conn.posts import connect_database,poolPost
 from Database.Conn.release_database import release_database
 from Database.Conn.redis import redis_client
@@ -49,7 +49,7 @@ def getPosts():
                     json_agg(
                         json_build_object(
                             'text', comment.text,
-                            'session_token', comment.session_token,
+                            'session_token', comment_user.session_token,
                             'name', cu.name,
                             'image_url', cu.image_url
                         )

@@ -1,4 +1,4 @@
-from Database.Conn.posts import connect_database, poolPost 
+﻿from Database.Conn.posts import connect_database, poolPost 
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
 from Schemas.Posts.like import idPostSchema
@@ -53,7 +53,7 @@ RETURNING
 
         return {
             "Status": False,
-            "message": "Não foi possível atualizar o like desse post."
+            "message": "NÃ£o foi possÃ­vel atualizar o like desse post."
         }
     except Exception as e:
         return {"Status": False, 'Error': str(e)}

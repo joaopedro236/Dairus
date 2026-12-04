@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request
+﻿from fastapi import FastAPI, Request
 from Routers.Users.createAccount import router as createAccount
 from Database.Database.users import database as db_user
 from Routers.Users.createAccountGoogle import router as createAccountGoogle
@@ -77,3 +77,4 @@ app.include_router(addView)
 def startup():
     db_user()
     db_post()
+

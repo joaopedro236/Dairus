@@ -1,4 +1,4 @@
-from Schemas.Posts.addView import AddViewSchema
+﻿from Schemas.Posts.addView import AddViewSchema
 from fastapi import APIRouter
 from Database.Conn.posts import connect_database, poolPost
 from Database.Conn.release_database import release_database

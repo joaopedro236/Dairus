@@ -1,4 +1,4 @@
-
+﻿
 import os
 from dotenv import load_dotenv
 from psycopg2.pool import ThreadedConnectionPool
@@ -29,3 +29,4 @@ def connect_database():
     except Exception as e:
         poolPost.putconn(conn, close=True)
         raise Exception(f"Database Error: {e}")
+

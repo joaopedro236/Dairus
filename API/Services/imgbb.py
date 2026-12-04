@@ -1,4 +1,4 @@
-import os
+﻿import os
 
 import requests
 from dotenv import load_dotenv
@@ -42,3 +42,4 @@ def imgbbUpload(image: bytes, filename: str, content_type: str):
         return {"Status": False, "Error": f"ImgBB request failed: {error}"}
     except (KeyError, ValueError) as error:
         return {"Status": False, "Error": f"Invalid ImgBB response: {error}"}
+

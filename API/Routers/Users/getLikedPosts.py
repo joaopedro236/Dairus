@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+﻿from fastapi import APIRouter, Request
 from Database.Conn.release_database import release_database
 from Database.Conn.posts import connect_database, poolPost
 from Services.qrcode import get_qrcode

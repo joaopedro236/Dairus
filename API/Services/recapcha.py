@@ -1,4 +1,4 @@
-
+﻿
 import os
 import httpx
 
@@ -30,3 +30,4 @@ async def verify_recaptcha(token: str, expected_action: str) -> bool:
 
     except (httpx.HTTPError, ValueError):
         return False
+

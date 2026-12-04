@@ -1,4 +1,4 @@
-from fastapi import Request
+﻿from fastapi import Request
 from fastapi.responses import JSONResponse
 from Database.Conn.users import connect_database, poolUser
 from Database.Conn.release_database import release_database
@@ -42,3 +42,4 @@ async def AuthMiddleware(request: Request, call_next):
         )
 
     return await call_next(request)
+

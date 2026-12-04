@@ -1,4 +1,4 @@
-from Services.groq import groqResponse
+﻿from Services.groq import groqResponse
 
 import json
 import re
@@ -63,3 +63,4 @@ def createAccountValidation(data, cursor):
         return {"Status": True}
     except Exception as e:
         return {"Status": False, "Error": str(e)}
+

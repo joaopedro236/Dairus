@@ -1,4 +1,4 @@
-import psycopg2
+﻿import psycopg2
 
 
 def release_database(conn, cursor, pool):
@@ -8,3 +8,4 @@ def release_database(conn, cursor, pool):
     finally:
         if conn and not conn.closed:
             pool.putconn(conn)
+

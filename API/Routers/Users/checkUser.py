@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Request
+﻿from fastapi import APIRouter, Request
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
 
@@ -25,3 +25,4 @@ def checkUser(request: Request):
         return {"Status": False, "Error": str(e)}
     finally:
         release_database(conn, cursor, poolUser)
+

@@ -1,4 +1,4 @@
-import qrcode
+﻿import qrcode
 import io
 import base64
 def get_qrcode(link):

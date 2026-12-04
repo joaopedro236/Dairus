@@ -1,4 +1,4 @@
-def createAccountGoogleValidation(google_data, email, name):
+﻿def createAccountGoogleValidation(google_data, email, name):
     try:
 
         if not email or not name:
@@ -9,3 +9,4 @@ def createAccountGoogleValidation(google_data, email, name):
         return {"Status": True}
     except Exception as e:
         return {"Status": False, "Error": str(e)}
+
