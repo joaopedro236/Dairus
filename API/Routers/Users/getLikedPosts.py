@@ -77,13 +77,13 @@ def getLikedPost(request: Request):
         desliked_posts = []
         for row in posts:
             qrcode = None
-            if row[10]:
-                qrcode_result = get_qrcode(row[10])
+            if row[9]:
+                qrcode_result = get_qrcode(row[9])
                 if qrcode_result["Status"]:
                     qrcode = qrcode_result["Qrcode"]
                 else:
-                    return {"Status": False, "Error": qrcode_result["Error"]}
-            if row[13]:
+                    print(f"QR Code Error: {qrcode_result['Error']}")
+            if row[12]:
                 post = {
                     "id": row[0],
                     "title": row[1],
@@ -92,16 +92,17 @@ def getLikedPost(request: Request):
                     "likes": row[4],
                     "deslikes": row[5],
                     "viewsQuantity": row[6],
-                    "chart_type": row[7],
+                    "chart_value": row[7],
+                    "chart_type": row[8],
                     "qrcode": qrcode,
-                    "name": row[8],
-                    "image_url": row[9],
-                    "user_liked": row[13],
-                    "user_disliked": row[14],
-                    "comments": row[15]
+                    "name": row[10],
+                    "image_url": row[11],
+                    "user_liked": row[12],
+                    "user_disliked": row[13],
+                    "comments": row[14]
                 }
                 liked_posts.append(post)
-            elif row[14]: 
+            elif row[13]: 
                 post = {
                     "id": row[0],
                     "title": row[1],
@@ -110,13 +111,14 @@ def getLikedPost(request: Request):
                     "likes": row[4],
                     "deslikes": row[5],
                     "viewsQuantity": row[6],
-                    "chart_type": row[7],
+                    "chart_value": row[7],
+                    "chart_type": row[8],
                     "qrcode": qrcode,
-                    "name": row[8],
-                    "image_url": row[9],
-                    "user_liked": row[13],
-                    "user_disliked": row[14],
-                    "comments": row[15]
+                    "name": row[10],
+                    "image_url": row[11],
+                    "user_liked": row[12],
+                    "user_disliked": row[13],
+                    "comments": row[14]
                 }
                 desliked_posts.append(post)
         

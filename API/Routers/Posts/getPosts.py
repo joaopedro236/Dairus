@@ -69,8 +69,8 @@ def getPosts():
         posts = []
         for row in results:
             qrcode = None
-            if row[10]:
-                qrcode_result = get_qrcode(row[10])
+            if row[9]:
+                qrcode_result = get_qrcode(row[9])
                 if qrcode_result["Status"]:
                     qrcode = qrcode_result["Qrcode"]
                 else:
@@ -85,11 +85,12 @@ def getPosts():
                 "viewsQuantity": row[6],
                 "chart_value": row[7],
                 "chart_type": row[8],
-                "qrcode": qrcode    ,
-                "name": row[9],
-                "image_url": row[10],     
-                "comments": row[11]
+                "qrcode": qrcode,
+                "name": row[10],
+                "image_url": row[11],
+                "comments": row[12] or []
             }
+
             posts.append(post)
         response = {"Status":True, "posts":posts}
         try:
