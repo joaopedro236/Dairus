@@ -17,7 +17,8 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     useEffect(() => {
         setDeslikes(info?.deslikes || 0);
     }, [info?.deslikes]);
-    const addLike = async () => {
+    const addLike = async (e) => {
+        e.stopPropagation();    
         if (likeLoading || !info?.id) return;
 
         setLikeLoading(true);
@@ -28,7 +29,8 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
         }
         setLikeLoading(false);
     }
-    const desLike = async () => {
+    const desLike = async (e) => {
+        e.stopPropagation();
         if (deslikeLoading || !info?.id) return;
 
         setDeslikeLoading(true);
