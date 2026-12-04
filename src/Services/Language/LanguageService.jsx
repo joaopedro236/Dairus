@@ -1,8 +1,9 @@
+
 import { useState } from "react";
 import { weave } from "lingoweave";
 
 export default function LanguageSelector() {
-  const [locale, setLocale] = useState("pt");
+  const [locale, setLocale] = useState("pt-BR");
   const [loading, setLoading] = useState(false);
 
   async function changeLanguage(lang) {
@@ -31,4 +32,4 @@ export default function LanguageSelector() {
       <option value="fr">Français</option>
     </select>
   );
-}   
+}
