@@ -45,7 +45,11 @@ async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response)
         cursor.execute("SELECT id FROM users WHERE email = %s", (email,))
         session_token = str(uuid.uuid4())
         user = cursor.fetchone()
-
+        if not google_data.get("email_verified"):
+            return {
+                "Status": False,
+                "Error": "E-mail do Google não verificado."
+            }
         if not user:
             hashPassword = ph.hash(data.password)
 
@@ -59,6 +63,10 @@ async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response)
             )
             user = cursor.fetchone()
         else:
+            cursor.execute(
+                'select session_token from users where email = %s', (email,)
+            )
+            session_token = cursor.fetchone()[0]
             responseCookie.set_cookie(
                 key="user_session_token",
                 value=session_token,
