@@ -30,7 +30,13 @@ def notification(message,user_id):
             }
         )
 
-        response.raise_for_status()
+        if not response.ok:
+            return {
+                "Status": False,
+                "HTTPStatus": response.status_code,
+                "Error": response.text
+            }
+
         return {'Status': True, 'Response': response.json()}
-    except Exception as e:
+    except requests.RequestException as e:
         return {"Status": False, 'Error': str(e)}
