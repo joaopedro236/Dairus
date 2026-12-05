@@ -32,20 +32,20 @@ def create_pool():
     )
 
 
-poolUser = create_pool()
+poolPost = create_pool()
 
 
 def connect_database():
-    global poolUser
+    global poolPost
 
     for attempt in range(3):
         conn = None
 
         try:
-            conn = poolUser.getconn()
+            conn = poolPost.getconn()
 
             if conn.closed:
-                poolUser.putconn(conn, close=True)
+                poolPost.putconn(conn, close=True)
                 conn = None
                 continue
 
@@ -57,7 +57,6 @@ def connect_database():
             return conn, cursor
 
         except (OperationalError, InterfaceError) as e:
-
             logger.warning(
                 "PostgreSQL connection lost (%s/3): %s",
                 attempt + 1,
@@ -66,7 +65,7 @@ def connect_database():
 
             if conn is not None:
                 try:
-                    poolUser.putconn(conn, close=True)
+                    poolPost.putconn(conn, close=True)
                 except Exception:
                     pass
 
@@ -82,7 +81,7 @@ def connect_database():
         except Exception:
             if conn is not None:
                 try:
-                    poolUser.putconn(conn, close=True)
+                    poolPost.putconn(conn, close=True)
                 except Exception:
                     pass
             raise
