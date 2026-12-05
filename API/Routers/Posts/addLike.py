@@ -31,7 +31,12 @@ def addLike(data: idPostSchema, request: Request):
             RETURNING
                 likes,
                 %s::uuid = ANY(liked_by_user_session_token) AS liked,
-                user_id
+                session_token,
+                (
+                    SELECT id
+                    FROM "Users"
+                    WHERE "Users".session_token = "Posts".session_token
+                ) AS owner_id
         """, (
             session_token,
             session_token,
@@ -46,11 +51,12 @@ def addLike(data: idPostSchema, request: Request):
         if result:
             likes = result[0]
             liked = result[1]
-            owner_id = result[2]
+            owner_session = result[2]
+            owner_id = result[3]
 
             conn.commit()
 
-            if liked and str(owner_id) != str(session_token):
+            if liked and str(owner_session) != str(session_token) and owner_id:
                 notification(
                     "Alguém curtiu sua publicação!",
                     owner_id
