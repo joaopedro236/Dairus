@@ -55,9 +55,10 @@ def addLike(data: idPostSchema, request: Request):
             owner_id = result[3]
 
             conn.commit()
+            notification_result = None
 
             if liked and str(owner_session) != str(session_token) and owner_id:
-                notification(
+                notification_result = notification(
                     "Alguém curtiu sua publicação!",
                     owner_id
                 )
@@ -66,7 +67,8 @@ def addLike(data: idPostSchema, request: Request):
                 "Status": True,
                 "message": "Like atualizado!",
                 "likes": likes,
-                "liked": liked
+                "liked": liked,
+                "notification": notification_result
             }
         return {
             "Status": False,

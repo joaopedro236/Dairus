@@ -19,8 +19,8 @@ def notification(message,user_id):
                         "external_id": [f"dairus_user_{user_id}"]
                     },
                     "target_channel": "push",
-                "headings": {"pt": "Dairus"},
-                "contents": {"pt": message}
+                "headings": {"en": "Dairus", "pt": "Dairus"},
+                "contents": {"en": message, "pt": message}
             }
         )
 
