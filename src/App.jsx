@@ -37,6 +37,26 @@ function App() {
     async function startOneSignal() {
       await OneSignal.init({
         appId: "d70480ab-db06-475d-88ae-e4e475b65c6f",
+
+        promptOptions: {
+          slidedown: {
+            prompts: [
+              {
+                type: "push",
+                autoPrompt: true,
+                text: {
+                  actionMessage: "Deseja receber notificações?",
+                  acceptButton: "Sim",
+                  cancelButton: "Agora não",
+                },
+                delay: {
+                  pageViews: 1,
+                  timeDelay: 0,
+                },
+              },
+            ],
+          },
+        },
       });
 
       setStartNotification(true);
@@ -44,7 +64,6 @@ function App() {
 
     startOneSignal().catch(console.error);
   }, []);
-
   useEffect(() => {
     async function identifyUser() {
       if (!startNotification || !userInformations?.id) return;
@@ -54,9 +73,7 @@ function App() {
 
     identifyUser().catch(console.error);
   }, [startNotification, userInformations?.id]);
-  async function activePush() {
-    await OneSignal.Slidedown.promptPush();
-  }
+
   useEffect(() => {
     if (accountExists) {
       setSection("Home");
@@ -90,16 +107,7 @@ function App() {
       document.body.style.paddingTop = "";
     };
   }, [accountExists]);
-  useEffect(() => {
-    if (!accountExists || !startNotification || !userInformations?.id) return;
-
-    async function requestPush() {
-      await OneSignal.login(String(userInformations.id));
-      await OneSignal.Slidedown.promptPush();
-    }
-
-    requestPush().catch(console.error);
-  }, [accountExists, startNotification, userInformations?.id]);
+ 
   return (
     <>
 
