@@ -3,6 +3,8 @@ from Database.Conn.release_database import release_database
 from Database.Conn.posts import connect_database,poolPost
 from Schemas.Posts.createComment import createCommentSchema
 from Validation.editProfileValidation import editProfileValidation
+from Services.notification import notification
+
 router = APIRouter()
 @router.post('/createComment')
 def createComment(data: createCommentSchema, request:Request):
@@ -17,7 +19,7 @@ def createComment(data: createCommentSchema, request:Request):
         createCommentValidation = editProfileValidation(data.comment, None)
         if not createCommentValidation["Status"]:
             return createCommentValidation
-        cursor.execute('''
+        cursor.execute("""
             UPDATE "Posts" AS p
             SET
                 comments = array_append(p.comments, %s),
@@ -27,8 +29,15 @@ def createComment(data: createCommentSchema, request:Request):
                 u.session_token = %s
                 AND p.id = %s
                 AND p.title = %s
-            RETURNING u.name, u.image_url
-        ''', (
+            RETURNING
+                u.name,
+                u.image_url,
+                (
+                    SELECT id
+                    FROM users
+                    WHERE users.session_token = p.session_token
+                ) AS owner_id
+        """, (
             data.comment,
             session_token,
             session_token,
@@ -42,13 +51,28 @@ def createComment(data: createCommentSchema, request:Request):
             conn.rollback()
             return {'Status': False, 'Error': 'Post ou usuário não encontrado'}
 
+        comment_user_name = response[0]
+        comment_user_image = response[1]
+        owner_id = response[2]
+
         conn.commit()
+
+        if owner_id:
+            notification_result = notification(
+                "Novo comentário na sua publicação!",
+                owner_id
+            )
+        else:
+            notification_result = {
+                "Status": False,
+                "Error": "Post owner not found"
+            }
 
         return {
             'Status': True,
             'newComment': data.comment,
-            'newCommentUserName': response[0],
-            'newCommentUserImageUrl': response[1]
+            'newCommentUserName': comment_user_name,
+            'newCommentUserImageUrl': comment_user_image
         }
     except Exception as e:
         return {"Status": False, 'Error': str(e)}
