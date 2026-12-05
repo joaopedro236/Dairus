@@ -68,7 +68,7 @@ function App() {
     async function identifyUser() {
       if (!startNotification || !userInformations?.id) return;
 
-      await OneSignal.login(String(userInformations.id));
+      await OneSignal.login(`dairus_user_${userInformations.id}`);
     }
 
     identifyUser().catch(console.error);

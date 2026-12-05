@@ -16,7 +16,7 @@ def notification(message,user_id):
             json={
                 "app_id": ONESIGNAL_APP_ID,
                 "include_aliases": {
-                        "external_id": [str(user_id)]
+                        "external_id": [f"dairus_user_{user_id}"]
                     },
                     "target_channel": "push",
                 "headings": {"pt": "Dairus"},
