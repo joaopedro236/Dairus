@@ -5,12 +5,18 @@ load_dotenv(encoding="utf-8")
 
 ONESIGNAL_APP_ID = os.getenv("ONESIGNAL_APP_ID")
 ONESIGNAL_API_KEY = os.getenv("ONESIGNAL_API_KEY")
+
+
 def notification(message,user_id):
     try:
+        api_key = (ONESIGNAL_API_KEY or "").strip()
+        if api_key.lower().startswith("key "):
+            api_key = api_key[4:].strip()
+
         response = requests.post(
             "https://api.onesignal.com/notifications",
             headers={
-                "Authorization": f"Key {ONESIGNAL_API_KEY}",
+                "Authorization": f"Key {api_key}",
                 "Content-Type": "application/json"
             },
             json={
