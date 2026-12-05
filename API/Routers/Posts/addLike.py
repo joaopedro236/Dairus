@@ -34,8 +34,8 @@ def addLike(data: idPostSchema, request: Request):
                 session_token,
                 (
                     SELECT id
-                    FROM "Users"
-                    WHERE "Users".session_token = "Posts".session_token
+                    FROM users
+                    WHERE users.session_token = "Posts".session_token
                 ) AS owner_id
         """, (
             session_token,
