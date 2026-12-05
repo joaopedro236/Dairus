@@ -9,6 +9,7 @@ export default async function logoutRequisition({setErrorMessage,setAccountExist
             setErrorMessage(data?.Error)
         }
         setAccountExists(false)
+        window.location.reload()
     }catch (error){
         setErrorMessage(error)
     }

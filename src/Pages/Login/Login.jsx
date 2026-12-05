@@ -6,7 +6,9 @@ export default function Login({ section, setSection, setErrorMessage }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!executeRecaptcha) return;
+     if (!executeRecaptcha) {
+    return;
+  }
     const token = await executeRecaptcha("login");
     const formData = Object.fromEntries(new FormData(e.target));
     await loginRequisition(token, formData, setErrorMessage,);

@@ -1,6 +1,7 @@
 import "./StylesGlobals/reset.css";
 import "./StylesGlobals/root.css";
 import "./StylesGlobals/assets.css";
+import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import { useState, useEffect } from "react";
 import Loading from "./Pages/Loading/Loading";
 import CreateAccount from "./Pages/CreateAccount/CreateAccount";
@@ -65,6 +66,9 @@ function App() {
 
   return (
     <> 
+     <GoogleReCaptchaProvider
+    reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+  >
       <Accessibility />
       <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
 
@@ -93,6 +97,7 @@ function App() {
         <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
       </main>
+      </GoogleReCaptchaProvider>
     </>
   );
 }
