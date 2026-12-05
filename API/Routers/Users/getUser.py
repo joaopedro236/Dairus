@@ -34,7 +34,8 @@ def getUser(request: Request):
                     p.chart_type,
                     p.link_qrcode,
 
-                    COALESCE(c.comments, '[]'::json) AS comments
+                    COALESCE(c.comments, '[]'::json) AS comments,
+                    u.id
 
                 FROM users u
 
@@ -98,6 +99,7 @@ def getUser(request: Request):
         ]
         return {
             "Status": True,
+            "id": str(response[0][17]),
             "name": response[0][1],
             "description": response[0][2],
             "image_url": response[0][3],
