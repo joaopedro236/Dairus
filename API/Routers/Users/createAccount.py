@@ -41,7 +41,7 @@ async def createAccount(data: createAccountSchema, responseCookie: Response):
             max_age=60 * 60 * 24 * 7,
             samesite="none",
             secure=True,
-            path="/",
+            path="/",       
         )
         return {"Status": True}
     except Exception as e:

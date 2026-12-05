@@ -8,6 +8,10 @@ def logout(response: Response):
     try:
         response.delete_cookie(
             key="user_session_token",
+            httponly=True,
+            samesite="none",
+            secure=True,
+            path="/"
     )
 
         return {"Status": True}
