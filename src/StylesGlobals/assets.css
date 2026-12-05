@@ -31,32 +31,6 @@ h1 {
 .bg-alert {
     background-color: var(--bg-alert);
 }
-.alertNotification {
-    padding: 12px 18px;
-    border: 1px solid var(--color-primary-hover);
-    border-radius: 999px;
-    background-color: var(--color-primary);
-    color: var(--black);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.2;
-    cursor: pointer;
-    transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-}
-.alertNotification:not([disabled]):hover {
-    background-color: var(--color-primary-hover);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    transform: translateY(-2px);
-}
-.alertNotification:focus-visible {
-    outline: 3px solid var(--color-primary-light);
-    outline-offset: 3px;
-}
-.alertNotification[disabled] {
-    cursor: not-allowed;
-    opacity: 0.65;
-}
 button {
     cursor: pointer;
 }

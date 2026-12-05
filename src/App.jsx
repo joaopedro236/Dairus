@@ -37,10 +37,16 @@ function App() {
       await OneSignal.init({
         appId: "d70480ab-db06-475d-88ae-e4e475b65c6f",
       });
-      setStartNotification(true)
+
+      if (userInformations?.id) {
+        await OneSignal.login(String(userInformations.id));
+      }
+
+      setStartNotification(true);
     }
+
     startOneSignal().catch(console.error);
-  }, [])
+  }, [userInformations]);
   async function activePush() {
     await OneSignal.Slidedown.promptPush();
   }
@@ -80,11 +86,7 @@ function App() {
 
   return (
     <>
-      <div className="alertNotification fixed bottom-5 right-3"
-        onClick={activePush}
-        disabled={!startNotification}>
-          Ativar Notificações
-      </div>
+
       <GoogleReCaptchaProvider
         reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
       >

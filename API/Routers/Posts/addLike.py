@@ -2,6 +2,7 @@
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
 from Schemas.Posts.like import idPostSchema
+from Services.notification import notification
 router = APIRouter()
 @router.post('/addLike')
 def addLike(data: idPostSchema, request: Request):
@@ -15,45 +16,55 @@ def addLike(data: idPostSchema, request: Request):
         conn, cursor = connect_database()
         cursor.execute("""
             UPDATE "Posts"
-SET
-    likes = CASE
-        WHEN %s::uuid = ANY(liked_by_user_session_token)
-            THEN GREATEST(likes - 1, 0)
-        ELSE likes + 1
-    END,
-    liked_by_user_session_token = CASE
-        WHEN %s::uuid = ANY(liked_by_user_session_token)
-            THEN array_remove(liked_by_user_session_token, %s::uuid)
-        ELSE array_append(liked_by_user_session_token, %s::uuid)
-    END
-WHERE id = %s
-RETURNING
-    likes,
-    %s::uuid = ANY(liked_by_user_session_token) AS liked
+            SET
+                likes = CASE
+                    WHEN %s::uuid = ANY(liked_by_user_session_token)
+                        THEN GREATEST(likes - 1, 0)
+                    ELSE likes + 1
+                END,
+                liked_by_user_session_token = CASE
+                    WHEN %s::uuid = ANY(liked_by_user_session_token)
+                        THEN array_remove(liked_by_user_session_token, %s::uuid)
+                    ELSE array_append(liked_by_user_session_token, %s::uuid)
+                END
+            WHERE id = %s
+            RETURNING
+                likes,
+                %s::uuid = ANY(liked_by_user_session_token) AS liked,
+                user_id
         """, (
-    session_token,
-    session_token,
-    session_token,
-    session_token,
-    data.post_id,
-    session_token
-))
+            session_token,
+            session_token,
+            session_token,
+            session_token,
+            data.post_id,
+            session_token
+        ))
 
         result = cursor.fetchone()
 
-        conn.commit()
-
         if result:
+            likes = result[0]
+            liked = result[1]
+            owner_id = result[2]
+
+            conn.commit()
+
+            if liked and str(owner_id) != str(session_token):
+                notification(
+                    "Alguém curtiu sua publicação!",
+                    owner_id
+                )
+
             return {
                 "Status": True,
                 "message": "Like atualizado!",
-                "likes": result[0],
-                "liked": result[1],
+                "likes": likes,
+                "liked": liked
             }
-
         return {
             "Status": False,
-            "message": "NÃ£o foi possÃ­vel atualizar o like desse post."
+            "message": "Não foi possivel atualizar o like desse pos t."
         }
     except Exception as e:
         return {"Status": False, 'Error': str(e)}
