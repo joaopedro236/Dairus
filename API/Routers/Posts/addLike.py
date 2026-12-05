@@ -55,9 +55,13 @@ def addLike(data: idPostSchema, request: Request):
             owner_id = result[3]
 
             conn.commit()
-            notification_result = None
-
-            if liked and str(owner_session) != str(session_token) and owner_id:
+            if not liked:
+                notification_result = {"Status": False, "Skipped": "unlike"}
+            elif str(owner_session) == str(session_token):
+                notification_result = {"Status": False, "Skipped": "self_like"}
+            elif not owner_id:
+                notification_result = {"Status": False, "Error": "Post owner not found"}
+            else:
                 notification_result = notification(
                     "Alguém curtiu sua publicação!",
                     owner_id
