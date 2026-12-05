@@ -31,22 +31,29 @@ function App() {
 
 
   }, []);
-  const [startNotification, setStartNotification] = useState(false)
+  const [startNotification, setStartNotification] = useState(false);
+
   useEffect(() => {
     async function startOneSignal() {
       await OneSignal.init({
         appId: "d70480ab-db06-475d-88ae-e4e475b65c6f",
       });
 
-      if (userInformations?.id) {
-        await OneSignal.login(String(userInformations.id));
-      }
-
       setStartNotification(true);
     }
 
     startOneSignal().catch(console.error);
-  }, [userInformations]);
+  }, []);
+
+  useEffect(() => {
+    async function identifyUser() {
+      if (!startNotification || !userInformations?.id) return;
+
+      await OneSignal.login(String(userInformations.id));
+    }
+
+    identifyUser().catch(console.error);
+  }, [startNotification, userInformations?.id]);
   async function activePush() {
     await OneSignal.Slidedown.promptPush();
   }
@@ -83,7 +90,16 @@ function App() {
       document.body.style.paddingTop = "";
     };
   }, [accountExists]);
+  useEffect(() => {
+    if (!accountExists || !startNotification || !userInformations?.id) return;
 
+    async function requestPush() {
+      await OneSignal.login(String(userInformations.id));
+      await OneSignal.Slidedown.promptPush();
+    }
+
+    requestPush().catch(console.error);
+  }, [accountExists, startNotification, userInformations?.id]);
   return (
     <>
 
