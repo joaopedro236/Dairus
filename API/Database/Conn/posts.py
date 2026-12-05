@@ -1,37 +1,90 @@
 ﻿
 import os
+import time
+import logging
+import threading
+
 from dotenv import load_dotenv
 from psycopg2.pool import ThreadedConnectionPool
+from psycopg2 import OperationalError, InterfaceError
 
 load_dotenv(encoding="utf-8")
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SSL_CERT = os.path.join(BASE_DIR, "root.crt")
 
-poolPost = ThreadedConnectionPool(
-    minconn=1,
-    maxconn=10,
-    dsn=os.getenv("DATABASE_URL"),
-    sslrootcert=SSL_CERT,
-    connect_timeout=10,
-    keepalives=1,
-    keepalives_idle=30,
-    keepalives_interval=10,
-    keepalives_count=5
-)
+logger = logging.getLogger(__name__)
+
+pool_lock = threading.Lock()
+
+
+def create_pool():
+    return ThreadedConnectionPool(
+        minconn=1,
+        maxconn=10,
+        dsn=os.getenv("DATABASE_URL"),
+        sslrootcert=SSL_CERT,
+        connect_timeout=10,
+        keepalives=1,
+        keepalives_idle=30,
+        keepalives_interval=10,
+        keepalives_count=5
+    )
+
+
+poolUser = create_pool()
 
 
 def connect_database():
-    conn = poolPost.getconn()
+    global poolUser
 
-    try:
-        if conn.closed:
-            poolPost.putconn(conn, close=True)
-            conn = poolPost.getconn()
+    for attempt in range(3):
+        conn = None
 
-        cursor = conn.cursor()
-        return conn, cursor
+        try:
+            conn = poolUser.getconn()
 
-    except Exception as e:
-        poolPost.putconn(conn, close=True)
-        raise Exception(f"Database Error: {e}")
+            if conn.closed:
+                poolUser.putconn(conn, close=True)
+                conn = None
+                continue
+
+            with conn.cursor() as test_cursor:
+                test_cursor.execute("SELECT 1")
+
+            cursor = conn.cursor()
+
+            return conn, cursor
+
+        except (OperationalError, InterfaceError) as e:
+
+            logger.warning(
+                "PostgreSQL connection lost (%s/3): %s",
+                attempt + 1,
+                e
+            )
+
+            if conn is not None:
+                try:
+                    poolUser.putconn(conn, close=True)
+                except Exception:
+                    pass
+
+            conn = None
+
+            if attempt == 2:
+                raise Exception(
+                    f"Database connection failed: {e}"
+                ) from e
+
+            time.sleep(0.5)
+
+        except Exception:
+            if conn is not None:
+                try:
+                    poolUser.putconn(conn, close=True)
+                except Exception:
+                    pass
+            raise
+
+    raise Exception("Unable to establish database connection")
