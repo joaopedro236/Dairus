@@ -39,7 +39,7 @@ function App() {
       });
       setStartNotification(true)
     }
-    iniciarOneSignal().catch(console.error);
+    startOneSignal().catch(console.error);
   }, [])
   async function activePush() {
     await OneSignal.Slidedown.promptPush();
