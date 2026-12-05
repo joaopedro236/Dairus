@@ -13,6 +13,7 @@ import Profile from "./Pages/Profile/Profile";
 import Alert from "./Components/Alert/Alert";
 import CreatePost from "./Pages/CreatePost/createPost";
 import Home from "./Pages/Home/Home";
+import OneSignal from "react-onesignal";
 import getPostRequisition from "./Requisitions/getPosts";
 import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
 import Accessibility from "./Services/Accessibility/Accessibility";
@@ -27,9 +28,22 @@ function App() {
   const [selectedPosts, setSelectedPosts] = useState(null);
   useEffect(() => {
     checkUserRequisition({ setAccountExists, setLoading, setErrorMessage });
-   
-    
+
+
   }, []);
+  const [startNotification, setStartNotification] = useState(false)
+  useEffect(() => {
+    async function startOneSignal() {
+      await OneSignal.init({
+        appId: "d70480ab-db06-475d-88ae-e4e475b65c6f",
+      });
+      setStartNotification(true)
+    }
+    iniciarOneSignal().catch(console.error);
+  }, [])
+  async function activePush() {
+    await OneSignal.Slidedown.promptPush();
+  }
   useEffect(() => {
     if (accountExists) {
       setSection("Home");
@@ -51,7 +65,7 @@ function App() {
     const updateBodyPadding = () => {
       navbar.style.position = "fixed";
       navbar.style.top = "0";
-      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height }px`;
+      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height}px`;
     };
 
     updateBodyPadding();
@@ -65,38 +79,43 @@ function App() {
   }, [accountExists]);
 
   return (
-    <> 
-     <GoogleReCaptchaProvider
-    reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
-  >
-      <Accessibility />
-      <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
+    <>
+      <div className="alertNotification fixed bottom-5 right-3"
+        onClick={activePush}
+        disabled={!startNotification}>
+          Ativar Notificações
+      </div>
+      <GoogleReCaptchaProvider
+        reCaptchaKey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
+      >
+        <Accessibility />
+        <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
 
-      {loading && <Loading />}
-      <section className={`${!accountExists ? "flex" : "hidden"}`}>
-        <CreateAccount
-          setErrorMessage={setErrorMessage}
-          section={section}
-          setSection={setSection}
-        />
-        <Login
-          section={section}
-          setErrorMessage={setErrorMessage}
-          setSection={setSection}
-        />
-      </section>
-      <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
-        <PostsActive
-                setSelectedPosts={setSelectedPosts}
-                selectedPosts={selectedPosts}
-                setErrorMessage={setErrorMessage}
-            />
-        <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-        <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-        <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists}/>
-        <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-        <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
-      </main>
+        {loading && <Loading />}
+        <section className={`${!accountExists ? "flex" : "hidden"}`}>
+          <CreateAccount
+            setErrorMessage={setErrorMessage}
+            section={section}
+            setSection={setSection}
+          />
+          <Login
+            section={section}
+            setErrorMessage={setErrorMessage}
+            setSection={setSection}
+          />
+        </section>
+        <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
+          <PostsActive
+            setSelectedPosts={setSelectedPosts}
+            selectedPosts={selectedPosts}
+            setErrorMessage={setErrorMessage}
+          />
+          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+          <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+          <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists} />
+          <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+          <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
+        </main>
       </GoogleReCaptchaProvider>
     </>
   );

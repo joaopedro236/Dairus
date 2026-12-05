@@ -32,6 +32,9 @@ importers:
       react-google-recaptcha-v3:
         specifier: ^1.11.0
         version: 1.11.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      react-onesignal:
+        specifier: ^3.6.0
+        version: 3.6.0
       recharts:
         specifier: ^3.11.3
         version: 3.11.3(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react-is@16.13.1)(react@19.3.1)(redux@5.0.1)
@@ -738,6 +741,10 @@ packages:
   react-is@16.13.1:
     resolution: {integrity: sha512-24e6ynE2H+OKt4kqsOvNd8kBpV65zoxbA4BVsEOB3ARVWQki/DHzaUoC5KuON/BiccDaCCTZBuOcfZs70kR8bQ==}
 
+  react-onesignal@3.6.0:
+    resolution: {integrity: sha512-jcKFlGnINE5wzRW515aLQFT4tFSl52QU3JsS2TWxLFrbFQ0KBPMlYijjE4uAerJ9vYpx6s8gfoHIQ1yo3FaYoQ==}
+    engines: {node: '>=18'}
+
   react-redux@9.3.1:
     resolution: {integrity: sha512-vxMLT0lalUjbZPkoTepWyKAZbjIIFssNx/CEL9lTfwQBU6XpkGSmCNdcCIrkOBUgB68uftZMnbXVb6DwGnhRKQ==}
     peerDependencies:
@@ -1345,6 +1352,8 @@ snapshots:
       react-dom: 19.3.1(react@19.3.1)
 
   react-is@16.13.1: {}
+
+  react-onesignal@3.6.0: {}
 
   react-redux@9.3.1(@types/react@19.3.0)(react@19.3.1)(redux@5.0.1):
     dependencies:
