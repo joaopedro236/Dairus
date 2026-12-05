@@ -31,7 +31,6 @@ def addLike(data: idPostSchema, request: Request):
             RETURNING
                 likes,
                 %s::uuid = ANY(liked_by_user_session_token) AS liked,
-                session_token,
                 (
                     SELECT id
                     FROM users
@@ -51,14 +50,11 @@ def addLike(data: idPostSchema, request: Request):
         if result:
             likes = result[0]
             liked = result[1]
-            owner_session = result[2]
-            owner_id = result[3]
+            owner_id = result[2]
 
             conn.commit()
             if not liked:
                 notification_result = {"Status": False, "Skipped": "unlike"}
-            elif str(owner_session) == str(session_token):
-                notification_result = {"Status": False, "Skipped": "self_like"}
             elif not owner_id:
                 notification_result = {"Status": False, "Error": "Post owner not found"}
             else:
