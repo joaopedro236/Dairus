@@ -89,7 +89,7 @@ function App() {
             />
         <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-        <Navbar userInformations={userInformations} setSection={setSection} />
+        <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists}/>
         <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
         <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
       </main>

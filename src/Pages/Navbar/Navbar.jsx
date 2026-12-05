@@ -2,7 +2,8 @@ import { useState } from "react";
 import "./navbar.css";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import ThemeButton from "../../Services/ThemeButton/ThemeButton";
-export default function Navbar({ userInformations, setSection }) {
+import logoutRequisition from "../../Requisitions/logout";
+export default function Navbar({ userInformations, setSection, setErrorMessage, setAccountExists}) {
   const userName = userInformations?.name?.trim() || "Minha conta";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   return (
@@ -35,7 +36,7 @@ export default function Navbar({ userInformations, setSection }) {
               onClick={() => setSection("Profile")}
             />
           </div>
-          <ThemeButton/>
+          <ThemeButton />
           <button
             type="button"
             className="navbar-menu-toggle"
@@ -101,6 +102,16 @@ export default function Navbar({ userInformations, setSection }) {
               <span className="navbar-navigation-arrow" aria-hidden="true">
                 →
               </span>
+            </a>
+            <a
+              onClick={() => {
+                setIsMenuOpen(false)
+                logoutRequisition(setErrorMessage, setAccountExists)
+              }}
+              
+              >
+              <span>Sair da sua conta</span>
+              <span className="navbar-navigation-arrow font-mono" aria-hidden='true'>X</span>
             </a>
           </nav>
         </div>
