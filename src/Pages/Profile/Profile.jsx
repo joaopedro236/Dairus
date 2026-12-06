@@ -14,17 +14,17 @@ export default function Profile({ userInformations, section, setSection, setErro
         className={`Profile ${section == "Profile" ? "flex" : "hidden"} flex-col `}
       >
         <header className="flex  mt-5 gap-2 w-full text-center">
-          <img
-            src={userInformations?.image_url || hiddenPhoto}
-            alt="image user"
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = hiddenPhoto;
-            }}
-            className=" w-full h-full  rounded-full "
-          />
+            <img
+              src={userInformations?.image_url || hiddenPhoto}
+              alt="image user"
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={(event) => {
+                event.currentTarget.onerror = null;
+                event.currentTarget.src = hiddenPhoto;
+              }}
+              className=" w-full h-full  rounded-full "
+            />
           <div className="flex flex-col gap-2">
             <h1>{userInformations?.name}</h1>
 

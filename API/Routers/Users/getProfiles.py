@@ -20,7 +20,7 @@ def getProfile():
                 'image_url': row[2],
                 'followers_quantity': row[3],
                 'following_quantity': row[4],
-                'post_quantity': row[4],
+                'post_quantity': row[5],
             }
             profiles.append(profile)
         return {'Status': True, "Profiles": profiles}

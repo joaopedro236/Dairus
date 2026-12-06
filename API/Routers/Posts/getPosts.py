@@ -8,8 +8,8 @@ from Services.qrcode import get_qrcode
 router = APIRouter()
 CACHE_KEY = "posts:getposts:v1"
 CACHE_TTL = 60
-@router.get('/getPosts')
-def getPosts():
+@router.get('/getPosts{postsQuantity}')
+def getPosts(postsQuantity: int):
     connPosts = None
     cursorPosts = None
     try:
@@ -64,7 +64,8 @@ def getPosts():
                     ON cu.session_token = comment_user.session_token
 
             ) c ON TRUE;
-        """)
+            where id > %s
+        """, (postsQuantity,))
         results = cursorPosts.fetchall()
         posts = []
         for row in results:

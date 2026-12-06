@@ -23,6 +23,7 @@ function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
   const [loading, setLoading] = useState(false);
+  const [postsQuantity, setPostsQuantity] = useState[50]
   const [posts, setPosts] = useState([])
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
@@ -78,7 +79,7 @@ function App() {
   useEffect(() => {
     if (accountExists) {
       setSection("Home");
-      getUserRequisition(setUserInformations, setErrorMessage);
+      getUserRequisition(setUserInformations, setErrorMessage, postsQuantity);
       getPostRequisition(setErrorMessage, setPosts)
     }
   }, [accountExists]);
@@ -108,7 +109,10 @@ function App() {
       document.body.style.paddingTop = "";
     };
   }, [accountExists]);
- 
+  const addQuantityPost = ()=>{
+    setPostsQuantity(postsQuantity + 50)
+    getPostRequisition(setErrorMessage, setPosts, postsQuantity)
+  }
   return (
     <>
 
@@ -138,10 +142,10 @@ function App() {
             selectedPosts={selectedPosts}
             setErrorMessage={setErrorMessage}
           />
-          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage}  setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts}  addQuantityPost={addQuantityPost} />
           <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
           <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-          <SearchProfile section={section}/>
+          <SearchProfile section={section} setErrorMessage={setErrorMessage}/>
           <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
         </main>
       </GoogleReCaptchaProvider>

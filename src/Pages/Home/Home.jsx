@@ -1,8 +1,9 @@
 import './home.css'
 import Post from '../../Components/Post/Post'
 import { useState } from 'react'
-export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts }) {
+export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts, addQuantityPost }) {
     const [search, setSearch] = useState('')
+    
     const filterSearch = postsInformations?.filter((post) => {
         return post.title.toLowerCase().includes(search.toLowerCase())
     })
@@ -25,6 +26,9 @@ export default function Home({ postsInformations, setErrorMessage, section, setS
                         />
                     ))}
                 </div>
+                <p className='text-center text-sm text-blue-600 cursor-pointer' onClick={addQuantityPost}>
+                    Ver mais posts
+                </p>
             </section>
                 
             
