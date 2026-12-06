@@ -9,7 +9,7 @@ def getProfile():
     try:
         conn, cursor = connect_database()
         cursor.execute("""
-        select name, description image_url,followers_quantity,
+        select name, description, image_url,followers_quantity,
         following_quantity, posts_quantity from users""")
         response = cursor.fetchall()
         profiles = []
