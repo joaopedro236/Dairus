@@ -18,6 +18,7 @@ import getPostRequisition from "./Requisitions/getPosts";
 import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
 import Accessibility from "./Services/Accessibility/Accessibility";
 import PostsActive from './Components/PostsActive/PostsActive'
+import SearchProfile from "./Pages/SearchProfile/SearchProfile";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -131,6 +132,7 @@ function App() {
           />
         </section>
         <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
+          <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists} />
           <PostsActive
             setSelectedPosts={setSelectedPosts}
             selectedPosts={selectedPosts}
@@ -138,8 +140,8 @@ function App() {
           />
           <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
           <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-          <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists} />
           <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+          <SearchProfile section={section}/>
           <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
         </main>
       </GoogleReCaptchaProvider>
