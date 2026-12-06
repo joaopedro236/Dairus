@@ -79,8 +79,8 @@ function App() {
   useEffect(() => {
     if (accountExists) {
       setSection("Home");
-      getUserRequisition(setUserInformations, setErrorMessage, postsQuantity);
-      getPostRequisition(setErrorMessage, setPosts)
+      getUserRequisition(setUserInformations, setErrorMessage);
+      getPostRequisition(setErrorMessage, setPosts, postsQuantity)
     }
   }, [accountExists]);
   useEffect(() => {
@@ -109,9 +109,10 @@ function App() {
       document.body.style.paddingTop = "";
     };
   }, [accountExists]);
-  const addQuantityPost = ()=>{
-    setPostsQuantity(postsQuantity + 50)
-    getPostRequisition(setErrorMessage, setPosts, postsQuantity)
+  const addQuantityPost = () => {
+    const newPostsQuantity = postsQuantity + 50;
+    setPostsQuantity(newPostsQuantity);
+    getPostRequisition(setErrorMessage, setPosts, newPostsQuantity);
   }
   return (
     <>

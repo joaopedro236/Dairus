@@ -1,6 +1,6 @@
 export default async function getPostRequisition(setErrorMessage, setPosts, postsquantity) {
     try {
-        const response = await fetch(`${import.meta.env.VITE_API_URL}/getPosts${postsquantity}`, {
+        const response = await fetch(`${import.meta.env.VITE_API_URL}/getPosts/${postsquantity}`, {
             credentials:'include'
             
         })

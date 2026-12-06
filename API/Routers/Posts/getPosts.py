@@ -6,14 +6,14 @@ import json
 from fastapi.encoders import jsonable_encoder
 from Services.qrcode import get_qrcode
 router = APIRouter()
-CACHE_KEY = "posts:getposts:v1"
 CACHE_TTL = 60
-@router.get('/getPosts{postsQuantity}')
+@router.get('/getPosts/{postsQuantity}')
 def getPosts(postsQuantity: int):
     connPosts = None
     cursorPosts = None
+    cache_key = f"posts:getposts:{postsQuantity}:v1"
     try:
-        cached = redis_client.get(CACHE_KEY)
+        cached = redis_client.get(cache_key)
         if cached:
             return json.loads(cached)
     except Exception as e:
@@ -63,8 +63,9 @@ def getPosts(postsQuantity: int):
                 LEFT JOIN users cu
                     ON cu.session_token = comment_user.session_token
 
-            ) c ON TRUE;
-            where id > %s
+            ) c ON TRUE
+            ORDER BY p.id DESC
+            LIMIT %s
         """, (postsQuantity,))
         results = cursorPosts.fetchall()
         posts = []
@@ -96,7 +97,7 @@ def getPosts(postsQuantity: int):
         response = {"Status":True, "posts":posts}
         try:
             redis_client.setex(
-                CACHE_KEY,
+                cache_key,
                 CACHE_TTL,
                 json.dumps(
                     jsonable_encoder(response),
