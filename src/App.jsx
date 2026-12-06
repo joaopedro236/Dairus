@@ -23,7 +23,7 @@ function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
   const [loading, setLoading] = useState(false);
-  const [postsQuantity, setPostsQuantity] = useState(50)
+  const [postsQuantity, setPostsQuantity] = useState(1)
   const [posts, setPosts] = useState([])
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
@@ -79,7 +79,7 @@ function App() {
   useEffect(() => {
     if (accountExists) {
       setSection("Home");
-      getUserRequisition(setUserInformations, setErrorMessage);
+        getUserRequisition(setUserInformations, setErrorMessage);
       getPostRequisition(setErrorMessage, setPosts, postsQuantity)
     }
   }, [accountExists]);
