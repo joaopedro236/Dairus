@@ -37,6 +37,14 @@ def notification(message,user_id):
                 "Error": response.text
             }
 
-        return {'Status': True, 'Response': response.json()}
+        result = response.json()
+        if result.get("errors") or not result.get("id"):
+            return {
+                "Status": False,
+                "Error": result.get("errors", "OneSignal did not create a notification"),
+                "Response": result
+            }
+
+        return {"Status": True, "Response": result}
     except requests.RequestException as e:
         return {"Status": False, 'Error': str(e)}
