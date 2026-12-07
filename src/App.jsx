@@ -19,6 +19,7 @@ import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPo
 import Accessibility from "./Services/Accessibility/Accessibility";
 import PostsActive from './Components/PostsActive/PostsActive'
 import SearchProfile from "./Pages/SearchProfile/SearchProfile";
+import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -114,6 +115,7 @@ function App() {
     setPostsQuantity(newPostsQuantity);
     getPostRequisition(setErrorMessage, setPosts, newPostsQuantity);
   }
+  const [profileActive, setProfileActive] = useState([])
   return (
     <>
 
@@ -146,8 +148,9 @@ function App() {
           <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage}  setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts}  addQuantityPost={addQuantityPost} />
           <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
           <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-          <SearchProfile section={section} setErrorMessage={setErrorMessage}/>
+          <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection}/>
           <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
+          <SearchProfileActive section={section} profileActive={profileActive}/>
         </main>
       </GoogleReCaptchaProvider>
     </>

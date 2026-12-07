@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useEffect } from 'react'
 import hiddenPhoto from '../../assets/no-profile-picture-icon.webp'
 import getProfilesRequisition from '../../Requisitions/getProfiles'
-export default function SearchProfile({ section, setErrorMessage }) {
+export default function SearchProfile({ section, setErrorMessage,setProfileActive, setSection}) {
     const [profiles, setProfiles] = useState([])
     const [search, setSearch] = useState('')
     useEffect(() => {
@@ -23,10 +23,13 @@ export default function SearchProfile({ section, setErrorMessage }) {
                 <header className='w-full flex items-center justify-center'>
                     <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} name="searchProfile" id="searchProfile" className='bg-primary w-full inputSearch' placeholder='Digita o nome do Perfil que você quer' />
                 </header>
-                <div className="profiles flex flex-col items-center justify-center w-full gap-6">
+                <div className="profiles flex flex-col items-center  justify-center w-full gap-6">
                     {
                         filterSearch?.map((profile, index) => (
-                            <div key={index} className="profile w-full flex gap-3 items-center">
+                            <div key={index} className="profile cursor-pointer w-full flex gap-3 items-center" onClick={()=> {
+                                setSection('searchProfileActive')
+                                setProfileActive(profile)
+                            }}>
                                 <img
                                     src={profile?.image_url || hiddenPhoto}
                                     alt="image user"
