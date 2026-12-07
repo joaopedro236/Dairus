@@ -44,7 +44,7 @@ export default function Profile({ userInformations, section, setSection, setErro
             </div>
           </div>
         </header>
-        <p className="text-gray ">{userInformations?.description}</p>
+        <p className="text-gray ">{userIanformations?.description}</p>
         <div className="profileButtons flex items-center justify-between w-full">
           <button onClick={() => { setSection('editProfile') }}>Editar Perfil</button>
           <button>Compartilhar Perfil</button>

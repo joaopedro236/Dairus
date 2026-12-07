@@ -1,0 +1,65 @@
+
+.searchProfileActive {
+    padding: 20px;
+    padding-top: 5px;
+    gap: 10px;
+    flex-direction: column;
+}
+
+.searchProfileActive header {
+    align-items: center;
+    text-align: left;
+}
+
+.searchProfileActive header img {
+    width: 105px;
+    height: 105px;
+    max-width: 105px;
+    max-height: 105px;
+    flex: 0 0 105px;
+    object-fit: cover;
+}
+
+.searchProfileActive header > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.searchProfileActive header h1 {
+    font-size: 16px;
+    margin-top: 8px;
+}
+
+.searchProfileActive header div div p {
+    font-size: 13px;
+}
+
+.searchProfileActive header div {
+    margin-left: 6px;
+}
+
+.searchProfileActive > p {
+    color: gray;
+    overflow-wrap: anywhere;
+}
+
+.searchProfileActive .profileButtons {
+    max-width: 660px;
+    gap: 13px;
+}
+
+.searchProfileActive .profileButtons button {
+    width: 100%;
+    padding: 7px;
+    border: 1px solid var(--border-navbar);
+    border-radius: 15px;
+    background-color: var(--color-primary-light);
+    cursor: pointer;
+}
+
+@media (max-width: 500px) {
+    .searchProfileActive .profileButtons {
+        flex-direction: column;
+        justify-content: inherit;
+    }
+}

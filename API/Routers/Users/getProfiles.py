@@ -18,9 +18,9 @@ def getProfile():
                 'name': row[0],
                 'description': row[1],
                 'image_url': row[2],
-                'followers_quantity': row[3],
-                'following_quantity': row[4],
-                'post_quantity': row[5],
+                'followersQuantity': row[3],
+                'followingQuantity': row[4],
+                'postQuantity': row[5],
             }
             profiles.append(profile)
         return {'Status': True, "Profiles": profiles}
