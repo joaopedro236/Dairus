@@ -23,7 +23,7 @@ function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
   const [loading, setLoading] = useState(false);
-  const [postsQuantity, setPostsQuantity] = useState(1)
+  const [postsQuantity, setPostsQuantity] = useState(50)
   const [posts, setPosts] = useState([])
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
