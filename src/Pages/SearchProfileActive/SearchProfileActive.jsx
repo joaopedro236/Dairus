@@ -1,4 +1,6 @@
 import './searchProfileActive.css'
+import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
+
 export default function SearchProfileActive({section,profileActive}){
     return (
         <>
