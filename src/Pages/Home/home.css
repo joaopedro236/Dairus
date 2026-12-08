@@ -2,7 +2,7 @@
     width: 100%;
     min-height: 100vh;
     padding: 35px 20px;
-    background: #f4f5f9;
+    background: var(--bg-primary);
 }
 
 .posts {
