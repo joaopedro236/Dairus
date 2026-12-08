@@ -6,13 +6,13 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    background: transparent;
-    border: none;
-    border-radius: 0;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
     color: #1a1a1b;
     overflow: hidden;
-    box-shadow: none;
-    transition: transform 0.25s ease;
+    box-shadow: none !important;
+    transition: none;
 }
 
 .post header {
