@@ -47,7 +47,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     return (
         <>
             <BorderGlow
-                className="post-card"
+                className={`post-card${info?.post_image_url ? " post-card--with-image" : ""}`}
                 edgeSensitivity={30}
                 glowColor="215 65 70"
                 backgroundColor="var(--bg-card)"
