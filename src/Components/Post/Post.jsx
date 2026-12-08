@@ -3,9 +3,11 @@ import BorderGlow from "../../MotionBits/BorderGlow";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 export default function Post({ info, setErrorMessage, setSelectedPosts }) {
 
+    const cardRef = useRef(null);
+    const [isVisible, setIsVisible] = useState(false);
     const [likes, setLikes] = useState(info?.likes || 0);
     const [deslikes, setDeslikes] = useState(info?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
@@ -20,6 +22,27 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     useEffect(() => {
         setDeslikes(info?.deslikes || 0);
     }, [info?.deslikes]);
+
+    useEffect(() => {
+        const card = cardRef.current;
+        if (!card) return;
+
+        if (!("IntersectionObserver" in window)) {
+            setIsVisible(true);
+            return;
+        }
+
+        const observer = new IntersectionObserver(([entry]) => {
+            if (entry.isIntersecting) {
+                setIsVisible(true);
+                observer.unobserve(entry.target);
+            }
+        }, { threshold: 0.05 });
+
+        observer.observe(card);
+        return () => observer.disconnect();
+    }, []);
+
     const addLike = async (e) => {
         e.stopPropagation();
         if (likeLoading || !info?.id) return;
@@ -45,9 +68,12 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
         setDeslikeLoading(false);
     }
     return (
-        <>
+        <div
+            ref={cardRef}
+            className={`post-reveal${isVisible ? " post-reveal--visible" : ""}${info?.post_image_url ? " post-reveal--with-image" : ""}`}
+        >
             <BorderGlow
-                className={`post-card${info?.post_image_url ? " post-card--with-image" : ""}`}
+                className="post-card"
                 edgeSensitivity={30}
                 glowColor="215 65 70"
                 backgroundColor="var(--bg-card)"
@@ -181,6 +207,6 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                     </div>
                 </section>
             </BorderGlow>
-        </>
+        </div>
     )
 }
