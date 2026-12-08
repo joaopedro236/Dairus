@@ -151,3 +151,15 @@
   overflow: auto;
   z-index: 1;
 }
+
+@media (max-width: 650px), (hover: none) {
+  .border-glow-card::before,
+  .border-glow-card::after,
+  .border-glow-card > .edge-light {
+    display: none;
+  }
+
+  .border-glow-card {
+    transform: none;
+  }
+}
