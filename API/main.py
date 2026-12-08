@@ -52,7 +52,8 @@ async def rate_limit_middleware(request: Request, call_next):
     return await call_next(request)
 
 
-origins = os.getenv("FRONTEND_URLS").split(",")
+raw_urls = os.getenv("FRONTEND_URLS")
+origins = [u.strip() for u in raw_urls.split(",")] if raw_urls else []
 
 app.add_middleware(
     CORSMiddleware,
@@ -62,6 +63,7 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["Set-Cookie"],
 )
+
 app.middleware("http")(AuthMiddleware)
 app.include_router(createAccount)
 app.include_router(createAccountGoogle)

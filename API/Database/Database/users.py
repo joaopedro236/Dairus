@@ -17,7 +17,7 @@ def database():
         followers_quantity INTEGER NOT NULL DEFAULT 0,
         following_quantity INTEGER NOT NULL DEFAULT 0,
         posts_quantity INTEGER NOT NULL DEFAULT 0,
-        follower_session_token UUID[],
+        follower_session_token UUID[]
         )""")
         conn.commit()
     except Exception:

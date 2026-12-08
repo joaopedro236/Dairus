@@ -17,9 +17,9 @@ def create_post(
     chart_type: str | None = Form(None), 
     linkQrCode: str | None = Form(None),   
 ):
-    conn, cursor = connect_database()
     session_token = request.cookies.get("user_session_token")
     try:
+        conn, cursor = connect_database()
         values = None
             
         if chart_value:
