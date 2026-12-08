@@ -10,7 +10,12 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
   return (
     <header className="Navbar">
       <div className="navbar-content">
-        <div  aria-label="Dairus" style={{ width: '100%', height: '480px', position: 'relative' }}>
+        <div aria-label="Dairus" style={{
+          display: 'inline-flex',
+          width: 'fit-content',
+          height: '30px',
+          position: 'relative'
+        }}>
           <TechText
             text="Dairus"
             fontWeight={600}
