@@ -23,6 +23,7 @@ from Routers.Posts.addView import router as addView
 from Routers.Posts.createComment import router as createComment
 from Routers.Users.logout import router as logout
 from Routers.Users.getProfiles import router as getProfiles
+from Routers.Users.followProfile import router as followProfile
 app = FastAPI()
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -78,6 +79,7 @@ app.include_router(addView)
 app.include_router(createComment)
 app.include_router(logout)
 app.include_router(getProfiles)
+app.include_router(followProfile)
 
 @app.on_event("startup")
 def startup():

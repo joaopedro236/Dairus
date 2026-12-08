@@ -10,17 +10,18 @@ def database():
         id serial primary key,
         name text not null,
         email text not null, 
-        description text not null default 'Sem DescriÃ§Ã£o',
+        description text not null default 'Sem Descrição',
         password text not null,
         session_token UUID,
         image_url text,
         followers_quantity INTEGER NOT NULL DEFAULT 0,
         following_quantity INTEGER NOT NULL DEFAULT 0,
-        posts_quantity INTEGER NOT NULL DEFAULT 0
+        posts_quantity INTEGER NOT NULL DEFAULT 0,
+        follower_session_token UUID[],
         )""")
         conn.commit()
     except Exception:
-        if conn:
+        if conn:    
             conn.rollback()
 
         return {"status": False, "error": "Erro Database"}
