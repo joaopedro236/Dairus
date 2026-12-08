@@ -1,5 +1,6 @@
-import "./alert.css";
+
 import { useEffect } from "react";
+import SwipeToast from "./SwipeToast";
 
 export default function Alert({ setErrorMessage, errorMessage }) {
   const message =
@@ -18,7 +19,10 @@ export default function Alert({ setErrorMessage, errorMessage }) {
       const reloadKey = "sslReloaded";
       const lastReloadAt = Number(sessionStorage.getItem(reloadKey));
 
-      if (!Number.isFinite(lastReloadAt) || Date.now() - lastReloadAt > 30000) {
+      if (
+        !Number.isFinite(lastReloadAt) ||
+        Date.now() - lastReloadAt > 30000
+      ) {
         sessionStorage.setItem(reloadKey, String(Date.now()));
         window.location.reload();
       }
@@ -32,15 +36,28 @@ export default function Alert({ setErrorMessage, errorMessage }) {
     }, 10000);
 
     return () => clearTimeout(timer);
-
   }, [message, setErrorMessage]);
 
   if (!message) return null;
 
   return (
-    <div className="alert bg-alert flex flex-col gap-1">
-      <h1>Alerta de Error</h1>
-      <p className="text-sm">{message}</p>
-    </div>
+    <SwipeToast
+      open={!!message}
+      onClose={() => setErrorMessage("")}
+      title="Alerta de Erro"
+      description={message}
+      background="#27272a"
+      color="#f5f5f5"
+      fuseColor="#ef4444"
+      width={356}
+      radius={12}
+      slideMs={400}
+      settleBounce={0.2}
+      swipeDistance={40}
+      duration={10000}
+      fuse="bottom"
+      pauseOnHover
+      closeButton
+    />
   );
 }
