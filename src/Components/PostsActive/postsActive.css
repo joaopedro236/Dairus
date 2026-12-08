@@ -57,7 +57,7 @@
 }
 
 .commentInput:focus {
-    border-color: var(--color-primary);
+    border-color: var(--focus-color);
 }
 
 .postsContent form button:not(.specular-button) {

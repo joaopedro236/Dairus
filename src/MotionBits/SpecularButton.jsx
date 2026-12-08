@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import "./SpecularButton.css";
 
@@ -196,6 +196,7 @@ const SpecularButton = ({
   const buttonRef = useRef(null);
   const canvasRef = useRef(null);
   const wakeRef = useRef(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
   const settings = {
     radius: Math.max(0, radius),
     lineColor: String(lineColor),
@@ -216,6 +217,8 @@ const SpecularButton = ({
   settingsRef.current = settings;
 
   useEffect(() => {
+    if (webglUnavailable) return undefined;
+
     const button = buttonRef.current;
     const canvas = canvasRef.current;
     const gl = canvas?.getContext('webgl2', {
@@ -225,13 +228,27 @@ const SpecularButton = ({
       depth: false,
       stencil: false
     });
-    if (!button || !canvas || !gl) return undefined;
+    if (!button || !canvas) return undefined;
+    if (!gl) {
+      setWebglUnavailable(true);
+      return undefined;
+    }
     const program = link(gl);
-    if (!program) return undefined;
+    if (!program) {
+      setWebglUnavailable(true);
+      return undefined;
+    }
     const uniforms = {};
     for (const name of UNIFORMS) uniforms[name] = gl.getUniformLocation(program, name);
     const buffer = gl.createBuffer();
     const vao = gl.createVertexArray();
+    if (!buffer || !vao) {
+      gl.deleteBuffer(buffer);
+      gl.deleteVertexArray(vao);
+      gl.deleteProgram(program);
+      setWebglUnavailable(true);
+      return undefined;
+    }
     gl.bindVertexArray(vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -389,7 +406,12 @@ const SpecularButton = ({
       pointer.known = false;
       wake();
     };
+    const onContextLost = event => {
+      event.preventDefault();
+      setWebglUnavailable(true);
+    };
 
+    canvas.addEventListener('webglcontextlost', onContextLost);
     const resizeObserver = new ResizeObserver(entries => measure(entries[entries.length - 1]));
     resizeObserver.observe(button);
     const intersection = new IntersectionObserver(entries => {
@@ -417,17 +439,28 @@ const SpecularButton = ({
       window.removeEventListener('pointerup', onPointerEnd);
       window.removeEventListener('pointercancel', onPointerEnd);
       document.documentElement.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
       button.removeEventListener('pointerdown', onPointerDown);
       gl.deleteBuffer(buffer);
       gl.deleteVertexArray(vao);
       gl.deleteProgram(program);
       if (!canvas.isConnected) gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [webglUnavailable]);
 
   useEffect(() => {
     wakeRef.current?.();
   });
+
+  const buttonClassName = `specular-button specular-button--${size}${className ? ` ${className}` : ''}${webglUnavailable ? ' specular-button--fallback' : ''}`;
+  const buttonStyle = {
+    '--sb-radius': `${radius}px`,
+    '--sb-tint': tint,
+    '--sb-tint-opacity': tintOpacity,
+    '--sb-blur': `${blur}px`,
+    '--sb-text-color': textColor,
+    ...style
+  };
 
   return (
     <button
@@ -435,18 +468,11 @@ const SpecularButton = ({
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={`specular-button specular-button--${size}${className ? ` ${className}` : ''}`}
-      style={{
-        '--sb-radius': `${radius}px`,
-        '--sb-tint': tint,
-        '--sb-tint-opacity': tintOpacity,
-        '--sb-blur': `${blur}px`,
-        '--sb-text-color': textColor,
-        ...style
-      }}
+      className={buttonClassName}
+      style={buttonStyle}
       {...rest}
     >
-      <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />
+      {!webglUnavailable && <canvas ref={canvasRef} className="specular-button__light" aria-hidden="true" />}
       <span className="specular-button__label">{children}</span>
     </button>
   );

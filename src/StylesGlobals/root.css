@@ -10,6 +10,8 @@
     --color-primary: #C89D1E;
     --color-primary-hover: #B38815;
     --color-primary-light: #F1E2B8;
+    --focus-color: #7A8798;
+    --focus-ring: rgba(122, 135, 152, 0.22);
 
     --bg-alert: rgba(180, 0, 0, 0.10);
 
@@ -36,6 +38,8 @@
     --color-primary: #FFE600;
     --color-primary-hover: #FFF04D;
     --color-primary-light: rgba(255, 230, 0, 0.20);
+    --focus-color: #A7B3C5;
+    --focus-ring: rgba(167, 179, 197, 0.24);
 
     --bg-alert: rgba(255, 75, 75, 0.12);
 

@@ -115,13 +115,13 @@
 
 .navbar-menu-toggle:hover,
 .navbar-menu-toggle[aria-expanded="true"] {
-    border-color: var(--color-primary);
+    border-color: var(--focus-color);
     background: var(--color-primary-light);
     color: var(--text-primary);
 }
 
 .navbar-menu-toggle:focus-visible {
-    outline: 3px solid var(--color-primary-light);
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
 }
 
@@ -175,7 +175,7 @@
 }
 
 .navbar-navigation-menu a:focus-visible {
-    outline: 2px solid var(--color-primary);
+    outline: 2px solid var(--focus-color);
     outline-offset: -2px;
 }
 

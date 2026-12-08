@@ -47,6 +47,12 @@
   transform: none;
 }
 
+.specular-button--fallback {
+  border: 1px solid var(--border-color);
+  background: var(--bg-muted);
+  box-shadow: var(--shadow);
+}
+
 .specular-button--sm {
   padding: 10px 20px;
   font-size: 0.875rem;
