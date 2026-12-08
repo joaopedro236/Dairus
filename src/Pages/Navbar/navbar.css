@@ -99,7 +99,7 @@
     object-fit: cover;
 }
 
-.navbar-menu-toggle:not(.specular-button) {
+.navbar-menu-toggle {
     display: grid;
     width: 40px;
     height: 40px;
@@ -113,22 +113,16 @@
     transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.navbar-menu-toggle:not(.specular-button):hover,
-.navbar-menu-toggle:not(.specular-button)[aria-expanded="true"] {
+.navbar-menu-toggle:hover,
+.navbar-menu-toggle[aria-expanded="true"] {
     border-color: rgba(234, 191, 36, 0.55);
     background: var(--color-primary-light);
     color: #242018;
 }
 
-.navbar-menu-toggle:not(.specular-button):focus-visible {
+.navbar-menu-toggle:focus-visible {
     outline: 3px solid rgba(234, 191, 36, 0.45);
     outline-offset: 2px;
-}
-
-.navbar-menu-toggle.specular-button {
-    width: 40px;
-    height: 40px;
-    margin-left: 2px;
 }
 
 .navbar-menu-toggle svg {
@@ -238,15 +232,10 @@
         flex-basis: 38px;
     }
 
-    .navbar-menu-toggle:not(.specular-button) {
+    .navbar-menu-toggle {
         width: 36px;
         height: 36px;
         border-radius: 11px;
-    }
-
-    .navbar-menu-toggle.specular-button {
-        width: 36px;
-        height: 36px;
     }
 
     .navbar-navigation-menu {

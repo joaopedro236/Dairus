@@ -128,16 +128,14 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
             <article className="postsContent" onClick={(event) => event.stopPropagation()}>
 
 
-                <SpecularButton
-                    size="sm"
+                <button
                     type="button"
                     className="postsActive-close text-sm"
-                    style={{ padding: 0 }}
                     onClick={() => setSelectedPosts(null)}
                     aria-label="Fechar publicação"
                 >
                     X
-                </SpecularButton>
+                </button>
                 <div className="postsActive-author mt-7!">
                     <img
                         src={selectedPosts?.image_url || hiddenPhoto}
@@ -171,20 +169,20 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                 )}
 
                 <div className="postsActive-likes">
-                    <SpecularButton size="sm" className="postsActive-like-button" type="button" onClick={addLike} disabled={likeLoading} aria-label="Curtir publicação">
+                    <button type="button" onClick={addLike} disabled={likeLoading} aria-label="Curtir publicação">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M7 10v12" />
                             <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H5a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L13 2a3 3 0 0 1 2 3.88Z" />
                         </svg>
                         <span>{likes}</span>
-                    </SpecularButton>
-                    <SpecularButton size="sm" className="postsActive-like-button" type="button" onClick={desLike} disabled={deslikeLoading} aria-label="Descurtir publicação">
+                    </button>
+                    <button type="button" onClick={desLike} disabled={deslikeLoading} aria-label="Descurtir publicação">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M17 14V2" />
                             <path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L11 22a3 3 0 0 1-2-3.88Z" />
                         </svg>
                         <span>{deslikes}</span>
-                    </SpecularButton>
+                    </button>
                     <div className="postsActive-views" title="Quantidade de views">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />

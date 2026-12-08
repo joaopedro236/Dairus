@@ -2,7 +2,6 @@
 import { useState, useEffect } from "react";
 import { auto, enable, disable, isEnabled } from "darkreader";
 import './themebutton.css'
-import SpecularButton from '../../MotionBits/SpecularButton';
 export default function ThemeButton() {
   const [dark, setDark] = useState(false);
 
@@ -37,8 +36,8 @@ export default function ThemeButton() {
   };
 
   return (
-    <SpecularButton size="sm" onClick={toggleTheme} className="themeButton" style={{ padding: 0 }}>
+    <button onClick={toggleTheme} className="themeButton">
       {dark ? "☀️" : "🌙"}
-    </SpecularButton>
+    </button>
   );
 }

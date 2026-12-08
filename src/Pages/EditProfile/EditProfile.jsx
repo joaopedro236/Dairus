@@ -31,7 +31,7 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                 <header>
                     <h1>Editar Seu perfil</h1>
                     <p className='text-gray'>Nessa sessão você pode editar seu perfil</p>
-                    <SpecularButton size="sm" style={{ padding: 0 }} className={`buttonRemove fixed top-6 left-4 w-8 h-8 rounded-full bg-transparent ${activeField ? 'hidden' : 'flex items-center justify-center'}`} onClick={() => { setSection('Profile') }}>X</SpecularButton>
+                    <button className={`buttonRemove fixed top-6 left-4 w-8 h-8 rounded-full bg-transparent ${activeField ? 'hidden' : 'flex items-center justify-center'}`} onClick={() => { setSection('Profile') }}>X</button>
                 </header>
                 {activeField === null ? (
                     <div className='editProfileFields flex flex-col gap-3'>
@@ -46,7 +46,7 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                         className='editProfileField'
                         onSubmit={handleSubmit}
                     >
-                        <SpecularButton size="sm" type='button' style={{ padding: 0 }} className='buttonRemove fixed top-4 left-4 w-8! h-8 rounded-full bg-transparent' onClick={() => { setActiveField(null) }}>X</SpecularButton>
+                        <button type='button' className='buttonRemove fixed top-4 left-4 w-8! h-8 rounded-full bg-transparent' onClick={() => { setActiveField(null) }}>X</button>
 
 
                         {activeField === 'name' && (

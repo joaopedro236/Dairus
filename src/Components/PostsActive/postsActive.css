@@ -220,7 +220,7 @@
     border-top: 1px solid #f0f0f0;
 }
 
-.postsActive-likes button:not(.specular-button),
+.postsActive-likes button,
 .postsActive-views {
     display: inline-flex;
     align-items: center;
@@ -236,22 +236,18 @@
     font-weight: 650;
 }
 
-.postsActive-likes button:not(.specular-button) {
+.postsActive-likes button {
     cursor: pointer;
 }
 
-.postsActive-likes button:not(.specular-button):disabled {
+.postsActive-likes button:disabled {
     cursor: wait;
     opacity: 0.65;
 }
 
-.postsActive-likes button:not(.specular-button):hover {
+.postsActive-likes button:hover {
     background: #dfe2e5;
     color: #1a1a1b;
-}
-
-.postsActive-likes .postsActive-like-button {
-    min-height: 36px;
 }
 
 .postsActive-likes svg {
