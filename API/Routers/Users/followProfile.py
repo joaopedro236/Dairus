@@ -2,6 +2,7 @@ from fastapi import APIRouter, Request
 from Database.Conn.users import connect_database, poolUser
 from Database.Conn.release_database import release_database
 from Schemas.Users.followProfile import followProfile
+from Services.notification import notification
 
 router = APIRouter()
 
@@ -17,53 +18,53 @@ def followProfile(data: followProfile, request: Request):
         conn, cursor = connect_database()
         cursor.execute(
             """
-    WITH target AS (
-        SELECT session_token, follower_session_token
-        FROM users
-        WHERE name = %s
-          AND description = %s
-          AND session_token != %s::uuid
-        FOR UPDATE
-    ),
-    action AS (
-        SELECT
-            NOT (
-                %s::uuid = ANY(
-                    COALESCE(follower_session_token, ARRAY[]::uuid[])
-                )
-            ) AS should_follow
-        FROM target
-    ),
-    updated_target AS (
-        UPDATE users
-        SET
-            followers_quantity = followers_quantity +
-                CASE WHEN action.should_follow THEN 1 ELSE -1 END,
+            WITH target AS (
+                SELECT session_token, follower_session_token, id
+                FROM users
+                WHERE name = %s
+                AND description = %s
+                AND session_token != %s::uuid
+                FOR UPDATE
+            ),
+            action AS (
+                SELECT
+                    NOT (
+                        %s::uuid = ANY(
+                            COALESCE(follower_session_token, ARRAY[]::uuid[])
+                        )
+                    ) AS should_follow
+                FROM target
+            ),
+            updated_target AS (
+                UPDATE users
+                SET
+                    followers_quantity = followers_quantity +
+                        CASE WHEN action.should_follow THEN 1 ELSE -1 END,
 
-            follower_session_token = CASE
-                WHEN action.should_follow THEN
-                    array_append(
-                        COALESCE(users.follower_session_token, ARRAY[]::uuid[]),
-                        %s::uuid
-                    )
-                ELSE
-                    array_remove(
-                        COALESCE(users.follower_session_token, ARRAY[]::uuid[]),
-                        %s::uuid
-                    )
-            END
-        FROM action
-        WHERE users.name = %s
-          AND users.description = %s
-        RETURNING action.should_follow
-    )
-    UPDATE users
-    SET following_quantity = following_quantity +
-        CASE WHEN updated_target.should_follow THEN 1 ELSE -1 END
-    FROM updated_target
-    WHERE users.session_token = %s::uuid
-    RETURNING updated_target.should_follow;
-    """,
+                    follower_session_token = CASE
+                        WHEN action.should_follow THEN
+                            array_append(
+                                COALESCE(users.follower_session_token, ARRAY[]::uuid[]),
+                                %s::uuid
+                            )
+                        ELSE
+                            array_remove(
+                                COALESCE(users.follower_session_token, ARRAY[]::uuid[]),
+                                %s::uuid
+                            )
+                    END
+                FROM action
+                WHERE users.name = %s
+                AND users.description = %s
+                RETURNING action.should_follow, users.id
+            )
+            UPDATE users
+            SET following_quantity = following_quantity +
+                CASE WHEN updated_target.should_follow THEN 1 ELSE -1 END
+            FROM updated_target
+            WHERE users.session_token = %s::uuid
+            RETURNING updated_target.id, updated_target.should_follow;
+            """,
             (
                 data.name,
                 data.description,
@@ -76,7 +77,17 @@ def followProfile(data: followProfile, request: Request):
                 session_token,
             ),
         )
+
+        result = cursor.fetchone()
         conn.commit()
+        if not result:
+            return {"Status": False, "Error": "Post or user not found"}
+        if result[0]:
+            notification_result = notification(
+                "Novo comentário na sua publicação!", result[0]
+            )
+        else:
+            notification_result = {"Status": False, "Error": "Post owner not found"}
         return {"Status": True}
     except Exception as e:
         return {"Status": False, "Error": str(e)}

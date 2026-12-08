@@ -42,7 +42,7 @@ def createComment(data: createCommentSchema, request:Request):
             session_token,
             session_token,
             data.id,
-            data.title
+            data.title  
         ))
 
         response = cursor.fetchone()
