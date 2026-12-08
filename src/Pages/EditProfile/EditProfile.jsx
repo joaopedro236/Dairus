@@ -3,7 +3,6 @@ import { useState } from 'react'
 import zxcvbn from "zxcvbn";
 
 import editProfileRequisition from '../../Requisitions/editProfile'
-import SpecularButton from '../../MotionBits/SpecularButton';
 export default function EditProfile({ section, setSection, setErrorMessage }) {
     const [activeField, setActiveField] = useState(null)
     const [password, setPassword] = useState('');
@@ -35,11 +34,11 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                 </header>
                 {activeField === null ? (
                     <div className='editProfileFields flex flex-col gap-3'>
-                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('name')}>Editar Nome</SpecularButton>
-                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('photo')}>Editar Foto</SpecularButton>
-                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('description')}>Editar Descrição</SpecularButton>
-                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('email')}>Editar Email</SpecularButton>
-                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('password')}>Editar Senha</SpecularButton>
+                        <button type='button' className='editProfileButton' onClick={() => toggleField('name')}>Editar Nome</button>
+                        <button type='button' className='editProfileButton' onClick={() => toggleField('photo')}>Editar Foto</button>
+                        <button type='button' className='editProfileButton' onClick={() => toggleField('description')}>Editar Descrição</button>
+                        <button type='button' className='editProfileButton' onClick={() => toggleField('email')}>Editar Email</button>
+                        <button type='button' className='editProfileButton' onClick={() => toggleField('password')}>Editar Senha</button>
                     </div>
                 ) : (
                     <form
@@ -106,14 +105,13 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                                 )}
                             </>
                         )}
-                        <SpecularButton
-                            size="md"
+                        <button
                             type='submit'
                             className='editProfileSubmit'
                             disabled={loading || (activeField === 'password' && password.length > 0 && passwordStrength < 3)}
                         >
                             {loading ? 'Enviando...' : 'Enviar'}    
-                        </SpecularButton>
+                        </button>
                     </form>
                 )}
             </section >
