@@ -40,8 +40,8 @@
   overflow-wrap: anywhere;
 }
 
-.swipe-toast-action,
-.swipe-toast-close {
+.swipe-toast-action:not(.specular-button),
+.swipe-toast-close:not(.specular-button) {
   border: none;
   background: transparent;
   color: inherit;
@@ -49,11 +49,11 @@
   font-weight: 600;
 }
 
-.swipe-toast-action {
+.swipe-toast-action:not(.specular-button) {
   font-size: 13px;
 }
 
-.swipe-toast-close {
+.swipe-toast-close:not(.specular-button) {
   font-size: 23px;
 }
 

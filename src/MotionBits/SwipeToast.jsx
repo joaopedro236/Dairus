@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import SpecularButton from "./SpecularButton";
 import "./SwipeToast.css";
 
 export default function SwipeToast({
@@ -113,25 +114,31 @@ export default function SwipeToast({
             </div>
 
             {actionLabel && (
-              <button
+              <SpecularButton
+                size="sm"
                 className="swipe-toast-action"
+                textColor={color}
+                lineColor={color}
                 onClick={() => {
                   onAction?.();
                   onClose?.("action");
                 }}
               >
                 {actionLabel}
-              </button>
+              </SpecularButton>
             )}
 
             {closeButton && (
-              <button
+              <SpecularButton
+                size="sm"
                 className="swipe-toast-close"
+                textColor={color}
+                lineColor={color}
                 onClick={() => onClose?.("close")}
                 aria-label="Fechar"
               >
                 ×
-              </button>
+              </SpecularButton>
             )}
           </div>
 

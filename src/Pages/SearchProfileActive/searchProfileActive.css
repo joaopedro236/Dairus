@@ -48,7 +48,7 @@
     gap: 13px;
 }
 
-.searchProfileActive .profileButtons button {
+.searchProfileActive .profileButtons button:not(.specular-button) {
     width: 100%;
     padding: 7px;
     border: 1px solid var(--border-navbar);

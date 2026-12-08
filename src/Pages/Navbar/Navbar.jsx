@@ -4,6 +4,7 @@ import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import ThemeButton from "../../Services/ThemeButton/ThemeButton";
 import logoutRequisition from "../../Requisitions/logout";
 import TechText from "../../MotionBits/TechText";
+import SpecularButton from "../../MotionBits/SpecularButton";
 export default function Navbar({ userInformations, setSection, setErrorMessage, setAccountExists }) {
   const userName = userInformations?.name?.trim() || "Minha conta";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -67,9 +68,11 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
             />
           </div>
           <ThemeButton />
-          <button
+          <SpecularButton
+            size="sm"
             type="button"
             className="navbar-menu-toggle"
+            style={{ padding: 0 }}
             aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
             aria-expanded={isMenuOpen}
             aria-controls="navbar-navigation-menu"
@@ -82,7 +85,7 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
                 <path d="M4 6h16M4 12h16M4 18h16" />
               )}
             </svg>
-          </button>
+          </SpecularButton>
           <nav
             id="navbar-navigation-menu"
             className="navbar-navigation-menu"

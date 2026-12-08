@@ -1,5 +1,6 @@
 import loginRequisition from "../../Requisitions/login";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import SpecularButton from "../../MotionBits/SpecularButton";
 
 export default function Login({ section, setSection, setErrorMessage }) {
   const { executeRecaptcha } = useGoogleReCaptcha();
@@ -45,7 +46,7 @@ export default function Login({ section, setSection, setErrorMessage }) {
             placeholder="Digite sua senha"
             required
           />
-          <button type="submit">Enviar</button>
+          <SpecularButton size="md" type="submit">Enviar</SpecularButton>
         </form>
         <p className="text-ltt">
           Você não tem uma conta?{" "}

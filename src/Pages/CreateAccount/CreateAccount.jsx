@@ -1,6 +1,7 @@
 import "./createAccount.css";
 import { useState } from "react";
 import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import SpecularButton from "../../MotionBits/SpecularButton";
 import zxcvbn from "zxcvbn";
 import GoogleButton from "../../Services/GoogleButton";
 import createAccountGoogleRequisition from "../../Requisitions/createAccountGoogle";
@@ -122,9 +123,9 @@ export default function CreateAccount({
                     </p>
                   </div>
                 )}
-                <button type="submit" disabled={passwordStrength < 3}>
+                <SpecularButton size="md" className="w-full mt-1 h-12" type="submit" disabled={passwordStrength < 3}>
                   {loading ? "Carregando" : "Enviar"}
-                </button>
+                </SpecularButton>
               </form>
               <div className="flex items-center justify-center gap-3 w-full">
                 <div className="w-40 border-t border-gray-400" />
@@ -170,9 +171,9 @@ export default function CreateAccount({
                     </p>
                   </div>
                 )}
-                <button type="submit" disabled={passwordStrength < 3 || loading}>
+                <SpecularButton size="md" className="w-full mt-1 h-12" type="submit" disabled={passwordStrength < 3 || loading}>
                   {loading ? "Carregando" : "Finalizar cadastro"}
-                </button>
+                </SpecularButton>
               </form>
             </>
           )}

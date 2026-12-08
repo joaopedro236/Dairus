@@ -1,6 +1,7 @@
 import './createPost.css'
 import createPostRequisition from '../../Requisitions/createPost'
 import { useState } from 'react'
+import SpecularButton from '../../MotionBits/SpecularButton';
 export default function CreatePost({ section, setErrorMessage }) {
     const [loading, setLoading] = useState(false);
     const [activeInputs, setActiveInputs ] = useState(false)
@@ -55,10 +56,10 @@ export default function CreatePost({ section, setErrorMessage }) {
                     <p className={`text-sm cursor-pointer text-blue-600 ${activeInputs ? 'flex' : 'hidden'}`} onClick={() => setActiveInputs(prev => !prev)}>Menos Personalização ∧</p>
 
                     <div className="buttons flex flex-wrap gap-3 mt-8!">
-                        <button type='submit' className='bg-color-primary text-white w-full max-w-28 h-12  rounded-md ' disabled={loading}>
+                        <SpecularButton size="md" type='submit' className='w-full max-w-28 h-12' disabled={loading}>
                             {loading ? 'Enviando...' : 'Enviar'}
-                        </button>
-                        <button type='reset' className='border-2 border-red-500 text-red-500 hover:bg-red-500 hover:text-white transition-colors w-full max-w-28 h-12 rounded-md '>Reset</button>
+                        </SpecularButton>
+                        <SpecularButton size="md" type='reset' className='w-full max-w-28 h-12' tint="#ef4444" lineColor="#ef4444" textColor="#ef4444">Reset</SpecularButton>
                     </div>
                 </form>
             </section>

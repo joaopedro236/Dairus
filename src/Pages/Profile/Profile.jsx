@@ -2,6 +2,7 @@ import "./profile.css";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import EditProfile from "../EditProfile/EditProfile";
 import Post from "../../Components/Post/Post";
+import SpecularButton from "../../MotionBits/SpecularButton";
 export default function Profile({ userInformations, section, setSection, setErrorMessage, setSelectedPosts, selectedPosts }) {
   const posts = userInformations?.posts?.map((post) => ({
     ...post,
@@ -46,8 +47,8 @@ export default function Profile({ userInformations, section, setSection, setErro
         </header>
         <p className="text-gray ">{userInformations?.description}</p>
         <div className="profileButtons flex items-center justify-between w-full">
-          <button onClick={() => { setSection('editProfile') }}>Editar Perfil</button>
-          <button>Compartilhar Perfil</button>
+          <SpecularButton size="md" className="w-full" onClick={() => { setSection('editProfile') }}>Editar Perfil</SpecularButton>
+          <SpecularButton size="md" className="w-full">Compartilhar Perfil</SpecularButton>
         </div>
         <div className="profilePosts   flex flex-col items-center justify-center w-full gap-8 mt-5">
           <header className="flex flex-col">

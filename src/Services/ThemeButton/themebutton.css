@@ -1,4 +1,4 @@
-.themeButton {
+.themeButton:not(.specular-button) {
   width: 36px;
   height: 36px;
   display: flex;
@@ -12,16 +12,16 @@
   transition: background 0.2s ease, transform 0.2s ease;
 }
 
-.themeButton:hover {
+.themeButton:not(.specular-button):hover {
   background: rgba(128, 128, 128, 0.12);
 }
 
-.themeButton:active {
+.themeButton:not(.specular-button):active {
   transform: scale(0.92);
 }
 
 @media (max-width: 320px) {
-  .themeButton {
+  .themeButton:not(.specular-button) {
     width: 32px;
     height: 32px;
     font-size: 16px;

@@ -3,6 +3,7 @@ import { useState } from 'react'
 import zxcvbn from "zxcvbn";
 
 import editProfileRequisition from '../../Requisitions/editProfile'
+import SpecularButton from '../../MotionBits/SpecularButton';
 export default function EditProfile({ section, setSection, setErrorMessage }) {
     const [activeField, setActiveField] = useState(null)
     const [password, setPassword] = useState('');
@@ -30,22 +31,22 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                 <header>
                     <h1>Editar Seu perfil</h1>
                     <p className='text-gray'>Nessa sessão você pode editar seu perfil</p>
-                    <button className={`buttonRemove fixed top-6 left-4 w-8 h-8 rounded-full bg-transparent ${activeField ? 'hidden' : 'flex items-center justify-center'}`} onClick={() => { setSection('Profile') }}>X</button>
+                    <SpecularButton size="sm" style={{ padding: 0 }} className={`buttonRemove fixed top-6 left-4 w-8 h-8 rounded-full bg-transparent ${activeField ? 'hidden' : 'flex items-center justify-center'}`} onClick={() => { setSection('Profile') }}>X</SpecularButton>
                 </header>
                 {activeField === null ? (
                     <div className='editProfileFields flex flex-col gap-3'>
-                        <button type='button' className='editProfileButton' onClick={() => toggleField('name')}>Editar Nome</button>
-                        <button type='button' className='editProfileButton' onClick={() => toggleField('photo')}>Editar Foto</button>
-                        <button type='button ' className='editProfileButton' onClick={() => toggleField('description')}>Editar Descrição</button>
-                        <button type='button' className='editProfileButton' onClick={() => toggleField('email')}>Editar Email</button>
-                        <button type='button' className='editProfileButton' onClick={() => toggleField('password')}>Editar Senha</button>
+                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('name')}>Editar Nome</SpecularButton>
+                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('photo')}>Editar Foto</SpecularButton>
+                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('description')}>Editar Descrição</SpecularButton>
+                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('email')}>Editar Email</SpecularButton>
+                        <SpecularButton size="md" type='button' className='editProfileButton' onClick={() => toggleField('password')}>Editar Senha</SpecularButton>
                     </div>
                 ) : (
                     <form
                         className='editProfileField'
                         onSubmit={handleSubmit}
                     >
-                        <button type='button' className='buttonRemove fixed top-4 left-4 w-8! h-8 rounded-full bg-transparent' onClick={() => { setActiveField(null) }}>X</button>
+                        <SpecularButton size="sm" type='button' style={{ padding: 0 }} className='buttonRemove fixed top-4 left-4 w-8! h-8 rounded-full bg-transparent' onClick={() => { setActiveField(null) }}>X</SpecularButton>
 
 
                         {activeField === 'name' && (
@@ -105,13 +106,14 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                                 )}
                             </>
                         )}
-                        <button
+                        <SpecularButton
+                            size="md"
                             type='submit'
                             className='editProfileSubmit'
                             disabled={loading || (activeField === 'password' && password.length > 0 && passwordStrength < 3)}
                         >
                             {loading ? 'Enviando...' : 'Enviar'}    
-                        </button>
+                        </SpecularButton>
                     </form>
                 )}
             </section >

@@ -1,6 +1,7 @@
 import './searchProfileActive.css'
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import followProfileRequisition from '../../Requisitions/followProfile';
+import SpecularButton from '../../MotionBits/SpecularButton';
 import { useState, useEffect } from 'react';
 export default function SearchProfileActive({ section, profileActive, setErrorMessage }) {
   const [isFollowing, setIsFollowing] = useState(false)
@@ -59,8 +60,8 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
         </header>
         <p className="text-gray ">{profileActive?.description}</p>
         <div className="profileButtons flex items-center justify-between w-full">
-          <button onClick={followProfile}>{isFollowing ? 'Deixar de seguir' : 'Seguir'}</button>
-          <button>Compartilhar Perfil</button>
+          <SpecularButton size="md" className="w-full" onClick={followProfile}>{isFollowing ? 'Deixar de seguir' : 'Seguir'}</SpecularButton>
+          <SpecularButton size="md" className="w-full">Compartilhar Perfil</SpecularButton>
         </div>
       </section>
     </>
