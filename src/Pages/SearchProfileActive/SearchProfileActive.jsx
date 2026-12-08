@@ -3,14 +3,25 @@ import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import followProfileRequisition from '../../Requisitions/followProfile';
 import { useState, useEffect } from 'react';
 export default function SearchProfileActive({ section, profileActive, setErrorMessage }) {
-  const followProfile = () => {
-    followProfileRequisition(setErrorMessage, profileActive)
-  }
   const [isFollowing, setIsFollowing] = useState(false)
+  const [followersQuantity, setFollowersQuantity] = useState(profileActive?.followersQuantity ?? 0)
+
   useEffect(() => {
-    if (profileActive?.isFollowing !== undefined) return
-      setIsFollowing(profileActive?.isFollowing)
-  }, [profileActive?.isFollowing])
+    setIsFollowing(profileActive?.isFollowing ?? false)
+    setFollowersQuantity(profileActive?.followersQuantity ?? 0)
+  }, [profileActive])
+  const followProfile = () => {
+    const nextFollowing = !isFollowing
+
+    setIsFollowing(nextFollowing)
+    setFollowersQuantity(prev => prev + (nextFollowing ? 1 : -1))
+
+    followProfileRequisition({
+      setErrorMessage,
+      profileActive,
+      setIsFollowing
+    })
+  }
   return (
     <>
       <section className={`searchProfileActive ${section == 'searchProfileActive' ? 'flex' : 'hidden'}`}>
@@ -31,7 +42,7 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
 
             <div className="flex gap-4 flex-wrap">
               <div className="flex flex-col">
-                <h1>{profileActive?.followersQuantity}</h1>
+                <h1>{followersQuantity}</h1>
                 <p>Seguidores</p>
               </div>
               <div className="flex flex-col ">

@@ -1,4 +1,4 @@
-export default async function followProfileRequisition({setErrorMessage, profileActive}){
+export default async function followProfileRequisition({setErrorMessage, profileActive,setIsFollowing}){
     try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/followProfile`, {
             method:"POST",
@@ -15,7 +15,9 @@ export default async function followProfileRequisition({setErrorMessage, profile
         if (data?.Error) {
             setErrorMessage(data?.Error)
         }
-
+        if (data?.Status){
+            setIsFollowing(prev => !prev)
+        }
     } catch (error) {
         setErrorMessage(error)
     }
