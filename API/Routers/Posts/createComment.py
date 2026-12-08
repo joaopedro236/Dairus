@@ -28,7 +28,7 @@ def createComment(data: createCommentSchema, request:Request):
             WHERE
                 u.session_token = %s
                 AND p.id = %s
-                AND p.title = %s
+                AND p.title = %s    
             RETURNING
                 u.name,
                 u.image_url,
