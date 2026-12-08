@@ -89,8 +89,8 @@
 }
 
 .CreateAccount button:not(.specular-button):focus-visible {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 3px;
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .CreateAccount .GoogleButton {

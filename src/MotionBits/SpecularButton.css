@@ -34,8 +34,8 @@
 }
 
 .specular-button:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--sb-text-color) 55%, transparent);
-  outline-offset: 3px;
+  outline: none;
+  box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .specular-button:disabled {

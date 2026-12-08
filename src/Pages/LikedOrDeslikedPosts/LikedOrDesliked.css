@@ -43,7 +43,8 @@
 
 .liked-post-type-filter select:focus {
     border-color: var(--focus-color);
-    outline: 2px solid var(--focus-ring);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .liked-post-groups {
@@ -91,7 +92,8 @@
 
 .liked-post-filter input:focus {
     border-color: var(--focus-color);
-    outline: 2px solid var(--focus-ring);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--focus-ring);
 }
 
 .liked-post-list {
