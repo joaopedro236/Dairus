@@ -87,9 +87,9 @@ export default function EditProfile({ section, setSection, setErrorMessage }) {
                                                     key={level}
                                                     className={`h-1.5 flex-1 rounded-full transition-colors duration-300 ${level < passwordStrength
                                                         ? [
-                                                            "bg-red-500",
-                                                            "bg-orange-500",
-                                                            "bg-yellow-400",
+                                                            "bg-red-400",
+                                                            "bg-red-600",
+                                                            "bg-red-700",
                                                             "bg-green-500",
                                                         ][passwordStrength - 1]
                                                         : "bg-gray-300"

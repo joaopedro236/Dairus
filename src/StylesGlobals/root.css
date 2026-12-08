@@ -7,9 +7,9 @@
     --bg-muted: #D9DEE4;
     --bg-hover: #CDD3DB;
 
-    --color-primary: #C89D1E;
-    --color-primary-hover: #B38815;
-    --color-primary-light: #F1E2B8;
+    --color-primary: #C92A32;
+    --color-primary-hover: #A91F26;
+    --color-primary-light: #F2C7C9;
     --focus-color: #7A8798;
     --focus-ring: rgba(122, 135, 152, 0.22);
 
@@ -35,9 +35,9 @@
     --bg-muted: #292E36;
     --bg-hover: #343A44;
 
-    --color-primary: #FFE600;
-    --color-primary-hover: #FFF04D;
-    --color-primary-light: rgba(255, 230, 0, 0.20);
+    --color-primary: #FF5258;
+    --color-primary-hover: #FF7479;
+    --color-primary-light: rgba(255, 82, 88, 0.20);
     --focus-color: #A7B3C5;
     --focus-ring: rgba(167, 179, 197, 0.24);
 
