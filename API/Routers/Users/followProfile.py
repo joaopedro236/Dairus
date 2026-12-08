@@ -82,7 +82,7 @@ def followProfile(data: followProfile, request: Request):
         conn.commit()
         if not result:
             return {"Status": False, "Error": "Post or user not found"}
-        if result[0]:
+        if result[0] and result[1] :
             notification_result = notification(
                 "Novo Seguidor!", result[0]
             )
