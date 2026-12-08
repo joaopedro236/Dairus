@@ -23,10 +23,13 @@ def getProfile(request: Request):
         followers_quantity,
         following_quantity,
         posts_quantity,
-        %s::uuid = ANY(follower_session_token) AS is_following
+        COALESCE(
+            %s::uuid = ANY(follower_session_token),
+            FALSE
+        ) AS is_following
     FROM users
     WHERE session_token != %s::uuid
-""",
+    """,
             (session_token, session_token),
         )
 
@@ -40,7 +43,7 @@ def getProfile(request: Request):
                 "followersQuantity": row[3],
                 "followingQuantity": row[4],
                 "postsQuantity": row[5],
-                'isFollowing': row[6]
+                "isFollowing": row[6],
             }
             profiles.append(profile)
         return {"Status": True, "Profiles": profiles}

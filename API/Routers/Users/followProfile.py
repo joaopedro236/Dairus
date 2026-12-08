@@ -17,44 +17,57 @@ def followProfile(data: followProfile, request: Request):
         conn, cursor = connect_database()
         cursor.execute(
             """
-                WITH target AS (
-                    SELECT session_token, follower_session_token
-                    FROM users
-                    WHERE name = %s AND description = %s
-                    FOR UPDATE
-                ),
-                action AS (
-                    SELECT
-                        CASE
-                            WHEN %s::uuid = ANY(follower_session_token) THEN FALSE
-                            ELSE TRUE
-                        END AS should_follow
-                    FROM target
-                ),
-                updated_target AS (
-                    UPDATE users
-                    SET
-                        followers_quantity = followers_quantity +
-                            CASE WHEN action.should_follow THEN 1 ELSE -1 END,
-                        follower_session_token = CASE
-                            WHEN action.should_follow
-                            THEN array_append(users.follower_session_token, %s::uuid)
-                            ELSE array_remove(users.follower_session_token, %s::uuid)
-                        END
-                    FROM action
-                    WHERE users.name = %s AND users.description = %s
-                    RETURNING action.should_follow
+    WITH target AS (
+        SELECT session_token, follower_session_token
+        FROM users
+        WHERE name = %s
+          AND description = %s
+          AND session_token != %s::uuid
+        FOR UPDATE
+    ),
+    action AS (
+        SELECT
+            NOT (
+                %s::uuid = ANY(
+                    COALESCE(follower_session_token, ARRAY[]::uuid[])
                 )
-                UPDATE users
-                SET following_quantity = following_quantity +
-                    CASE WHEN updated_target.should_follow THEN 1 ELSE -1 END
-                FROM updated_target
-                WHERE users.session_token = %s::uuid
-                RETURNING updated_target.should_follow;
+            ) AS should_follow
+        FROM target
+    ),
+    updated_target AS (
+        UPDATE users
+        SET
+            followers_quantity = followers_quantity +
+                CASE WHEN action.should_follow THEN 1 ELSE -1 END,
+
+            follower_session_token = CASE
+                WHEN action.should_follow THEN
+                    array_append(
+                        COALESCE(users.follower_session_token, ARRAY[]::uuid[]),
+                        %s::uuid
+                    )
+                ELSE
+                    array_remove(
+                        COALESCE(users.follower_session_token, ARRAY[]::uuid[]),
+                        %s::uuid
+                    )
+            END
+        FROM action
+        WHERE users.name = %s
+          AND users.description = %s
+        RETURNING action.should_follow
+    )
+    UPDATE users
+    SET following_quantity = following_quantity +
+        CASE WHEN updated_target.should_follow THEN 1 ELSE -1 END
+    FROM updated_target
+    WHERE users.session_token = %s::uuid
+    RETURNING updated_target.should_follow;
     """,
             (
                 data.name,
                 data.description,
+                session_token,
                 session_token,
                 session_token,
                 session_token,
