@@ -1,0 +1,90 @@
+
+.swipe-toast {
+  position: relative;
+  overflow: hidden;
+  padding: 16px;
+  box-sizing: border-box;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.25);
+  cursor: grab;
+  user-select: none;
+  z-index: 9999;
+}
+
+.swipe-toast:active {
+  cursor: grabbing;
+}
+
+.swipe-toast-content {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.swipe-toast-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.swipe-toast-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.swipe-toast-text p {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  opacity: 0.8;
+  overflow-wrap: anywhere;
+}
+
+.swipe-toast-action,
+.swipe-toast-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.swipe-toast-action {
+  font-size: 13px;
+}
+
+.swipe-toast-close {
+  font-size: 23px;
+}
+
+.swipe-toast-fuse {
+  position: absolute;
+  opacity: 0.9;
+}
+
+.fuse-bottom {
+  height: 3px;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  transform-origin: left;
+  animation: toast-fuse linear forwards;
+}
+
+.fuse-top {
+  height: 3px;
+  top: 0;
+  left: 0;
+  right: 0;
+  transform-origin: left;
+  animation: toast-fuse linear forwards;
+}
+
+@keyframes toast-fuse {
+  from {
+    transform: scaleX(1);
+  }
+
+  to {
+    transform: scaleX(0);
+  }
+}
