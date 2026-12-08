@@ -37,7 +37,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                 setIsVisible(true);
                 observer.unobserve(entry.target);
             }
-        }, { threshold: 0.05 });
+        }, { threshold: 0 });
 
         observer.observe(card);
         return () => observer.disconnect();

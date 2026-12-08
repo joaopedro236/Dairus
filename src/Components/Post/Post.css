@@ -3,13 +3,11 @@
     width: 100%;
     min-width: 0;
     opacity: 0;
-    transform: translateY(8px);
-    transition: opacity 280ms ease, transform 280ms ease;
+    transition: opacity 450ms ease;
 }
 
 .post-reveal--visible {
     opacity: 1;
-    transform: translateY(0);
 }
 
 .post {
@@ -232,9 +230,8 @@
 
 @media (prefers-reduced-motion: reduce) {
     .post-reveal {
-        opacity: 1;
         transform: none;
-        transition: none;
+        transition: opacity 450ms ease;
     }
 
     .post,
