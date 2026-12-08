@@ -60,7 +60,7 @@
     border-color: var(--color-primary);
 }
 
-.postsContent form button {
+.postsContent form button:not(.specular-button) {
     align-self: flex-end;
     padding: 10px 16px;
     border: 0;
@@ -74,7 +74,7 @@
     transition: background-color 0.18s ease;
 }
 
-.postsContent form button:hover {
+.postsContent form button:not(.specular-button):hover {
     background: var(--color-primary-hover);
 }
 

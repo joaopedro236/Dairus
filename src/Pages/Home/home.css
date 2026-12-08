@@ -19,7 +19,7 @@
 }
 .inputSearch {
     padding: 15px;
-    border: 1px solid white;
+    border: 1px solid var(--border-color);
     border-radius: 10px;
     max-width: 950px;
 }

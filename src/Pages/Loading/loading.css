@@ -8,7 +8,7 @@
   left: 0;
   align-items: center;
 
-  background: #ffffff;
+  background: var(--bg-card);
 }
 
 .loading-content {
