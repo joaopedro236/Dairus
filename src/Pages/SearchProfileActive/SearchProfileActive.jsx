@@ -19,7 +19,8 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
     followProfileRequisition({
       setErrorMessage,
       profileActive,
-      setIsFollowing
+      setIsFollowing,
+      nextFollowing
     })
   }
   return (
@@ -58,7 +59,7 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
         </header>
         <p className="text-gray ">{profileActive?.description}</p>
         <div className="profileButtons flex items-center justify-between w-full">
-          <button onClick={followProfile}>{profileActive?.isFollowing || isFollowing ? 'Deixar de seguir' : 'Seguir'}</button>
+          <button onClick={followProfile}>{isFollowing ? 'Deixar de seguir' : 'Seguir'}</button>
           <button>Compartilhar Perfil</button>
         </div>
       </section>
