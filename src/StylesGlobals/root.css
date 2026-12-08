@@ -1,25 +1,25 @@
 :root {
     color-scheme: light;
 
-    --bg-primary: #E9EDF2;
-    --bg-secondary: #F3F4F6;
-    --bg-card: #F1F2F4;
-    --bg-muted: #E5E8ED;
-    --bg-hover: #DCE1E8;
+    --bg-primary: #E2E6EB;
+    --bg-secondary: #E9ECEF;
+    --bg-card: #E6E9ED;
+    --bg-muted: #D9DEE4;
+    --bg-hover: #CDD3DB;
 
-    --color-primary: #D6AA25;
-    --color-primary-hover: #BF9418;
-    --color-primary-light: #F3E8C6;
+    --color-primary: #C89D1E;
+    --color-primary-hover: #B38815;
+    --color-primary-light: #F1E2B8;
 
     --bg-alert: rgba(180, 0, 0, 0.10);
 
-    --border-navbar: rgba(25, 35, 50, 0.08);
-    --border-color: #D7DDE6;
+    --border-navbar: rgba(25, 35, 50, 0.12);
+    --border-color: #C5CCD5;
 
     --white: #FFFFFF;
     --black: #171717;
     --text-primary: #272D36;
-    --text-gray: #606B79;
+    --text-gray: #586372;
 
     --shadow: 0 8px 24px rgba(28, 39, 55, 0.08);
 }
