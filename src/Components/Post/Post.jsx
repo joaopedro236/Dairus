@@ -1,4 +1,5 @@
 import './Post.css'
+import BorderGlow from "./BorderGlow";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
@@ -18,7 +19,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
         setDeslikes(info?.deslikes || 0);
     }, [info?.deslikes]);
     const addLike = async (e) => {
-        e.stopPropagation();    
+        e.stopPropagation();
         if (likeLoading || !info?.id) return;
 
         setLikeLoading(true);
@@ -43,6 +44,17 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     }
     return (
         <>
+            <BorderGlow
+                edgeSensitivity={30}
+                glowColor="40 80 80"
+                backgroundColor="#120F17"
+                borderRadius={28}
+                glowRadius={40}
+                glowIntensity={1}
+                coneSpread={25}
+                animated={false}
+                colors={["#c084fc", "#f472b6", "#38bdf8"]}
+            >
             <section className="post flex flex-col w-full gap-4 cursor-pointer" onClick={() => {
                 setSelectedPosts(info)
             }}>
@@ -148,6 +160,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                     </div>
                 </div>
             </section>
+            </BorderGlow>
         </>
     )
 }

@@ -1,6 +1,7 @@
-
 .swipe-toast {
-  position: relative;
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
   overflow: hidden;
   padding: 16px;
   box-sizing: border-box;
