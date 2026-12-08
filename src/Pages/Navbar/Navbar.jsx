@@ -12,9 +12,9 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
       <div className="navbar-content">
         <div  aria-label="Dairus" style={{ width: '100%', height: '480px', position: 'relative' }}>
           <TechText
-            text="React Bits"
+            text="Dairus"
             fontWeight={600}
-            fontSize={150}
+            fontSize={23}
             reveal="letter"
             dashLength={4}
             dashGap={2}
