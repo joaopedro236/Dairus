@@ -1,6 +1,6 @@
 
 import { useEffect } from "react";
-import SwipeToast from "./SwipeToast";
+import SwipeToast from "../../MotionBits/SwipeToast";
 
 export default function Alert({ setErrorMessage, errorMessage }) {
   const message =

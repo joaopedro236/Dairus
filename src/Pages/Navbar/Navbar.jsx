@@ -3,17 +3,42 @@ import "./navbar.css";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import ThemeButton from "../../Services/ThemeButton/ThemeButton";
 import logoutRequisition from "../../Requisitions/logout";
+import TechText from "../../MotionBits/TechText";
 export default function Navbar({ userInformations, setSection, setErrorMessage, setAccountExists }) {
   const userName = userInformations?.name?.trim() || "Minha conta";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   return (
     <header className="Navbar">
       <div className="navbar-content">
-        <div className="navbar-brand" aria-label="Dairus">
-          <span className="navbar-brand-mark" aria-hidden="true">
-            D
-          </span>
-          <span className="navbar-brand-name">Dairus</span>
+        <div  aria-label="Dairus" style={{ width: '100%', height: '480px', position: 'relative' }}>
+          <TechText
+            text="React Bits"
+            fontWeight={600}
+            fontSize={150}
+            reveal="letter"
+            dashLength={4}
+            dashGap={2}
+            specks={15}
+            intro="none"
+            introDuration={2}
+            clickKick
+            guides={false}
+            fontFamily=""
+            letterSpacing={-0.05}
+            accentColor="currentColor"
+            reach={200}
+            softness={0.7}
+            lineStyle="dashed"
+            strokeWidth={1.5}
+            speed={1}
+            bounce={0.4}
+            selection
+            labels
+            color="currentColor"
+            align="center"
+            draggable
+            sweep
+          />
         </div>
 
         <div className="navbar-profile">

@@ -1,5 +1,5 @@
 import './Post.css'
-import BorderGlow from "./BorderGlow";
+import BorderGlow from "../../MotionBits/BorderGlow";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
