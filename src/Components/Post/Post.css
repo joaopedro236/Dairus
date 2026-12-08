@@ -15,6 +15,16 @@
     transition: none;
 }
 
+.post-card.border-glow-card {
+    width: 100%;
+    min-width: 0;
+    padding: 20px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
 .post header {
     display: flex;
     align-items: center;
@@ -168,6 +178,10 @@
 }
 
 @media (max-width: 650px) {
+    .post-card.border-glow-card {
+        padding: 20px;
+    }
+
     .post {
         padding: 14px;
         gap: 12px;

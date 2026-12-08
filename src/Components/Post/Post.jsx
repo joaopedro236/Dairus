@@ -45,6 +45,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     return (
         <>
             <BorderGlow
+                className="post-card"
                 edgeSensitivity={30}
                 glowColor="40 80 80"
                 backgroundColor="#120F17"

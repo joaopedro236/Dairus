@@ -50,7 +50,7 @@ export default function Profile({ userInformations, section, setSection, setErro
           <SpecularButton size="md" className="w-full" onClick={() => { setSection('editProfile') }}>Editar Perfil</SpecularButton>
           <SpecularButton size="md" className="w-full">Compartilhar Perfil</SpecularButton>
         </div>
-        <div className="profilePosts   flex flex-col items-center justify-center w-full gap-8 mt-5">
+        <div className="profilePosts flex flex-col items-center justify-center w-full gap-5 mt-5">
           <header className="flex flex-col">
             <h1 className="text-lg">Seus Posts</h1>
           </header>

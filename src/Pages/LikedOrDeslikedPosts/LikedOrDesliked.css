@@ -97,7 +97,7 @@
 .liked-post-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 16px;
+    gap: 20px;
 }
 
 .liked-post-empty {

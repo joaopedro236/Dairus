@@ -23,17 +23,6 @@
     border-radius: 10px;
     max-width: 950px;
 }
-.posts > * {
-    min-width: 0;
-    border-radius: 14px;
-    overflow: hidden;
-    background: #fff;
-    padding: 20px;
-    cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
-}
-
-
 @media (max-width: 650px) {
     .home {
         padding: 15px 10px;
@@ -43,7 +32,4 @@
         gap: 15px;
     }
 
-    .posts > *:hover {
-        transform: none;
-    }
 }
