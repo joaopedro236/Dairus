@@ -3,6 +3,9 @@ export default async function followProfileRequisition({setErrorMessage, profile
         const response = await fetch(`${import.meta.env.VITE_API_URL}/followProfile`, {
             method:"POST",
             credentials:"include",
+            headers: {
+                "Content-Type": "application/json"
+            },
             body: JSON.stringify({
                 name: profileActive?.name,
                 description: profileActive?.description,

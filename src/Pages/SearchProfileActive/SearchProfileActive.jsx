@@ -1,11 +1,16 @@
 import './searchProfileActive.css'
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import followProfileRequisition from '../../Requisitions/followProfile';
-
+import { useState, useEffect } from 'react';
 export default function SearchProfileActive({ section, profileActive, setErrorMessage }) {
   const followProfile = () => {
     followProfileRequisition(setErrorMessage, profileActive)
   }
+  const [isFollowing, setIsFollowing] = useState(false)
+  useEffect(() => {
+    if (profileActive?.isFollowing !== undefined) return
+      setIsFollowing(profileActive?.isFollowing)
+  }, [profileActive?.isFollowing])
   return (
     <>
       <section className={`searchProfileActive ${section == 'searchProfileActive' ? 'flex' : 'hidden'}`}>
@@ -42,7 +47,7 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
         </header>
         <p className="text-gray ">{profileActive?.description}</p>
         <div className="profileButtons flex items-center justify-between w-full">
-          <button onClick={followProfile}>{profileActive?.isFollowing ? 'Deixar de seguir' : 'Seguir'}</button>
+          <button onClick={followProfile}>{profileActive?.isFollowing || isFollowing ? 'Deixar de seguir' : 'Seguir'}</button>
           <button>Compartilhar Perfil</button>
         </div>
       </section>
