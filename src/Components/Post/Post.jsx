@@ -48,7 +48,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                 className="post-card"
                 edgeSensitivity={30}
                 glowColor="40 80 80"
-                backgroundColor="#120F17"
+                backgroundColor="var(--bg-card)"
                 borderRadius={28}
                 glowRadius={40}
                 glowIntensity={1}
