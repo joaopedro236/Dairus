@@ -84,7 +84,7 @@ def followProfile(data: followProfile, request: Request):
             return {"Status": False, "Error": "Post or user not found"}
         if result[0]:
             notification_result = notification(
-                "Novo comentário na sua publicação!", result[0]
+                "Novo Seguidor!", result[0]
             )
         else:
             notification_result = {"Status": False, "Error": "Post owner not found"}
