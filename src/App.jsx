@@ -30,14 +30,21 @@ function App() {
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
   const [selectedPosts, setSelectedPosts] = useState(null);
+  
   useEffect(() => {
-    checkUserRequisition({ setAccountExists, setLoading, setErrorMessage });
-    activeUser({ setErrorMessage })
-  }, []);
-  useEffect(() => {
-    const handleExit = () => {
-      activeUser({ setErrorMessage })
+    checkUserRequisition({
+      setAccountExists,
+      setLoading,
+      setErrorMessage
+    });
 
+    activeUser({ setErrorMessage });
+
+    const handleExit = () => {
+      activeUser({
+        setErrorMessage,
+        isExit: true
+      });
     };
 
     window.addEventListener("pagehide", handleExit);
@@ -46,6 +53,7 @@ function App() {
       window.removeEventListener("pagehide", handleExit);
     };
   }, []);
+
   const [startNotification, setStartNotification] = useState(false);
 
   useEffect(() => {
