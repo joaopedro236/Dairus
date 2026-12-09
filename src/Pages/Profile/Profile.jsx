@@ -64,6 +64,22 @@ export default function Profile({ userInformations, section, setSection, setErro
             />
           ))}
         </div>
+        <div className="profilePosts flex flex-col items-center justify-center w-full gap-5 mt-5">
+          <header className="flex flex-col">
+            <h1 className="text-lg">Republicados</h1>
+          </header>
+          {userInformations?.repostedPosts?.map((post) => (
+            <Post
+              key={`reposted-${post.id}`}
+              info={post}
+              setErrorMessage={setErrorMessage}
+              setSelectedPosts={setSelectedPosts}
+            />
+          ))}
+          {!userInformations?.repostedPosts?.length && (
+            <p className="text-gray">Nenhuma publicação republicada.</p>
+          )}
+        </div>
         
       </section>
 

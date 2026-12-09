@@ -99,6 +99,48 @@ def getUser(request: Request):
             for row in response
             if row[7] is not None
         ]
+        reposted_ids = response[0][18] or []
+        reposted_posts = []
+        if reposted_ids:
+            cursor.execute(
+                """
+                    SELECT
+                        p.id,
+                        p.title,
+                        p.description,
+                        p.image_url,
+                        p.likes,
+                        p.deslikes,
+                        p."viewsQuantity",
+                        p.chart_value,
+                        p.chart_type,
+                        author.name,
+                        author.image_url
+                    FROM "Posts" p
+                    LEFT JOIN users author
+                        ON author.session_token = p.session_token
+                    WHERE p.id = ANY(%s::INTEGER[])
+                    ORDER BY array_position(%s::INTEGER[], p.id)
+                """,
+                (reposted_ids, reposted_ids),
+            )
+            reposted_posts = [
+                {
+                    "id": row[0],
+                    "title": row[1],
+                    "description": row[2],
+                    "post_image_url": row[3],
+                    "likes": row[4],
+                    "deslikes": row[5],
+                    "viewsQuantity": row[6],
+                    "chart_value": row[7],
+                    "chart_type": row[8],
+                    "name": row[9],
+                    "image_url": row[10],
+                    "reposted": True,
+                }
+                for row in cursor.fetchall()
+            ]
         return {
             "Status": True,
             "id": str(response[0][17]),
@@ -109,6 +151,7 @@ def getUser(request: Request):
             "followingQuantity": response[0][5],
             "postsQuantity": response[0][6],
             "posts": posts,
+            "repostedPosts": reposted_posts,
         }
     except Exception as e:
         return {"Status": False, "Error": str(e)}

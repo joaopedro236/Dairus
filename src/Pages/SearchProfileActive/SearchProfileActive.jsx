@@ -2,8 +2,9 @@ import './searchProfileActive.css'
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import followProfileRequisition from '../../Requisitions/followProfile';
 import SpecularButton from '../../MotionBits/SpecularButton';
+import Post from '../../Components/Post/Post';
 import { useState, useEffect } from 'react';
-export default function SearchProfileActive({ section, profileActive, setErrorMessage }) {
+export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts }) {
   const [isFollowing, setIsFollowing] = useState(false)
   const [followersQuantity, setFollowersQuantity] = useState(profileActive?.followersQuantity ?? 0)
 
@@ -62,6 +63,22 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
         <div className="profileButtons flex items-center justify-between w-full">
           <SpecularButton size="md" className="w-full" onClick={followProfile}>{isFollowing ? 'Deixar de seguir' : 'Seguir'}</SpecularButton>
           <SpecularButton size="md" className="w-full">Compartilhar Perfil</SpecularButton>
+        </div>
+        <div className="profilePosts flex flex-col items-center justify-center w-full gap-5 mt-5">
+          <header className="flex flex-col">
+            <h2 className="text-lg">Republicados</h2>
+          </header>
+          {profileActive?.repostedPosts?.map((post) => (
+            <Post
+              key={`profile-reposted-${post.id}`}
+              info={post}
+              setErrorMessage={setErrorMessage}
+              setSelectedPosts={setSelectedPosts}
+            />
+          ))}
+          {!profileActive?.repostedPosts?.length && (
+            <p className="text-gray">Nenhuma publicação republicada.</p>
+          )}
         </div>
       </section>
     </>

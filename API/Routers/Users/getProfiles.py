@@ -17,20 +17,52 @@ def getProfile(request: Request):
         cursor.execute(
             """
     SELECT
-        name,
-        description,
-        image_url,
-        followers_quantity,
-        following_quantity,
-        posts_quantity,
+        profile_user.name,
+        profile_user.description,
+        profile_user.image_url,
+        profile_user.followers_quantity,
+        profile_user.following_quantity,
+        profile_user.posts_quantity,
         COALESCE(
-            %s::uuid = ANY(follower_session_token),
+            %s::uuid = ANY(profile_user.follower_session_token),
             FALSE
-        ) AS is_following
-    FROM users
-    WHERE session_token != %s::uuid
+        ) AS is_following,
+        COALESCE(
+            (
+                SELECT json_agg(
+                    json_build_object(
+                        'id', p.id,
+                        'title', p.title,
+                        'description', p.description,
+                        'post_image_url', p.image_url,
+                        'likes', p.likes,
+                        'deslikes', p.deslikes,
+                        'viewsQuantity', p."viewsQuantity",
+                        'chart_value', p.chart_value,
+                        'chart_type', p.chart_type,
+                        'name', post_author.name,
+                        'image_url', post_author.image_url,
+                        'reposted',
+                            p.id = ANY(COALESCE(viewer.reposted, ARRAY[]::INTEGER[]))
+                    )
+                    ORDER BY reposted_item.position DESC
+                )
+                FROM unnest(
+                    COALESCE(profile_user.reposted, ARRAY[]::INTEGER[])
+                ) WITH ORDINALITY AS reposted_item(post_id, position)
+                JOIN "Posts" p
+                    ON p.id = reposted_item.post_id
+                LEFT JOIN users post_author
+                    ON post_author.session_token = p.session_token
+            ),
+            '[]'::json
+        ) AS reposted_posts
+    FROM users profile_user
+    LEFT JOIN users viewer
+        ON viewer.session_token = %s::uuid
+    WHERE profile_user.session_token != %s::uuid
     """,
-            (session_token, session_token),
+            (session_token, session_token, session_token),
         )
 
         response = cursor.fetchall()
@@ -44,6 +76,7 @@ def getProfile(request: Request):
                 "followingQuantity": row[4],
                 "postsQuantity": row[5],
                 "isFollowing": row[6],
+                "repostedPosts": row[7] or [],
             }
             profiles.append(profile)
         return {"Status": True, "Profiles": profiles}
