@@ -213,13 +213,13 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         </svg>
                         <span>{selectedPosts?.viewsQuantity}</span>
                     </div>
-                    <button
-                        type="button"
+                    <div
                         onClick={repost}
-                        disabled={repostedLoading || reposted}
+                        aria-disabled={repostedLoading || reposted}
                         aria-label="Republicar publicação"
                         aria-pressed={reposted}
                         title="Republicar"
+                        className="postsActive-views cursor-pointer"
                     >
                         <svg viewBox="0 0 24 24" fill="none" stroke={reposted ? "#1DA1F2" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <path d="M17 2l4 4-4 4" />
@@ -227,7 +227,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                             <path d="M7 22l-4-4 4-4" />
                             <path d="M21 13v1a4 4 0 0 1-4 4H3" />
                         </svg>
-                    </button>
+                    </div>
                 </div>
                 {selectedPosts?.chart_value && selectedPosts?.chart_type && (
                     <div className="postsActive-chart flex flex-col items-center justify-center">

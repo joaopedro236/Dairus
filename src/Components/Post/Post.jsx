@@ -13,7 +13,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     const [deslikes, setDeslikes] = useState(info?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
     const [deslikeLoading, setDeslikeLoading] = useState(false);
-    const [reposted, setReposted] = useState(false)
+    const [reposted, setReposted] = useState(info?.reposted === true)
     const [repostedLoading, setRepostedLoading] = useState(false)
 
     useEffect(() => {
@@ -201,10 +201,9 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                             </svg>
                             <p>{info?.viewsQuantity}</p>
                         </div>
-                        <button
-                            type="button"
+                        <div
                             onClick={repost}
-                            disabled={repostedLoading || reposted}
+                            aria-disabled={repostedLoading || reposted}
                             title="Republicar"
                             aria-label="Republicar publicação"
                             aria-pressed={reposted}
@@ -218,7 +217,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                                 <path d="M7 22l-4-4 4-4" />
                                 <path d="M21 13v1a4 4 0 0 1-4 4H3" />
                             </svg>
-                        </button>
+                        </div>
                     </div>
                 </section>
             </BorderGlow>

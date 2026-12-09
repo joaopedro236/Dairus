@@ -17,13 +17,13 @@ def addReposted(data: addRespostedSchema,request: Request):
             SET reposted = array_append(
                 reposted,
                 (SELECT id FROM "Posts"
-                 WHERE name = %s AND description = %s
+                 WHERE title = %s AND description = %s
                  LIMIT 1)
             )
             WHERE session_token = %s
             AND EXISTS (
                 SELECT 1 FROM "Posts"
-                WHERE name = %s AND description = %s
+                WHERE title = %s AND description = %s
             )
         """, (
             data.name,
