@@ -40,12 +40,21 @@ def getLikedPost(request: Request):
                         ELSE FALSE
                     END AS user_disliked,
 
+                    CASE
+                        WHEN p.id = ANY(COALESCE(viewer.reposted, ARRAY[]::INTEGER[]))
+                        THEN TRUE
+                        ELSE FALSE
+                    END AS user_reposted,
+
                     COALESCE(c.comments, '[]'::json) AS comments
 
                 FROM "Posts" p
 
                 LEFT JOIN users u
                     ON p.session_token = u.session_token
+
+                LEFT JOIN users viewer
+                    ON viewer.session_token = %s
 
                 LEFT JOIN LATERAL (
                     SELECT
@@ -70,7 +79,7 @@ def getLikedPost(request: Request):
                         ON cu.session_token = comment_user.session_token
 
                 ) c ON TRUE;
-        """, (session_token, session_token))
+        """, (session_token, session_token, session_token))
 
         posts = cursor.fetchall()
         liked_posts = []
@@ -99,7 +108,8 @@ def getLikedPost(request: Request):
                     "image_url": row[11],
                     "user_liked": row[12],
                     "user_disliked": row[13],
-                    "comments": row[14]
+                    "reposted": row[14],
+                    "comments": row[15]
                 }
                 liked_posts.append(post)
             elif row[13]: 
@@ -118,7 +128,8 @@ def getLikedPost(request: Request):
                     "image_url": row[11],
                     "user_liked": row[12],
                     "user_disliked": row[13],
-                    "comments": row[14]
+                    "reposted": row[14],
+                    "comments": row[15]
                 }
                 desliked_posts.append(post)
         

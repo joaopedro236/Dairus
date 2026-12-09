@@ -25,6 +25,10 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     }, [info?.deslikes]);
 
     useEffect(() => {
+        setReposted(info?.reposted === true);
+    }, [info?.id, info?.reposted]);
+
+    useEffect(() => {
         const card = cardRef.current;
         if (!card) return;
 
@@ -70,14 +74,14 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
     }
     const repost = async (e) => {
         e.stopPropagation();
-        if (repostedLoading || reposted || !info?.id) return;
+        if (repostedLoading || !info?.id) return;
 
         setRepostedLoading(true);
         const result = await addRepostedRequisition({
             setErrorMessage,
-            data: { name: info.title, description: info.description }
+            postId: info.id
         });
-        if (result?.Status) setReposted(true);
+        if (result?.Status) setReposted(result.reposted);
         setRepostedLoading(false);
     }
 
@@ -203,9 +207,9 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                         </div>
                         <div
                             onClick={repost}
-                            aria-disabled={repostedLoading || reposted}
-                            title="Republicar"
-                            aria-label="Republicar publicação"
+                            aria-disabled={repostedLoading}
+                            title={reposted ? "Remover republicação" : "Republicar"}
+                            aria-label={reposted ? "Remover republicação" : "Republicar publicação"}
                             aria-pressed={reposted}
                             className="cursor-pointer flex flex-wrap gap-2 items-center"
                         >

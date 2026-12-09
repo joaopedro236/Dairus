@@ -14,31 +14,35 @@ def addReposted(data: addRespostedSchema,request: Request):
         conn, cursor = connect_database()
         cursor.execute("""
             UPDATE users
-            SET reposted = array_append(
-                reposted,
-                (SELECT id FROM "Posts"
-                 WHERE title = %s AND description = %s
-                 LIMIT 1)
-            )
+            SET reposted = CASE
+                WHEN %s = ANY(COALESCE(reposted, ARRAY[]::INTEGER[]))
+                    THEN array_remove(
+                        COALESCE(reposted, ARRAY[]::INTEGER[]),
+                        %s
+                    )
+                ELSE array_append(
+                    COALESCE(reposted, ARRAY[]::INTEGER[]),
+                    %s
+                )
+            END
             WHERE session_token = %s
-            AND EXISTS (
-                SELECT 1 FROM "Posts"
-                WHERE title = %s AND description = %s
-            )
+            AND EXISTS (SELECT 1 FROM "Posts" WHERE id = %s)
+            RETURNING %s = ANY(COALESCE(reposted, ARRAY[]::INTEGER[]))
         """, (
-            data.name,
-            data.description,
+            data.post_id,
+            data.post_id,
+            data.post_id,
             session_token,
-            data.name,
-            data.description
+            data.post_id,
+            data.post_id
         ))
-
-        if cursor.rowcount == 0:
+        result = cursor.fetchone()
+        if not result:
             return {'Status': False, 'Error': 'Post or user not found'}
 
         conn.commit()
 
-        return {'Status': True}
+        return {'Status': True, 'reposted': result[0]}
     except Exception as e:
         return {'Status': False, 'Error': str(e)}
     finally:

@@ -1,4 +1,3 @@
 from pydantic import BaseModel
 class addRespostedSchema(BaseModel):
-    name: str
-    description: str
+    post_id: int

@@ -1,5 +1,6 @@
-﻿from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from Database.Conn.posts import connect_database,poolPost
+from Database.Conn.users import connect_database as connect_user_database, poolUser
 from Database.Conn.release_database import release_database
 from Database.Conn.redis import redis_client
 import json
@@ -7,17 +8,48 @@ from fastapi.encoders import jsonable_encoder
 from Services.qrcode import get_qrcode
 router = APIRouter()
 CACHE_TTL = 60
+
+
+def _include_reposted_status(response, session_token):
+    reposted_ids = set()
+    if session_token:
+        conn_user = None
+        cursor_user = None
+        try:
+            conn_user, cursor_user = connect_user_database()
+            cursor_user.execute(
+                "SELECT reposted FROM users WHERE session_token = %s",
+                (session_token,)
+            )
+            user = cursor_user.fetchone()
+            if user:
+                reposted_ids = set(user[0] or [])
+        finally:
+            release_database(conn_user, cursor_user, poolUser)
+
+    for post in response.get("posts", []):
+        post["reposted"] = post["id"] in reposted_ids
+    return response
+
+
 @router.get('/getPosts/{postsQuantity}')
-def getPosts(postsQuantity: int):
+def getPosts(postsQuantity: int, request: Request):
     connPosts = None
     cursorPosts = None
+    session_token = request.cookies.get("user_session_token")
     cache_key = f"posts:getposts:{postsQuantity}:v1"
+    cached_response = None
     try:
         cached = redis_client.get(cache_key)
         if cached:
-            return json.loads(cached)
+            cached_response = json.loads(cached)
     except Exception as e:
         print(f'Redis Error {str(e)}')
+    if cached_response:
+        try:
+            return _include_reposted_status(cached_response, session_token)
+        except Exception as e:
+            return {"Status": False, "Error": str(e)}
     try:
         connPosts, cursorPosts = connect_database()
         cursorPosts.execute("""
@@ -106,7 +138,7 @@ def getPosts(postsQuantity: int):
             )
         except Exception as e:
             print(f"Redis save Error: {str(e)}")
-        return response
+        return _include_reposted_status(response, session_token)
     except Exception as e:
         return {'Status': False, 'Error': str(e)}
     finally:

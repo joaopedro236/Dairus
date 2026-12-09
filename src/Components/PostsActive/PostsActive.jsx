@@ -125,16 +125,16 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
 
     const repost = async (event) => {
         event.stopPropagation();
-        if (repostedLoading || reposted || !selectedPosts?.id) return;
+        if (repostedLoading || !selectedPosts?.id) return;
 
         setRepostedLoading(true);
         const result = await addRepostedRequisition({
             setErrorMessage,
-            data: { name: selectedPosts.title, description: selectedPosts.description }
+            postId: selectedPosts.id
         });
         if (result?.Status) {
-            setReposted(true);
-            setSelectedPosts(prev => prev ? { ...prev, reposted: true } : prev);
+            setReposted(result.reposted);
+            setSelectedPosts(prev => prev ? { ...prev, reposted: result.reposted } : prev);
         }
         setRepostedLoading(false);
     };
@@ -215,10 +215,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     </div>
                     <div
                         onClick={repost}
-                        aria-disabled={repostedLoading || reposted}
-                        aria-label="Republicar publicação"
+                        aria-disabled={repostedLoading}
+                        aria-label={reposted ? "Remover republicação" : "Republicar publicação"}
                         aria-pressed={reposted}
-                        title="Republicar"
+                        title={reposted ? "Remover republicação" : "Republicar"}
                         className="postsActive-views cursor-pointer"
                     >
                         <svg viewBox="0 0 24 24" fill="none" stroke={reposted ? "#1DA1F2" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

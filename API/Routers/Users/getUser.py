@@ -35,7 +35,8 @@ def getUser(request: Request):
                     p.link_qrcode,
 
                     COALESCE(c.comments, '[]'::json) AS comments,
-                    u.id
+                    u.id,
+                    u.reposted
 
                 FROM users u
 
@@ -92,7 +93,8 @@ def getUser(request: Request):
                 "chart_value": row[13],
                 "chart_type": row[14],  
                 "qrcode": qrcode,
-                "comments": row[16]
+                "comments": row[16],
+                "reposted": row[0] in (response[0][18] or [])
             }
             for row in response
             if row[7] is not None

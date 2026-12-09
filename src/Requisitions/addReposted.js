@@ -1,4 +1,4 @@
-export default async function addRepostedRequisition({ setErrorMessage, data }) {
+export default async function addRepostedRequisition({ setErrorMessage, postId }) {
     try {
         const response = await fetch(`${import.meta.env.VITE_API_URL}/addReposted`, {
             method: 'POST',
@@ -6,7 +6,7 @@ export default async function addRepostedRequisition({ setErrorMessage, data }) 
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify(data)
+            body: JSON.stringify({ post_id: postId })
         })
         const responseData = await response.json()
 
@@ -15,7 +15,8 @@ export default async function addRepostedRequisition({ setErrorMessage, data }) 
         }
 
         return {
-            Status: responseData?.Status
+            Status: responseData?.Status,
+            reposted: responseData?.reposted
         }
     } catch (error) {
         setErrorMessage(error)
