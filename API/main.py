@@ -25,6 +25,7 @@ from Routers.Users.logout import router as logout
 from Routers.Users.getProfiles import router as getProfiles
 from Routers.Users.followProfile import router as followProfile
 from Routers.Users.addReposted import router as addReposted
+from Routers.Users.activeUser import router as activeUser
 app = FastAPI()
 
 from fastapi.middleware.cors import CORSMiddleware
@@ -84,6 +85,7 @@ app.include_router(logout)
 app.include_router(getProfiles)
 app.include_router(followProfile)
 app.include_router(addReposted)
+app.include_router(activeUser)
 
 @app.on_event("startup")
 def startup():
