@@ -5,6 +5,7 @@ import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useRef, useState } from "react";
 import createComment from '../../Requisitions/createComment';
 import addViewRequisition from '../../Requisitions/addViewRequisition';
+import addRepostedRequisition from '../../Requisitions/addReposted';
 import { ResponsiveContainer, LineChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import SpecularButton from '../../MotionBits/SpecularButton';
 export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
@@ -15,6 +16,8 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [commentLoading, setCommentLoading] = useState(false);
     const commentLoadingRef = useRef(false);
     const [deslikeLoading, setDeslikeLoading] = useState(false);
+    const [reposted, setReposted] = useState(false);
+    const [repostedLoading, setRepostedLoading] = useState(false);
     const handleCreateComment = async (event) => {
         event.preventDefault();
         if (commentLoadingRef.current) return;
@@ -120,6 +123,26 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         setDeslikeLoading(false);
     };
 
+    const repost = async (event) => {
+        event.stopPropagation();
+        if (repostedLoading || reposted || !selectedPosts?.id) return;
+
+        setRepostedLoading(true);
+        const result = await addRepostedRequisition({
+            setErrorMessage,
+            data: { name: selectedPosts.title, description: selectedPosts.description }
+        });
+        if (result?.Status) {
+            setReposted(true);
+            setSelectedPosts(prev => prev ? { ...prev, reposted: true } : prev);
+        }
+        setRepostedLoading(false);
+    };
+
+    useEffect(() => {
+        setReposted(selectedPosts?.reposted === true);
+    }, [selectedPosts]);
+
     return (
         <section
             className={`PostsActive ${selectedPosts != null ? 'flex' : 'hidden'} fixed left-0 z-50`}
@@ -190,6 +213,21 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         </svg>
                         <span>{selectedPosts?.viewsQuantity}</span>
                     </div>
+                    <button
+                        type="button"
+                        onClick={repost}
+                        disabled={repostedLoading || reposted}
+                        aria-label="Republicar publicação"
+                        aria-pressed={reposted}
+                        title="Republicar"
+                    >
+                        <svg viewBox="0 0 24 24" fill="none" stroke={reposted ? "#1DA1F2" : "currentColor"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M17 2l4 4-4 4" />
+                            <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+                            <path d="M7 22l-4-4 4-4" />
+                            <path d="M21 13v1a4 4 0 0 1-4 4H3" />
+                        </svg>
+                    </button>
                 </div>
                 {selectedPosts?.chart_value && selectedPosts?.chart_type && (
                     <div className="postsActive-chart flex flex-col items-center justify-center">

@@ -4,6 +4,7 @@ import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useRef, useState } from "react";
+import addRepostedRequisition from '../../Requisitions/addReposted';
 export default function Post({ info, setErrorMessage, setSelectedPosts }) {
 
     const cardRef = useRef(null);
@@ -67,6 +68,19 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
         }
         setDeslikeLoading(false);
     }
+    const repost = async (e) => {
+        e.stopPropagation();
+        if (repostedLoading || reposted || !info?.id) return;
+
+        setRepostedLoading(true);
+        const result = await addRepostedRequisition({
+            setErrorMessage,
+            data: { name: info.title, description: info.description }
+        });
+        if (result?.Status) setReposted(true);
+        setRepostedLoading(false);
+    }
+
     return (
         <div
             ref={cardRef}
@@ -85,7 +99,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                 colors={["#c084fc", "#f472b6", "#38bdf8"]}
             >
                 <section className="post flex flex-col w-full gap-4 cursor-pointer" onClick={() => {
-                    setSelectedPosts(info)
+                    setSelectedPosts({ ...info, reposted })
                 }}>
                     <header className='flex gap-2 items-center'>
                         <img
@@ -187,23 +201,24 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                             </svg>
                             <p>{info?.viewsQuantity}</p>
                         </div>
-                        <div
-                            aria-disabled={repostedLoading}
-                            title="Republicar ou despublicar"
+                        <button
+                            type="button"
+                            onClick={repost}
+                            disabled={repostedLoading || reposted}
+                            title="Republicar"
+                            aria-label="Republicar publicação"
+                            aria-pressed={reposted}
                             className="cursor-pointer flex flex-wrap gap-2 items-center"
                         >
-                            <svg width="100" height="100" viewBox="0 0 24 24" xmlns="http://w3.org" role="img" aria-label="Republicar" fill="none"
+                            <svg width="19" height="19" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none"
                                 stroke={reposted ? "#1DA1F2" : "currentColor"}
-                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                 <path d="M17 2l4 4-4 4" />
                                 <path d="M3 11v-1a4 4 0 0 1 4-4h14" />
                                 <path d="M7 22l-4-4 4-4" />
                                 <path d="M21 13v1a4 4 0 0 1-4 4H3" />
                             </svg>
-
-
-
-                        </div>
+                        </button>
                     </div>
                 </section>
             </BorderGlow>
