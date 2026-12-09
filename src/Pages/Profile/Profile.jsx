@@ -1,13 +1,14 @@
 import "./profile.css";
-import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import EditProfile from "../EditProfile/EditProfile";
 import Post from "../../Components/Post/Post";
 import SpecularButton from "../../MotionBits/SpecularButton";
+import ProfileAvatar from "../../Components/ProfileAvatar/ProfileAvatar";
 export default function Profile({ userInformations, section, setSection, setErrorMessage, setSelectedPosts, selectedPosts }) {
   const posts = userInformations?.posts?.map((post) => ({
     ...post,
     name: userInformations.name,
-    image_url: userInformations.image_url
+    image_url: userInformations.image_url,
+    active: true
   })) || [];
   return (
     <>
@@ -15,16 +16,11 @@ export default function Profile({ userInformations, section, setSection, setErro
         className={`Profile ${section == "Profile" ? "flex" : "hidden"} flex-col `}
       >
         <header className="flex  mt-5 gap-2 w-full text-center">
-            <img
-              src={userInformations?.image_url || hiddenPhoto}
+            <ProfileAvatar
+              src={userInformations?.image_url}
+              isOnline
               alt="image user"
               loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={(event) => {
-                event.currentTarget.onerror = null;
-                event.currentTarget.src = hiddenPhoto;
-              }}
-              className=" w-full h-full  rounded-full "
             />
           <div className="flex flex-col gap-2">
             <h1>{userInformations?.name}</h1>

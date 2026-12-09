@@ -1,8 +1,8 @@
 import './searchProfileActive.css'
-import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import followProfileRequisition from '../../Requisitions/followProfile';
 import SpecularButton from '../../MotionBits/SpecularButton';
 import Post from '../../Components/Post/Post';
+import ProfileAvatar from '../../Components/ProfileAvatar/ProfileAvatar';
 import { useState, useEffect } from 'react';
 export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts }) {
   const [isFollowing, setIsFollowing] = useState(false)
@@ -29,16 +29,11 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
     <>
       <section className={`searchProfileActive ${section == 'searchProfileActive' ? 'flex' : 'hidden'}`}>
         <header className="flex  mt-5 gap-2 w-full text-center">
-          <img
-            src={profileActive?.image_url || hiddenPhoto}
+          <ProfileAvatar
+            src={profileActive?.image_url}
+            isOnline={profileActive?.active}
             alt="image user"
             loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={(event) => {
-              event.currentTarget.onerror = null;
-              event.currentTarget.src = hiddenPhoto;
-            }}
-            className=" w-full h-full  rounded-full "
           />
           <div className="flex flex-col gap-2">
             <h1>{profileActive?.name}</h1>

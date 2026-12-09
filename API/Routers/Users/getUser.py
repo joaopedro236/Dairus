@@ -36,7 +36,8 @@ def getUser(request: Request):
 
                     COALESCE(c.comments, '[]'::json) AS comments,
                     u.id,
-                    u.reposted
+                    u.reposted,
+                    u.active
 
                 FROM users u
 
@@ -50,7 +51,8 @@ def getUser(request: Request):
                                 'text', comment.text,
                                 
                                 'name', cu.name,
-                                'comment_image_url', cu.image_url
+                                'comment_image_url', cu.image_url,
+                                'active', cu.active
                             )
                             ORDER BY comment.position
                         ) AS comments
@@ -115,7 +117,8 @@ def getUser(request: Request):
                         p.chart_value,
                         p.chart_type,
                         author.name,
-                        author.image_url
+                        author.image_url,
+                        author.active
                     FROM "Posts" p
                     LEFT JOIN users author
                         ON author.session_token = p.session_token
@@ -137,6 +140,7 @@ def getUser(request: Request):
                     "chart_type": row[8],
                     "name": row[9],
                     "image_url": row[10],
+                    "active": row[11],
                     "reposted": True,
                 }
                 for row in cursor.fetchall()
@@ -147,6 +151,7 @@ def getUser(request: Request):
             "name": response[0][1],
             "description": response[0][2],
             "image_url": response[0][3],
+            "active": response[0][19],
             "followersQuantity": response[0][4],
             "followingQuantity": response[0][5],
             "postsQuantity": response[0][6],

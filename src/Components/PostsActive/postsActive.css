@@ -109,13 +109,16 @@
     gap: 9px;
 }
 
-.comment > div img {
+.comment > div .profile-avatar {
     width: 34px;
     height: 34px;
     flex: 0 0 34px;
     border: 1px solid var(--border-color);
     border-radius: 50%;
     background: var(--bg-muted);
+}
+
+.comment > div .profile-avatar__image {
     object-fit: cover;
 }
 
@@ -141,13 +144,16 @@
     gap: 10px;
 }
 
-.postsActive-author img {
+.postsActive-author .profile-avatar {
     width: 42px;
     height: 42px;
     border: 1px solid var(--border-color);
     border-radius: 50%;
-    object-fit: cover;
     background: var(--bg-muted);
+}
+
+.postsActive-author .profile-avatar__image {
+    object-fit: cover;
 }
 
 .postsActive-author p {

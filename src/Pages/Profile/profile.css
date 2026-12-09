@@ -9,13 +9,10 @@
     text-align: left;
 }
 
-.Profile header img {
+.Profile header .profile-avatar {
     width: 105px;
     height: 105px;
-    max-width: 105px;
-    max-height: 105px;
     flex: 0 0 105px;
-    object-fit: cover;
 }
 
 .Profile header > div {

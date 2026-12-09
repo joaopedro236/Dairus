@@ -23,6 +23,7 @@ def getProfile(request: Request):
         profile_user.followers_quantity,
         profile_user.following_quantity,
         profile_user.posts_quantity,
+        profile_user.active,
         COALESCE(
             %s::uuid = ANY(profile_user.follower_session_token),
             FALSE
@@ -42,6 +43,7 @@ def getProfile(request: Request):
                         'chart_type', p.chart_type,
                         'name', post_author.name,
                         'image_url', post_author.image_url,
+                        'active', post_author.active,
                         'reposted',
                             p.id = ANY(COALESCE(viewer.reposted, ARRAY[]::INTEGER[]))
                     )
@@ -75,8 +77,9 @@ def getProfile(request: Request):
                 "followersQuantity": row[3],
                 "followingQuantity": row[4],
                 "postsQuantity": row[5],
-                "isFollowing": row[6],
-                "repostedPosts": row[7] or [],
+                "active": row[6],
+                "isFollowing": row[7],
+                "repostedPosts": row[8] or [],
             }
             profiles.append(profile)
         return {"Status": True, "Profiles": profiles}

@@ -1,5 +1,5 @@
 import './postsActive.css';
-import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
+import ProfileAvatar from "../ProfileAvatar/ProfileAvatar";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useRef, useState } from "react";
@@ -41,7 +41,8 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
             const newComment = {
                 text: data.newComment,
                 name: data.newCommentUserName,
-                comment_image_url: data.newCommentUserImageUrl
+                comment_image_url: data.newCommentUserImageUrl,
+                active: data.newCommentUserActive
             };
 
             setComments(prev => [...prev, newComment]);
@@ -64,9 +65,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                 ? {
                     text: comment.text || comment.comment || '',
                     name: comment.name || '',
-                    comment_image_url: comment.comment_image_url || hiddenPhoto
+                    comment_image_url: comment.comment_image_url,
+                    active: comment.active
                 }
-                : { text: comment, name: '', comment_image_url: hiddenPhoto }
+                : { text: comment, name: '', active: false }
         )));
     }, [selectedPosts]);
     useEffect(() => {
@@ -160,14 +162,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     X
                 </button>
                 <div className="postsActive-author mt-7!">
-                    <img
-                        src={selectedPosts?.image_url || hiddenPhoto}
+                    <ProfileAvatar
+                        src={selectedPosts?.image_url}
+                        isOnline={selectedPosts?.active}
                         alt="Imagem do autor"
-                        referrerPolicy="no-referrer"
-                        onError={(event) => {
-                            event.currentTarget.onerror = null;
-                            event.currentTarget.src = hiddenPhoto;
-                        }}
                     />
                     <p>{selectedPosts?.name}</p>
                 </div>
@@ -273,14 +271,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                     {comments.map((comment, index) => (
                         <div key={`comment-${index}-${comment.text}`} className="comment">
                             <div>
-                                <img
-                                    src={comment.comment_image_url || hiddenPhoto}
+                                <ProfileAvatar
+                                    src={comment.comment_image_url}
+                                    isOnline={comment.active}
                                     alt="Imagem do autor"
-                                    referrerPolicy="no-referrer"
-                                    onError={(event) => {
-                                        event.currentTarget.onerror = null;
-                                        event.currentTarget.src = hiddenPhoto;
-                                    }}
                                 />
 
                                 <p>{comment.name}</p>

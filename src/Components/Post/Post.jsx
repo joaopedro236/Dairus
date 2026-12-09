@@ -1,6 +1,6 @@
 import './Post.css'
 import BorderGlow from "../../MotionBits/BorderGlow";
-import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
+import ProfileAvatar from "../ProfileAvatar/ProfileAvatar";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useRef, useState } from "react";
@@ -106,16 +106,11 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
                     setSelectedPosts({ ...info, reposted })
                 }}>
                     <header className='flex gap-2 items-center'>
-                        <img
-                            src={info?.image_url || hiddenPhoto}
+                        <ProfileAvatar
+                            src={info?.image_url}
+                            isOnline={info?.active}
                             alt="image user"
                             loading="lazy"
-                            referrerPolicy="no-referrer"
-                            onError={(event) => {
-                                event.currentTarget.onerror = null;
-                                event.currentTarget.src = hiddenPhoto;
-                            }}
-                            className="rounded-full "
                         />
                         <p className=' text-gray'>{info?.name}</p>
                     </header>

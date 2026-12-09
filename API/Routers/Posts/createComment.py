@@ -32,6 +32,7 @@ def createComment(data: createCommentSchema, request:Request):
             RETURNING
                 u.name,
                 u.image_url,
+                u.active,
                 (
                     SELECT id
                     FROM users
@@ -53,7 +54,8 @@ def createComment(data: createCommentSchema, request:Request):
 
         comment_user_name = response[0]
         comment_user_image = response[1]
-        owner_id = response[2]
+        comment_user_active = response[2]
+        owner_id = response[3]
 
         conn.commit()
 
@@ -72,7 +74,8 @@ def createComment(data: createCommentSchema, request:Request):
             'Status': True,
             'newComment': data.comment,
             'newCommentUserName': comment_user_name,
-            'newCommentUserImageUrl': comment_user_image
+            'newCommentUserImageUrl': comment_user_image,
+            'newCommentUserActive': comment_user_active
         }
     except Exception as e:
         return {"Status": False, 'Error': str(e)}

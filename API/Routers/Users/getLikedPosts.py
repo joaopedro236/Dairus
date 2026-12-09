@@ -46,7 +46,8 @@ def getLikedPost(request: Request):
                         ELSE FALSE
                     END AS user_reposted,
 
-                    COALESCE(c.comments, '[]'::json) AS comments
+                    COALESCE(c.comments, '[]'::json) AS comments,
+                    u.active AS user_active
 
                 FROM "Posts" p
 
@@ -63,7 +64,8 @@ def getLikedPost(request: Request):
                                 'text', comment.text,
                                 
                                 'name', cu.name,
-                                'comment_image_url', cu.image_url
+                                'comment_image_url', cu.image_url,
+                                'active', cu.active
                             )
                             ORDER BY comment.position
                         ) AS comments
@@ -109,7 +111,8 @@ def getLikedPost(request: Request):
                     "user_liked": row[12],
                     "user_disliked": row[13],
                     "reposted": row[14],
-                    "comments": row[15]
+                    "comments": row[15],
+                    "active": row[16]
                 }
                 liked_posts.append(post)
             elif row[13]: 
@@ -129,7 +132,8 @@ def getLikedPost(request: Request):
                     "user_liked": row[12],
                     "user_disliked": row[13],
                     "reposted": row[14],
-                    "comments": row[15]
+                    "comments": row[15],
+                    "active": row[16]
                 }
                 desliked_posts.append(post)
         

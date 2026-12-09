@@ -1,8 +1,8 @@
 import './searchProfile.css'
 import { useState } from 'react'
 import { useEffect } from 'react'
-import hiddenPhoto from '../../assets/no-profile-picture-icon.webp'
 import getProfilesRequisition from '../../Requisitions/getProfiles'
+import ProfileAvatar from '../../Components/ProfileAvatar/ProfileAvatar'
 export default function SearchProfile({ section, setErrorMessage,setProfileActive, setSection}) {
     const [profiles, setProfiles] = useState([])
     const [search, setSearch] = useState('')
@@ -30,16 +30,11 @@ export default function SearchProfile({ section, setErrorMessage,setProfileActiv
                                 setSection('searchProfileActive')
                                 setProfileActive(profile)
                             }}>
-                                <img
-                                    src={profile?.image_url || hiddenPhoto}
+                                <ProfileAvatar
+                                    src={profile?.image_url}
+                                    isOnline={profile?.active}
                                     alt="image user"
                                     loading="lazy"
-                                    referrerPolicy="no-referrer"
-                                    onError={(event) => {
-                                        event.currentTarget.onerror = null;
-                                        event.currentTarget.src = hiddenPhoto;
-                                    }}
-                                    className=" w-full h-full  rounded-full "
                                 />
                                 <h1>{profile?.name}</h1>
                             </div>

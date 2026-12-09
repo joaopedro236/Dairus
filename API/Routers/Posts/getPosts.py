@@ -37,7 +37,7 @@ def getPosts(postsQuantity: int, request: Request):
     connPosts = None
     cursorPosts = None
     session_token = request.cookies.get("user_session_token")
-    cache_key = f"posts:getposts:{postsQuantity}:v1"
+    cache_key = f"posts:getposts:{postsQuantity}:v2"
     cached_response = None
     try:
         cached = redis_client.get(cache_key)
@@ -68,7 +68,8 @@ def getPosts(postsQuantity: int, request: Request):
                 u.name,
                 u.image_url AS user_image_url,
 
-                COALESCE(c.comments, '[]'::json) AS comments
+                COALESCE(c.comments, '[]'::json) AS comments,
+                u.active AS user_active
 
             FROM "Posts" p
 
@@ -82,7 +83,8 @@ def getPosts(postsQuantity: int, request: Request):
                             'text', comment.text,
                            
                             'name', cu.name,
-                            'comment_image_url', cu.image_url
+                            'comment_image_url', cu.image_url,
+                            'active', cu.active
                         )
                     ) AS comments
 
@@ -122,7 +124,8 @@ def getPosts(postsQuantity: int, request: Request):
                 "qrcode": qrcode,
                 "name": row[10],
                 "image_url": row[11],
-                "comments": row[12] or []
+                "comments": row[12] or [],
+                "active": row[13]
             }
 
             posts.append(post)

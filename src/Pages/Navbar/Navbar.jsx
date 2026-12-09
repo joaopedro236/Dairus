@@ -1,9 +1,9 @@
 import { useState } from "react";
 import "./navbar.css";
-import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import ThemeButton from "../../Services/ThemeButton/ThemeButton";
 import logoutRequisition from "../../Requisitions/logout";
 import TechText from "../../MotionBits/TechText";
+import ProfileAvatar from "../../Components/ProfileAvatar/ProfileAvatar";
 export default function Navbar({ userInformations, setSection, setErrorMessage, setAccountExists }) {
   const userName = userInformations?.name?.trim() || "Minha conta";
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -54,15 +54,11 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
             </span>
           </div>
           <div className="navbar-avatar-container">
-            <img
-              src={userInformations?.image_url || hiddenPhoto}
+            <ProfileAvatar
+              src={userInformations?.image_url}
+              isOnline
               alt="Foto do usuário"
               className="navbar-avatar cursor-pointer"
-              referrerPolicy="no-referrer"
-              onError={(event) => {
-                event.currentTarget.onerror = null;
-                event.currentTarget.src = hiddenPhoto;
-              }}
               onClick={() => setSection("Profile")}
             />
           </div>
