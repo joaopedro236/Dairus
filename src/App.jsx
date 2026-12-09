@@ -20,6 +20,7 @@ import Accessibility from "./Services/Accessibility/Accessibility";
 import PostsActive from './Components/PostsActive/PostsActive'
 import SearchProfile from "./Pages/SearchProfile/SearchProfile";
 import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive";
+import activeUser from "./Requisitions/activeUser";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -31,8 +32,19 @@ function App() {
   const [selectedPosts, setSelectedPosts] = useState(null);
   useEffect(() => {
     checkUserRequisition({ setAccountExists, setLoading, setErrorMessage });
+    activeUser({ setErrorMessage })
+  }, []);
+  useEffect(() => {
+    const handleExit = () => {
+      activeUser({ setErrorMessage })
 
+    };
 
+    window.addEventListener("pagehide", handleExit);
+
+    return () => {
+      window.removeEventListener("pagehide", handleExit);
+    };
   }, []);
   const [startNotification, setStartNotification] = useState(false);
 
@@ -80,7 +92,7 @@ function App() {
   useEffect(() => {
     if (accountExists) {
       setSection("Home");
-        getUserRequisition(setUserInformations, setErrorMessage);
+      getUserRequisition(setUserInformations, setErrorMessage);
       getPostRequisition(setErrorMessage, setPosts, postsQuantity)
     }
   }, [accountExists]);
@@ -98,7 +110,7 @@ function App() {
     const updateBodyPadding = () => {
       navbar.style.position = "fixed";
       navbar.style.top = "0";
-      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height +20}px`;
+      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height + 20}px`;
     };
 
     updateBodyPadding();
@@ -145,10 +157,10 @@ function App() {
             selectedPosts={selectedPosts}
             setErrorMessage={setErrorMessage}
           />
-          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage}  setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts}  addQuantityPost={addQuantityPost} />
+          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} />
           <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
           <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-          <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection}/>
+          <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
           <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
           <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} />
         </main>
