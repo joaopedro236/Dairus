@@ -12,22 +12,50 @@ CACHE_TTL = 60
 
 def _include_reposted_status(response, session_token):
     reposted_ids = set()
-    if session_token:
-        conn_user = None
-        cursor_user = None
+    posts = response.get("posts", [])
+    owner_session_tokens = [
+        post.pop("_user_session_token", None)
+        for post in posts
+    ]
+    session_tokens = list(
+        {token for token in owner_session_tokens if token}
+    )
+    active_by_session_token = {}
+    conn_user = None
+    cursor_user = None
+    if session_token or session_tokens:
         try:
             conn_user, cursor_user = connect_user_database()
-            cursor_user.execute(
-                "SELECT reposted FROM users WHERE session_token = %s",
-                (session_token,)
-            )
-            user = cursor_user.fetchone()
-            if user:
-                reposted_ids = set(user[0] or [])
+            if session_token:
+                cursor_user.execute(
+                    """
+                    SELECT session_token, active, reposted
+                    FROM users
+                    WHERE session_token = ANY(%s::uuid[])
+                       OR session_token = %s::uuid
+                    """,
+                    (session_tokens, session_token)
+                )
+            else:
+                cursor_user.execute(
+                    """
+                    SELECT session_token, active, reposted
+                    FROM users
+                    WHERE session_token = ANY(%s::uuid[])
+                    """,
+                    (session_tokens,)
+                )
+
+            for user_session_token, active, reposted in cursor_user.fetchall():
+                user_session_token = str(user_session_token)
+                active_by_session_token[user_session_token] = active
+                if session_token and user_session_token == str(session_token):
+                    reposted_ids = set(reposted or [])
         finally:
             release_database(conn_user, cursor_user, poolUser)
 
-    for post in response.get("posts", []):
+    for post, owner_session_token in zip(posts, owner_session_tokens):
+        post["active"] = active_by_session_token.get(owner_session_token, False)
         post["reposted"] = post["id"] in reposted_ids
     return response
 
@@ -37,7 +65,7 @@ def getPosts(postsQuantity: int, request: Request):
     connPosts = None
     cursorPosts = None
     session_token = request.cookies.get("user_session_token")
-    cache_key = f"posts:getposts:{postsQuantity}:v2"
+    cache_key = f"posts:getposts:{postsQuantity}:v3"
     cached_response = None
     try:
         cached = redis_client.get(cache_key)
@@ -69,7 +97,8 @@ def getPosts(postsQuantity: int, request: Request):
                 u.image_url AS user_image_url,
 
                 COALESCE(c.comments, '[]'::json) AS comments,
-                u.active AS user_active
+                u.active AS user_active,
+                u.session_token AS user_session_token
 
             FROM "Posts" p
 
@@ -125,7 +154,10 @@ def getPosts(postsQuantity: int, request: Request):
                 "name": row[10],
                 "image_url": row[11],
                 "comments": row[12] or [],
-                "active": row[13]
+                "active": row[13],
+                "_user_session_token": (
+                    str(row[14]) if row[14] else None
+                )
             }
 
             posts.append(post)

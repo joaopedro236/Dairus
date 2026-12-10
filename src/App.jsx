@@ -87,8 +87,12 @@ function App() {
     if (accountExists) {
       setSection("Home");
       getUserRequisition(setUserInformations, setErrorMessage);
-      getPostRequisition(setErrorMessage, setPosts, postsQuantity)
-      activeUser({ setErrorMessage });
+
+      const loadPosts = async () => {
+        await activeUser({ setErrorMessage });
+        await getPostRequisition(setErrorMessage, setPosts, postsQuantity);
+      };
+      loadPosts();
 
     const handleExit = () => {
       activeUser({
