@@ -1,41 +1,85 @@
 import { useEffect, useRef, useState } from "react";
+import "./chat.css";
 
-export default function Chat({ currentUserId, recipientUserId, onClose }) {
+export default function Chat({
+  currentUserId,
+  recipientUserId,
+  recipientName,
+  recipientImage,
+  recipientOnline,
+  onClose
+}) {
   const [messages, setMessages] = useState([]);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState("connecting");
+  const [connectionError, setConnectionError] = useState("");
+  const [activeTab, setActiveTab] = useState("messages");
+  const [notification, setNotification] = useState("");
   const socketRef = useRef(null);
 
   useEffect(() => {
     const userId = String(currentUserId);
     const roomId = [userId, String(recipientUserId)].sort().join("_");
-    const apiUrl = import.meta.env.VITE_API_URL.replace(/\/+$/, "");
+    const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
+    if (!apiUrl) {
+      setStatus("error");
+      setConnectionError("A URL da API não está configurada.");
+      return undefined;
+    }
+
     const socketUrl = `${apiUrl.replace(/^http/, "ws")}/chat/${encodeURIComponent(roomId)}/${encodeURIComponent(userId)}`;
-    const socket = new WebSocket(socketUrl);
+    let socket;
+    try {
+      socket = new WebSocket(socketUrl);
+    } catch (error) {
+      setStatus("error");
+      setConnectionError(error.message || "Não foi possível iniciar a conexão.");
+      return undefined;
+    }
     socketRef.current = socket;
 
-    socket.onopen = () => setStatus("connected");
+    socket.onopen = () => {
+      setStatus("connected");
+      setConnectionError("");
+    };
     socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
         if (typeof data?.message === "string" && data.user) {
           setMessages((current) => [...current, data]);
+          setNotification(`Nova mensagem de ${recipientName || "outra pessoa"}`);
+          if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+            new Notification(`Mensagem de ${recipientName || "outra pessoa"}`, {
+              body: data.message,
+              icon: recipientImage || undefined
+            });
+          }
         }
       } catch {
         setStatus("error");
+        setConnectionError("A API enviou uma mensagem inválida.");
       }
     };
-    socket.onerror = () => setStatus("error");
-    socket.onclose = () => {
+    socket.onerror = () => {
+      setStatus("error");
+      setConnectionError("Falha no handshake WebSocket. Confira a API e a autenticação da sessão.");
+      console.error("Chat WebSocket connection failed:", socket.url);
+    };
+    socket.onclose = (event) => {
       if (socketRef.current === socket) socketRef.current = null;
-      setStatus((current) => current === "error" ? current : "closed");
+      if (event.code !== 1000 && event.code !== 1001) {
+        setStatus("error");
+        setConnectionError(`A conexão foi encerrada (código ${event.code}).`);
+      } else {
+        setStatus("closed");
+      }
     };
 
     return () => {
       socketRef.current = null;
       socket.close();
     };
-  }, [currentUserId, recipientUserId]);
+  }, [currentUserId, recipientUserId, recipientName, recipientImage]);
 
   const sendMessage = (event) => {
     event.preventDefault();
@@ -59,33 +103,77 @@ export default function Chat({ currentUserId, recipientUserId, onClose }) {
   }[status];
 
   return (
-    <section className="mt-4 flex w-full flex-col gap-3 rounded-xl border border-gray-300 p-4">
-      <header className="flex items-center justify-between gap-3">
-        <p className="font-semibold">Chat · {statusText}</p>
-        <button type="button" onClick={onClose} aria-label="Fechar chat">Fechar</button>
+    <section className="chat-panel">
+      <header className="chat-header">
+        <div>
+          <h2>Chat</h2>
+          <p className={`chat-status chat-status--${status}`}>{statusText}</p>
+        </div>
+        <button className="chat-close" type="button" onClick={onClose} aria-label="Fechar chat">×</button>
       </header>
-      <div className="flex max-h-64 min-h-32 flex-col gap-2 overflow-y-auto">
-        {messages.map((item, index) => (
-          <p key={`${item.user}-${index}`}>
-            <strong>{String(item.user) === String(currentUserId) ? "Você" : "Pessoa"}:</strong> {item.message}
-          </p>
-        ))}
-        {!messages.length && <p className="text-gray">Envie uma mensagem para começar.</p>}
-      </div>
-      <form className="flex gap-2" onSubmit={sendMessage}>
-        <input
-          value={draft}
-          onChange={(event) => setDraft(event.target.value)}
-          placeholder="Digite uma mensagem"
-          aria-label="Mensagem"
-        />
+      <nav className="chat-tabs" aria-label="Abas do chat">
         <button
-          type="submit"
-          disabled={status !== "connected" || !draft.trim()}
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "messages"}
+          className={activeTab === "messages" ? "chat-tab chat-tab--active" : "chat-tab"}
+          onClick={() => setActiveTab("messages")}
         >
-          Enviar
+          Conversa
         </button>
-      </form>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "person"}
+          className={activeTab === "person" ? "chat-tab chat-tab--active" : "chat-tab"}
+          onClick={() => setActiveTab("person")}
+        >
+          {recipientName || "Pessoa"}
+        </button>
+      </nav>
+      {notification && (
+        <div className="chat-notification" role="status" onClick={() => setNotification("")}>
+          {notification}
+        </div>
+      )}
+      {activeTab === "messages" ? (
+        <>
+          {connectionError && <p className="chat-error" role="alert">{connectionError}</p>}
+          <div className="chat-messages" aria-live="polite">
+            {messages.map((item, index) => {
+              const isOwnMessage = String(item.user) === String(currentUserId);
+              return (
+                <p
+                  key={`${item.user}-${index}`}
+                  className={isOwnMessage ? "chat-message chat-message--own" : "chat-message"}
+                >
+                  {item.message}
+                </p>
+              );
+            })}
+            {!messages.length && (
+              <p className="chat-empty">Envie uma mensagem para começar.</p>
+            )}
+          </div>
+          <form className="chat-compose" onSubmit={sendMessage}>
+            <input
+              value={draft}
+              onChange={(event) => setDraft(event.target.value)}
+              placeholder="Digite uma mensagem"
+              aria-label="Mensagem"
+            />
+            <button type="submit" disabled={status !== "connected" || !draft.trim()}>
+              Enviar
+            </button>
+          </form>
+        </>
+      ) : (
+        <div className="chat-person">
+          <img src={recipientImage || undefined} alt="" />
+          <h3>{recipientName || "Pessoa"}</h3>
+          <p>{recipientOnline ? "Online" : "Offline"}</p>
+        </div>
+      )}
     </section>
   );
 }

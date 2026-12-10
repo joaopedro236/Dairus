@@ -68,7 +68,12 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
             size="md"
             className="w-full"
             disabled={!currentUserId || !profileActive?.id}
-            onClick={() => setIsChatOpen((open) => !open)}
+            onClick={() => {
+              if (!isChatOpen && "Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(console.error);
+              }
+              setIsChatOpen((open) => !open);
+            }}
           >
             {isChatOpen ? 'Fechar chat' : 'Iniciar chat'}
           </SpecularButton>
@@ -77,6 +82,9 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
           <Chat
             currentUserId={currentUserId}
             recipientUserId={profileActive.id}
+            recipientName={profileActive.name}
+            recipientImage={profileActive.image_url}
+            recipientOnline={profileActive.active}
             onClose={() => setIsChatOpen(false)}
           />
         )}
