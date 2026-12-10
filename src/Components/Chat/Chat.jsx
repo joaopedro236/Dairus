@@ -11,6 +11,7 @@ export default function Chat({
   recipientOnline,
   onClose,currentUserName,
   currentUserImage,
+  onOpenChat,
 }) {
   const [messages, setMessages] = useState([]);
   const [loadedConversationKey, setLoadedConversationKey] = useState(null);
@@ -58,7 +59,7 @@ export default function Chat({
   }, [conversationKey, loadedConversationKey, messages]);
 
   useEffect(() => {
-    if (section !== "Chat" || !currentUserId || !recipientUserId) return undefined;
+    if (!currentUserId || !recipientUserId) return undefined;
 
     setStatus("connecting");
     setConnectionError("");
@@ -104,9 +105,12 @@ export default function Chat({
             image: data.image || recipientImage || ""
           };
           setMessages((current) => [...current, incomingMessage]);
-          setNotification(`Nova mensagem de ${recipientName || "outra pessoa"}`);
+          setNotification({
+            name: incomingMessage.name,
+            message: incomingMessage.message
+          });
           if (document.hidden && "Notification" in window && Notification.permission === "granted") {
-            new Notification(`Mensagem de ${recipientName || "outra pessoa"}`, {
+            new Notification(`Mensagem de ${incomingMessage.name}`, {
               body: data.message,
               icon: incomingMessage.image || undefined
             });
@@ -137,7 +141,6 @@ export default function Chat({
       socket.close();
     };
   }, [
-    section,
     currentUserId,
     recipientUserId,
     recipientName,
@@ -174,9 +177,33 @@ export default function Chat({
   }[status];
 
   return (
-    <section className={`chat-page${section === "Chat" ? " chat-page--active" : ""}`}>
-      {section === "Chat" && (
-        <div className="chat-panel">
+    <>
+      {notification && (
+        <div className="chat-global-notification" role="status" aria-live="polite">
+          <button
+            className="chat-global-notification__open"
+            type="button"
+            onClick={() => {
+              setNotification("");
+              onOpenChat?.();
+            }}
+          >
+            <strong>Nova mensagem de {notification.name}</strong>
+            <span>{notification.message}</span>
+          </button>
+          <button
+            className="chat-global-notification__dismiss"
+            type="button"
+            aria-label="Fechar notificação"
+            onClick={() => setNotification("")}
+          >
+            ×
+          </button>
+        </div>
+      )}
+      <section className={`chat-page${section === "Chat" ? " chat-page--active" : ""}`}>
+        {section === "Chat" && (
+          <div className="chat-panel">
           <header className="chat-header">
             <div className="chat-header__person">
               <img
@@ -214,11 +241,6 @@ export default function Chat({
               {recipientName || "Pessoa"}
             </button>
           </nav>
-          {notification && (
-            <div className="chat-notification" role="status" onClick={() => setNotification("")}>
-              {notification}
-            </div>
-          )}
           {activeTab === "messages" ? (
             <>
               {connectionError && <p className="chat-error" role="alert">{connectionError}</p>}
@@ -278,8 +300,9 @@ export default function Chat({
               <p>{recipientOnline ? "Online" : "Offline"}</p>
             </div>
           )}
-        </div>
-      )}
-    </section>
+          </div>
+        )}
+      </section>
+    </>
   );
 }

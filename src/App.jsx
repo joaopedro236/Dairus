@@ -181,6 +181,7 @@ function App() {
             currentUserName={userInformations?.name}
             currentUserImage={userInformations?.image_url}
             onClose={() => setSection("searchProfileActive")}
+            onOpenChat={() => setSection("Chat")}
           />
         </main>
     </>

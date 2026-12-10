@@ -107,12 +107,50 @@
     color: var(--text-primary);
 }
 
-.chat-notification {
-    padding: 10px 12px;
+.chat-global-notification {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 10000;
+    display: flex;
+    width: min(380px, calc(100vw - 32px));
+    align-items: flex-start;
     border: 1px solid #22c55e66;
     border-radius: 10px;
     background: #22c55e15;
     color: var(--text-primary);
+    box-shadow: var(--shadow);
+}
+
+.chat-global-notification__open {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.chat-global-notification__open span {
+    overflow: hidden;
+    color: var(--text-gray);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.chat-global-notification__dismiss {
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    border: 0;
+    background: transparent;
+    color: var(--text-gray);
+    font-size: 20px;
     cursor: pointer;
 }
 
