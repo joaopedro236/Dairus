@@ -22,8 +22,17 @@ def database():
             chart_type text,
             link_qrcode text DEFAULT null,
             comments text[],
-            comments_session_token UUID[]
+            comments_session_token UUID[],
+            globe bool default false,
+            globe_locations text 
+
         )""")   
+        cursor.execute(
+            'ALTER TABLE "Posts" ADD COLUMN IF NOT EXISTS globe BOOLEAN NOT NULL DEFAULT false'
+        )
+        cursor.execute(
+            'ALTER TABLE "Posts" ADD COLUMN IF NOT EXISTS globe_locations TEXT'
+        )
         conn.commit()
     except Exception:
         if conn:

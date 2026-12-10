@@ -65,7 +65,7 @@ def getPosts(postsQuantity: int, request: Request):
     connPosts = None
     cursorPosts = None
     session_token = request.cookies.get("user_session_token")
-    cache_key = f"posts:getposts:{postsQuantity}:v3"
+    cache_key = f"posts:getposts:{postsQuantity}:v4"
     cached_response = None
     try:
         cached = redis_client.get(cache_key)
@@ -98,7 +98,9 @@ def getPosts(postsQuantity: int, request: Request):
 
                 COALESCE(c.comments, '[]'::json) AS comments,
                 u.active AS user_active,
-                u.session_token AS user_session_token
+                u.session_token AS user_session_token,
+                p.globe,
+                p.globe_locations
 
             FROM "Posts" p
 
@@ -157,7 +159,9 @@ def getPosts(postsQuantity: int, request: Request):
                 "active": row[13],
                 "_user_session_token": (
                     str(row[14]) if row[14] else None
-                )
+                ),
+                "globe": row[15],
+                "globe_locations": row[16]
             }
 
             posts.append(post)

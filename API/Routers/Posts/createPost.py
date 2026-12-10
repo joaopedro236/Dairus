@@ -1,4 +1,6 @@
-﻿from fastapi import APIRouter, File, Form, Form, File, UploadFile, UploadFile, Request
+import math
+import re
+from fastapi import APIRouter, File, Form, Form, File, UploadFile, UploadFile, Request
 
 from Services.imgbb import imgbbUpload
 from Database.Conn.posts import connect_database, poolPost
@@ -16,12 +18,46 @@ def create_post(
     chart_value: str | None = Form(None),
     chart_type: str | None = Form(None), 
     linkQrCode: str | None = Form(None),   
+    globe: str | None = Form(None),
+    globe_locations: str | None = Form(None),
 ):
     session_token = request.cookies.get("user_session_token")
     try:
         conn, cursor = connect_database()
         values = None
-            
+        if globe not in (None, "yes", "no"):
+            return {"Status": False, "Error": "Opção de globo inválida."}
+
+        globe_status = globe == "yes"
+        globe_locations_value = None
+        if globe_status and globe_locations and globe_locations.strip():
+            coordinates = [
+                coordinate.strip()
+                for coordinate in globe_locations.split(",")
+            ]
+            coordinate_pattern = r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)"
+            if (
+                len(coordinates) != 2
+                or not all(re.fullmatch(coordinate_pattern, value) for value in coordinates)
+            ):
+                return {
+                    "Status": False,
+                    "Error": "Localização inválida. Use latitude, longitude (ex.: -23.55, -46.63)."
+                }
+
+            latitude, longitude = map(float, coordinates)
+            if (
+                not math.isfinite(latitude)
+                or not math.isfinite(longitude)
+                or not -90 <= latitude <= 90
+                or not -180 <= longitude <= 180
+            ):
+                return {
+                    "Status": False,
+                    "Error": "Latitude deve estar entre -90 e 90 e longitude entre -180 e 180."
+                }
+            globe_locations_value = f"{latitude:g}, {longitude:g}"
+
         if chart_value:
             try:
                 values = [int(v.strip()) for v in chart_value.split(",")]
@@ -58,16 +94,28 @@ def create_post(
                     session_token,
                     chart_value,
                     chart_type,
-                    link_qrcode
+                    link_qrcode,
+                    globe,
+                    globe_locations
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING session_token
             )
             UPDATE users
             SET posts_quantity = COALESCE(posts_quantity, 0) + 1
             WHERE session_token = (SELECT session_token FROM post);
             """,
-            (title, description, image_url, session_token, values if values else None, chart_type if chart_type else None, linkQrCode if linkQrCode else None),
+            (
+                title,
+                description,
+                image_url,
+                session_token,
+                values if values else None,
+                chart_type if chart_type else None,
+                linkQrCode if linkQrCode else None,
+                globe_status,
+                globe_locations_value,
+            ),
         )
 
         conn.commit()

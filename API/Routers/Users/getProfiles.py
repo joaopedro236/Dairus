@@ -44,6 +44,8 @@ def getProfile(request: Request):
                         'name', post_author.name,
                         'image_url', post_author.image_url,
                         'active', post_author.active,
+                        'globe', p.globe,
+                        'globe_locations', p.globe_locations,
                         'reposted',
                             p.id = ANY(COALESCE(viewer.reposted, ARRAY[]::INTEGER[]))
                     )

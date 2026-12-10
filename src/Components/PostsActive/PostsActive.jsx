@@ -8,6 +8,7 @@ import addViewRequisition from '../../Requisitions/addViewRequisition';
 import addRepostedRequisition from '../../Requisitions/addReposted';
 import { ResponsiveContainer, LineChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import SpecularButton from '../../MotionBits/SpecularButton';
+import { Globe, parseGlobeLocation } from '@/Components/ui/globe';
 export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
@@ -18,6 +19,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
     const [deslikeLoading, setDeslikeLoading] = useState(false);
     const [reposted, setReposted] = useState(false);
     const [repostedLoading, setRepostedLoading] = useState(false);
+    const globeMarkers = useMemo(() => {
+        const location = parseGlobeLocation(selectedPosts?.globe_locations);
+        return location ? [{ location, size: 0.1 }] : [];
+    }, [selectedPosts?.globe_locations]);
     const handleCreateComment = async (event) => {
         event.preventDefault();
         if (commentLoadingRef.current) return;
@@ -261,6 +266,15 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         </div>
                     ) : null
                 }
+                {selectedPosts?.globe && (
+                    <div className="flex flex-col items-center justify-center">
+                        <h2 className="font-bold">Localização</h2>
+                        <Globe
+                            markers={globeMarkers}
+                            className="max-w-80"
+                        />
+                    </div>
+                )}
                 <form className='flex flex-col gap-3 mt-4' onSubmit={handleCreateComment}>
                     <input type="text" className='commentInput' name='commentInput' placeholder='Digite Seu Comentario' required />
                     <SpecularButton size="md" type="submit" disabled={commentLoading}>

@@ -37,7 +37,9 @@ def getUser(request: Request):
                     COALESCE(c.comments, '[]'::json) AS comments,
                     u.id,
                     u.reposted,
-                    u.active
+                    u.active,
+                    p.globe,
+                    p.globe_locations
 
                 FROM users u
 
@@ -96,7 +98,9 @@ def getUser(request: Request):
                 "chart_type": row[14],  
                 "qrcode": qrcode,
                 "comments": row[16],
-                "reposted": row[0] in (response[0][18] or [])
+                "reposted": row[0] in (response[0][18] or []),
+                "globe": row[20],
+                "globe_locations": row[21]
             }
             for row in response
             if row[7] is not None
@@ -118,7 +122,9 @@ def getUser(request: Request):
                         p.chart_type,
                         author.name,
                         author.image_url,
-                        author.active
+                        author.active,
+                        p.globe,
+                        p.globe_locations
                     FROM "Posts" p
                     LEFT JOIN users author
                         ON author.session_token = p.session_token
@@ -141,6 +147,8 @@ def getUser(request: Request):
                     "name": row[9],
                     "image_url": row[10],
                     "active": row[11],
+                    "globe": row[12],
+                    "globe_locations": row[13],
                     "reposted": True,
                 }
                 for row in cursor.fetchall()
