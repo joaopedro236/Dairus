@@ -44,12 +44,16 @@ export default function Chat({
     socketRef.current = socket;
 
     socket.onopen = () => {
-      setStatus("connected");
+      setStatus("waiting");
       setConnectionError("");
     };
     socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
+        if (data?.type === "presence") {
+          setStatus(data.status === "connected" ? "connected" : "waiting");
+          return;
+        }
         if (typeof data?.message === "string" && data.user) {
           setMessages((current) => [...current, data]);
           setNotification(`Nova mensagem de ${recipientName || "outra pessoa"}`);
@@ -102,7 +106,8 @@ export default function Chat({
 
   const statusText = {
     connecting: "Conectando...",
-    connected: "Conectado",
+    waiting: "Aguardando a outra pessoa...",
+    connected: "Pessoa conectada",
     closed: "Conexão encerrada",
     error: "Não foi possível conectar ao chat"
   }[status];

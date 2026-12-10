@@ -50,6 +50,10 @@
     color: #22c55e;
 }
 
+.chat-status--waiting {
+    color: #f59e0b;
+}
+
 .chat-status--error,
 .chat-error {
     color: #ef4444;
@@ -106,8 +110,9 @@
 
 .chat-messages {
     display: flex;
+    flex: 1;
     min-height: 180px;
-    max-height: 320px;
+    max-height: none;
     flex-direction: column;
     align-items: flex-start;
     gap: 9px;
@@ -138,6 +143,11 @@
 
 .chat-compose {
     gap: 9px;
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    padding-top: 12px;
+    background: var(--bg-secondary);
 }
 
 .chat-compose input {
