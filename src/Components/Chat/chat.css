@@ -3,6 +3,7 @@
     flex-direction: column;
     gap: 14px;
     width: 100%;
+    min-height: 100vh;
     margin-top: 16px;
     padding: 18px;
     border: 1px solid var(--border-color);
