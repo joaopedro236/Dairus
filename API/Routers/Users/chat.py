@@ -1,3 +1,4 @@
+import json
 import logging
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
@@ -71,6 +72,30 @@ def _save_message(room_id, sender_id, recipient_id, name, image, message):
         release_database(conn, cursor, poolChat)
 
 
+def _delete_message(room_id, sender_id, message_id):
+    conn = None
+    cursor = None
+    try:
+        conn, cursor = connect_database()
+        cursor.execute(
+            """
+            DELETE FROM chat_messages
+            WHERE id = %s AND room_id = %s AND sender_id = %s
+            RETURNING id
+            """,
+            (message_id, room_id, sender_id),
+        )
+        deleted = cursor.fetchone()
+        conn.commit()
+        return deleted[0] if deleted else None
+    except Exception:
+        if conn:
+            conn.rollback()
+        raise
+    finally:
+        release_database(conn, cursor, poolChat)
+
+
 @router.websocket("/chat/{room_id}/{user_id}")
 async def chat(
     websocket: WebSocket,
@@ -118,7 +143,54 @@ async def chat(
             await connection["websocket"].send_json({"type": "presence", "status": "connected"})
 
         while True:
-            message = (await websocket.receive_text()).strip()
+            raw_message = await websocket.receive_text()
+            try:
+                command = json.loads(raw_message)
+            except json.JSONDecodeError:
+                command = None
+
+            if isinstance(command, dict) and command.get("type") == "delete":
+                raw_message_id = command.get("id")
+                if isinstance(raw_message_id, bool) or not isinstance(raw_message_id, (int, str)):
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "ID de mensagem inválido.",
+                    })
+                    continue
+                try:
+                    message_id = int(raw_message_id)
+                except (TypeError, ValueError):
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "ID de mensagem inválido.",
+                    })
+                    continue
+
+                try:
+                    deleted_id = _delete_message(room_id, user_id, message_id)
+                except Exception:
+                    logger.exception("Could not delete chat message for room %s", room_id)
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "Não foi possível excluir a mensagem.",
+                    })
+                    continue
+
+                if deleted_id is None:
+                    await websocket.send_json({
+                        "type": "error",
+                        "message": "A mensagem não existe ou não pertence a você.",
+                    })
+                    continue
+
+                for connection in list(connections[room_id].values()):
+                    await connection["websocket"].send_json({
+                        "type": "deleted",
+                        "id": deleted_id,
+                    })
+                continue
+
+            message = raw_message.strip()
             if not message:
                 continue
 

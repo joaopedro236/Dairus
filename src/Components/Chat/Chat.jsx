@@ -21,14 +21,18 @@ export default function Chat({
   const [connectionError, setConnectionError] = useState("");
   const [activeTab, setActiveTab] = useState("messages");
   const [isSending, setIsSending] = useState(false);
+  const [deletingMessageId, setDeletingMessageId] = useState(null);
   const [notification, setNotification] = useState("");
   const socketRef = useRef(null);
   const sectionRef = useRef(section);
   const messagesContainerRef = useRef(null);
-  sectionRef.current = section;
   const conversationKey = currentUserId && recipientUserId
     ? `dairus-chat:${[String(currentUserId), String(recipientUserId)].sort().join(":")}`
     : null;
+
+  useEffect(() => {
+    sectionRef.current = section;
+  }, [section]);
 
   useEffect(() => {
     if (!conversationKey) {
@@ -111,6 +115,14 @@ export default function Chat({
         if (data?.type === "error") {
           setConnectionError(data.message || "Ocorreu um erro ao enviar a mensagem.");
           setIsSending(false);
+          setDeletingMessageId(null);
+          return;
+        }
+        if (data?.type === "deleted") {
+          setMessages((current) =>
+            current.filter((item) => String(item.id) !== String(data.id))
+          );
+          setDeletingMessageId(null);
           return;
         }
         if (data?.type === "history" && Array.isArray(data.messages)) {
@@ -179,6 +191,7 @@ export default function Chat({
         setStatus("closed");
       }
       setIsSending(false);
+      setDeletingMessageId(null);
     };
 
     return () => {
@@ -205,6 +218,18 @@ export default function Chat({
       setIsSending(true);
     } catch (error) {
       setConnectionError(error.message || "Não foi possível enviar a mensagem.");
+    }
+  };
+
+  const deleteMessage = (messageId) => {
+    const socket = socketRef.current;
+    if (!socket || socket.readyState !== WebSocket.OPEN || deletingMessageId !== null) return;
+
+    try {
+      socket.send(JSON.stringify({ type: "delete", id: messageId }));
+      setDeletingMessageId(String(messageId));
+    } catch (error) {
+      setConnectionError(error.message || "Não foi possível excluir a mensagem.");
     }
   };
 
@@ -313,6 +338,17 @@ export default function Chat({
                               minute: "2-digit"
                             })}
                           </time>
+                        )}
+                        {isOwnMessage && item.id !== undefined && (
+                          <button
+                            className="chat-message__delete"
+                            type="button"
+                            disabled={deletingMessageId === String(item.id)}
+                            onClick={() => deleteMessage(item.id)}
+                            aria-label="Excluir mensagem"
+                          >
+                            {deletingMessageId === String(item.id) ? "Excluindo..." : "Excluir"}
+                          </button>
                         )}
                       </div>
                     </article>
