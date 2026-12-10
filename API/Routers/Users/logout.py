@@ -29,8 +29,8 @@ def logout(request: Request, response: Response):
 
         return {"Status": True}
     except Exception as e:
-    if conn:
-        conn.rollback()
+        if conn:
+            conn.rollback()
         return {"Status": False, "Error": str(e)}
     finally:
-    release_database(conn, cursor, poolUser)
+        release_database(conn, cursor, poolUser)
