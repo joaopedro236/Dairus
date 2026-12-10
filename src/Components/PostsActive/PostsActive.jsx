@@ -271,7 +271,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
                         <h2 className="font-bold">Localização</h2>
                         <Globe
                             markers={globeMarkers}
-                            className="max-w-80"
+                            className="max-w-lg"
                         />
                     </div>
                 )}
