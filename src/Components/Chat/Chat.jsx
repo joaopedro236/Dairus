@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./chat.css";
 
 export default function Chat({
+  section,
   currentUserId,
   recipientUserId,
   recipientName,
@@ -18,6 +19,10 @@ export default function Chat({
   const socketRef = useRef(null);
 
   useEffect(() => {
+    if (section !== "Chat" || !currentUserId || !recipientUserId) return undefined;
+
+    setStatus("connecting");
+    setConnectionError("");
     const userId = String(currentUserId);
     const roomId = [userId, String(recipientUserId)].sort().join("_");
     const apiUrl = import.meta.env.VITE_API_URL?.replace(/\/+$/, "");
@@ -79,7 +84,7 @@ export default function Chat({
       socketRef.current = null;
       socket.close();
     };
-  }, [currentUserId, recipientUserId, recipientName, recipientImage]);
+  }, [section, currentUserId, recipientUserId, recipientName, recipientImage]);
 
   const sendMessage = (event) => {
     event.preventDefault();
@@ -103,75 +108,79 @@ export default function Chat({
   }[status];
 
   return (
-    <section className="chat-panel">
-      <header className="chat-header">
-        <div>
-          <h2>Chat</h2>
-          <p className={`chat-status chat-status--${status}`}>{statusText}</p>
-        </div>
-        <button className="chat-close" type="button" onClick={onClose} aria-label="Fechar chat">×</button>
-      </header>
-      <nav className="chat-tabs" aria-label="Abas do chat">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "messages"}
-          className={activeTab === "messages" ? "chat-tab chat-tab--active" : "chat-tab"}
-          onClick={() => setActiveTab("messages")}
-        >
-          Conversa
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === "person"}
-          className={activeTab === "person" ? "chat-tab chat-tab--active" : "chat-tab"}
-          onClick={() => setActiveTab("person")}
-        >
-          {recipientName || "Pessoa"}
-        </button>
-      </nav>
-      {notification && (
-        <div className="chat-notification" role="status" onClick={() => setNotification("")}>
-          {notification}
-        </div>
-      )}
-      {activeTab === "messages" ? (
-        <>
-          {connectionError && <p className="chat-error" role="alert">{connectionError}</p>}
-          <div className="chat-messages" aria-live="polite">
-            {messages.map((item, index) => {
-              const isOwnMessage = String(item.user) === String(currentUserId);
-              return (
-                <p
-                  key={`${item.user}-${index}`}
-                  className={isOwnMessage ? "chat-message chat-message--own" : "chat-message"}
-                >
-                  {item.message}
-                </p>
-              );
-            })}
-            {!messages.length && (
-              <p className="chat-empty">Envie uma mensagem para começar.</p>
-            )}
-          </div>
-          <form className="chat-compose" onSubmit={sendMessage}>
-            <input
-              value={draft}
-              onChange={(event) => setDraft(event.target.value)}
-              placeholder="Digite uma mensagem"
-              aria-label="Mensagem"
-            />
-            <button type="submit" disabled={status !== "connected" || !draft.trim()}>
-              Enviar
+    <section className={`chat-page${section === "Chat" ? " chat-page--active" : ""}`}>
+      {section === "Chat" && (
+        <div className="chat-panel">
+          <header className="chat-header">
+            <div>
+              <h2>Chat</h2>
+              <p className={`chat-status chat-status--${status}`}>{statusText}</p>
+            </div>
+            <button className="chat-close" type="button" onClick={onClose} aria-label="Voltar ao perfil">×</button>
+          </header>
+          <nav className="chat-tabs" aria-label="Abas do chat">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "messages"}
+              className={activeTab === "messages" ? "chat-tab chat-tab--active" : "chat-tab"}
+              onClick={() => setActiveTab("messages")}
+            >
+              Conversa
             </button>
-          </form>
-        </>
-      ) : (
-        <div className="chat-person">
-          <img src={recipientImage || undefined} alt="" />
-          <h3>{recipientName || "Pessoa"}</h3>
-          <p>{recipientOnline ? "Online" : "Offline"}</p>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "person"}
+              className={activeTab === "person" ? "chat-tab chat-tab--active" : "chat-tab"}
+              onClick={() => setActiveTab("person")}
+            >
+              {recipientName || "Pessoa"}
+            </button>
+          </nav>
+          {notification && (
+            <div className="chat-notification" role="status" onClick={() => setNotification("")}>
+              {notification}
+            </div>
+          )}
+          {activeTab === "messages" ? (
+            <>
+              {connectionError && <p className="chat-error" role="alert">{connectionError}</p>}
+              <div className="chat-messages" aria-live="polite">
+                {messages.map((item, index) => {
+                  const isOwnMessage = String(item.user) === String(currentUserId);
+                  return (
+                    <p
+                      key={`${item.user}-${index}`}
+                      className={isOwnMessage ? "chat-message chat-message--own" : "chat-message"}
+                    >
+                      {item.message}
+                    </p>
+                  );
+                })}
+                {!messages.length && (
+                  <p className="chat-empty">Envie uma mensagem para começar.</p>
+                )}
+              </div>
+              <form className="chat-compose" onSubmit={sendMessage}>
+                <input
+                  value={draft}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder="Digite uma mensagem"
+                  aria-label="Mensagem"
+                />
+                <button type="submit" disabled={status !== "connected" || !draft.trim()}>
+                  Enviar
+                </button>
+              </form>
+            </>
+          ) : (
+            <div className="chat-person">
+              <img src={recipientImage || undefined} alt="" />
+              <h3>{recipientName || "Pessoa"}</h3>
+              <p>{recipientOnline ? "Online" : "Offline"}</p>
+            </div>
+          )}
         </div>
       )}
     </section>

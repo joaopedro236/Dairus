@@ -20,6 +20,7 @@ import PostsActive from './Components/PostsActive/PostsActive'
 import SearchProfile from "./Pages/SearchProfile/SearchProfile";
 import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive";
 import activeUser from "./Requisitions/activeUser";
+import Chat from "./Components/Chat/Chat";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -171,7 +172,16 @@ function App() {
           <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
           <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
           <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
-          <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} />
+          <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} />
+          <Chat
+            section={section}
+            currentUserId={userInformations?.id}
+            recipientUserId={profileActive?.id}
+            recipientName={profileActive?.name}
+            recipientImage={profileActive?.image_url}
+            recipientOnline={profileActive?.active}
+            onClose={() => setSection("searchProfileActive")}
+          />
         </main>
     </>
   );

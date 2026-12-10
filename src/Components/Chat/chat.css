@@ -1,3 +1,12 @@
+.chat-page {
+    display: none;
+    width: 100%;
+}
+
+.chat-page--active {
+    display: flex;
+}
+
 .chat-panel {
     display: flex;
     flex-direction: column;
