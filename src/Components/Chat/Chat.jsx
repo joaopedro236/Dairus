@@ -9,7 +9,8 @@ export default function Chat({
   recipientName,
   recipientImage,
   recipientOnline,
-  onClose,currentUserName,
+  onClose,
+  currentUserName,
   currentUserImage,
   onOpenChat,
 }) {
@@ -19,8 +20,12 @@ export default function Chat({
   const [status, setStatus] = useState("connecting");
   const [connectionError, setConnectionError] = useState("");
   const [activeTab, setActiveTab] = useState("messages");
+  const [isSending, setIsSending] = useState(false);
   const [notification, setNotification] = useState("");
   const socketRef = useRef(null);
+  const sectionRef = useRef(section);
+  const messagesContainerRef = useRef(null);
+  sectionRef.current = section;
   const conversationKey = currentUserId && recipientUserId
     ? `dairus-chat:${[String(currentUserId), String(recipientUserId)].sort().join(":")}`
     : null;
@@ -59,6 +64,15 @@ export default function Chat({
   }, [conversationKey, loadedConversationKey, messages]);
 
   useEffect(() => {
+    if (section === "Chat") setNotification("");
+  }, [section]);
+
+  useEffect(() => {
+    const messageList = messagesContainerRef.current;
+    if (messageList) messageList.scrollTop = messageList.scrollHeight;
+  }, [messages]);
+
+  useEffect(() => {
     if (!currentUserId || !recipientUserId) return undefined;
 
     setStatus("connecting");
@@ -94,6 +108,24 @@ export default function Chat({
     socket.onmessage = (event) => {
       try {
         const data = JSON.parse(event.data);
+        if (data?.type === "error") {
+          setConnectionError(data.message || "Ocorreu um erro ao enviar a mensagem.");
+          setIsSending(false);
+          return;
+        }
+        if (data?.type === "history" && Array.isArray(data.messages)) {
+          setMessages((current) => {
+            const uniqueMessages = new Map();
+            for (const item of [...current, ...data.messages]) {
+              const key = item.id !== undefined
+                ? `id:${item.id}`
+                : `${item.user}|${item.created_at || ""}|${item.message}`;
+              uniqueMessages.set(key, item);
+            }
+            return [...uniqueMessages.values()];
+          });
+          return;
+        }
         if (data?.type === "presence") {
           setStatus(data.status === "connected" ? "connected" : "waiting");
           return;
@@ -105,11 +137,23 @@ export default function Chat({
             image: data.image || recipientImage || ""
           };
           setMessages((current) => [...current, incomingMessage]);
-          setNotification({
-            name: incomingMessage.name,
-            message: incomingMessage.message
-          });
-          if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+          const isOwnMessage = String(incomingMessage.user) === String(currentUserId);
+          if (isOwnMessage) {
+            setIsSending(false);
+            setDraft("");
+          } else if (sectionRef.current !== "Chat") {
+            setNotification({
+              name: incomingMessage.name,
+              message: incomingMessage.message
+            });
+          }
+          if (
+            !isOwnMessage &&
+            sectionRef.current !== "Chat" &&
+            document.hidden &&
+            "Notification" in window &&
+            Notification.permission === "granted"
+          ) {
             new Notification(`Mensagem de ${incomingMessage.name}`, {
               body: data.message,
               icon: incomingMessage.image || undefined
@@ -134,6 +178,7 @@ export default function Chat({
       } else {
         setStatus("closed");
       }
+      setIsSending(false);
     };
 
     return () => {
@@ -153,19 +198,14 @@ export default function Chat({
     event.preventDefault();
     const message = draft.trim();
     const socket = socketRef.current;
-    if (!message || !socket || socket.readyState !== WebSocket.OPEN) return;
+    if (!message || isSending || !socket || socket.readyState !== WebSocket.OPEN) return;
 
-    socket.send(message);
-    setMessages((current) => [
-      ...current,
-      {
-        user: String(currentUserId),
-        name: currentUserName || "Você",
-        image: currentUserImage || "",
-        message
-      }
-    ]);
-    setDraft("");
+    try {
+      socket.send(message);
+      setIsSending(true);
+    } catch (error) {
+      setConnectionError(error.message || "Não foi possível enviar a mensagem.");
+    }
   };
 
   const statusText = {
@@ -178,7 +218,7 @@ export default function Chat({
 
   return (
     <>
-      {notification && (
+      {notification && section !== "Chat" && (
         <div className="chat-global-notification" role="status" aria-live="polite">
           <button
             className="chat-global-notification__open"
@@ -244,7 +284,7 @@ export default function Chat({
           {activeTab === "messages" ? (
             <>
               {connectionError && <p className="chat-error" role="alert">{connectionError}</p>}
-              <div className="chat-messages" aria-live="polite">
+              <div className="chat-messages" aria-live="polite" ref={messagesContainerRef}>
                 {messages.map((item, index) => {
                   const isOwnMessage = String(item.user) === String(currentUserId);
                   return (
@@ -266,6 +306,14 @@ export default function Chat({
                           {item.name || (isOwnMessage ? currentUserName : recipientName) || (isOwnMessage ? "Você" : "Pessoa")}
                         </span>
                         <p className="chat-message">{item.message}</p>
+                        {item.created_at && !Number.isNaN(new Date(item.created_at).getTime()) && (
+                          <time className="chat-message__time" dateTime={item.created_at}>
+                            {new Date(item.created_at).toLocaleTimeString([], {
+                              hour: "2-digit",
+                              minute: "2-digit"
+                            })}
+                          </time>
+                        )}
                       </div>
                     </article>
                   );
@@ -278,11 +326,19 @@ export default function Chat({
                 <input
                   value={draft}
                   onChange={(event) => setDraft(event.target.value)}
+                  disabled={isSending}
                   placeholder="Digite uma mensagem"
                   aria-label="Mensagem"
                 />
-                <button type="submit" disabled={status !== "connected" || !draft.trim()}>
-                  Enviar
+                <button
+                  type="submit"
+                  disabled={
+                    (status !== "connected" && status !== "waiting") ||
+                    isSending ||
+                    !draft.trim()
+                  }
+                >
+                  {isSending ? "Enviando..." : "Enviar"}
                 </button>
               </form>
             </>

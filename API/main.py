@@ -8,6 +8,7 @@ from Routers.Users.getUser import router as getUser
 from Middlewares.AuthMiddleware import AuthMiddleware
 from fastapi.responses import JSONResponse
 from Database.Database.posts import database as db_post
+from Database.Database.chat import database as db_chat
 from Routers.routerTest import router as routerTest
 import time
 from collections import defaultdict
@@ -93,4 +94,5 @@ app.include_router(chat)
 def startup():
     db_user()
     db_post()
+    db_chat()
 

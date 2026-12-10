@@ -204,6 +204,12 @@
     font-size: 12px;
 }
 
+.chat-message__time {
+    padding: 0 4px;
+    color: var(--text-gray);
+    font-size: 10px;
+}
+
 .chat-message {
     max-width: 100%;
     margin: 0;
