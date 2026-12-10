@@ -15,7 +15,6 @@ import Home from "./Pages/Home/Home";
 import OneSignal from "react-onesignal";
 import getPostRequisition from "./Requisitions/getPosts";
 import LikedOrDislikedPosts from "./Pages/LikedOrDeslikedPosts/LikedOrDeslikesPosts";
-import Accessibility from "./Services/Accessibility/Accessibility";
 import PostsActive from './Components/PostsActive/PostsActive'
 import SearchProfile from "./Pages/SearchProfile/SearchProfile";
 import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive";
@@ -144,7 +143,6 @@ function App() {
   return (
     <>
 
-        <Accessibility />
         <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
 
         {loading && <Loading />}
