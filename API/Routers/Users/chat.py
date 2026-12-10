@@ -1,14 +1,26 @@
-from fastapi import APIRouter,WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect
+
 router = APIRouter()
 connections = {}
+
+
 @router.websocket("/chat/{room_id}/{user_id}")
-async def chat(websocket: WebSocket, room_id: str, user_id: str):
+async def chat(
+    websocket: WebSocket,
+    room_id: str,
+    user_id: str,
+    user_name: str = "Pessoa",
+    user_image: str = "",
+):
     await websocket.accept()
 
     if room_id not in connections:
         connections[room_id] = {}
-
-    connections[room_id][user_id] = websocket
+    connections[room_id][user_id] = {
+        "websocket": websocket,
+        "name": user_name,
+        "image": user_image,
+    }
     try:
         other_connections = [
             connection
@@ -20,24 +32,26 @@ async def chat(websocket: WebSocket, room_id: str, user_id: str):
             "status": "connected" if other_connections else "waiting",
         })
         for connection in other_connections:
-            await connection.send_json({"type": "presence", "status": "connected"})
+            await connection["websocket"].send_json({"type": "presence", "status": "connected"})
 
         while True:
             message = await websocket.receive_text()
 
             for uid, connection in list(connections[room_id].items()):
                 if uid != user_id:
-                    await connection.send_json({
+                    await connection["websocket"].send_json({
                         "type": "message",
+                        "name": user_name,
+                        "image": user_image,
                         "user": user_id,
                         "message": message
                     })
 
     except WebSocketDisconnect:
         room = connections.get(room_id, {})
-        if room.get(user_id) is websocket:
+        if room.get(user_id, {}).get("websocket") is websocket:
             room.pop(user_id, None)
             for connection in room.values():
-                await connection.send_json({"type": "presence", "status": "waiting"})
+                await connection["websocket"].send_json({"type": "presence", "status": "waiting"})
         if not room:
             connections.pop(room_id, None)

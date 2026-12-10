@@ -178,6 +178,8 @@ function App() {
             recipientName={profileActive?.name}
             recipientImage={profileActive?.image_url}
             recipientOnline={profileActive?.active}
+            currentUserName={userInformations?.name}
+            currentUserImage={userInformations?.image_url}
             onClose={() => setSection("searchProfileActive")}
           />
         </main>

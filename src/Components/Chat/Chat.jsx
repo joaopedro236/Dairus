@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import "./chat.css";
 
 export default function Chat({
@@ -8,15 +9,53 @@ export default function Chat({
   recipientName,
   recipientImage,
   recipientOnline,
-  onClose
+  onClose,currentUserName,
+  currentUserImage,
 }) {
   const [messages, setMessages] = useState([]);
+  const [loadedConversationKey, setLoadedConversationKey] = useState(null);
   const [draft, setDraft] = useState("");
   const [status, setStatus] = useState("connecting");
   const [connectionError, setConnectionError] = useState("");
   const [activeTab, setActiveTab] = useState("messages");
   const [notification, setNotification] = useState("");
   const socketRef = useRef(null);
+  const conversationKey = currentUserId && recipientUserId
+    ? `dairus-chat:${[String(currentUserId), String(recipientUserId)].sort().join(":")}`
+    : null;
+
+  useEffect(() => {
+    if (!conversationKey) {
+      setMessages([]);
+      setLoadedConversationKey(null);
+      return;
+    }
+
+    try {
+      const savedMessages = localStorage.getItem(conversationKey);
+      const parsedMessages = savedMessages ? JSON.parse(savedMessages) : [];
+      if (!Array.isArray(parsedMessages)) {
+        throw new Error("O histórico salvo não está em um formato válido.");
+      }
+      setMessages(parsedMessages.filter((item) =>
+        item && typeof item.message === "string" && item.user
+      ));
+      setLoadedConversationKey(conversationKey);
+    } catch (error) {
+      setConnectionError(error.message || "Não foi possível carregar o histórico da conversa.");
+      setMessages([]);
+      setLoadedConversationKey(conversationKey);
+    }
+  }, [conversationKey]);
+
+  useEffect(() => {
+    if (!conversationKey || loadedConversationKey !== conversationKey) return;
+    try {
+      localStorage.setItem(conversationKey, JSON.stringify(messages));
+    } catch (error) {
+      setConnectionError(error.message || "Não foi possível salvar o histórico da conversa.");
+    }
+  }, [conversationKey, loadedConversationKey, messages]);
 
   useEffect(() => {
     if (section !== "Chat" || !currentUserId || !recipientUserId) return undefined;
@@ -32,7 +71,11 @@ export default function Chat({
       return undefined;
     }
 
-    const socketUrl = `${apiUrl.replace(/^http/, "ws")}/chat/${encodeURIComponent(roomId)}/${encodeURIComponent(userId)}`;
+    const query = new URLSearchParams({
+      user_name: currentUserName || "Pessoa",
+      user_image: currentUserImage || ""
+    });
+    const socketUrl = `${apiUrl.replace(/^http/, "ws")}/chat/${encodeURIComponent(roomId)}/${encodeURIComponent(userId)}?${query}`;
     let socket;
     try {
       socket = new WebSocket(socketUrl);
@@ -55,12 +98,17 @@ export default function Chat({
           return;
         }
         if (typeof data?.message === "string" && data.user) {
-          setMessages((current) => [...current, data]);
+          const incomingMessage = {
+            ...data,
+            name: data.name || recipientName || "Pessoa",
+            image: data.image || recipientImage || ""
+          };
+          setMessages((current) => [...current, incomingMessage]);
           setNotification(`Nova mensagem de ${recipientName || "outra pessoa"}`);
           if (document.hidden && "Notification" in window && Notification.permission === "granted") {
             new Notification(`Mensagem de ${recipientName || "outra pessoa"}`, {
               body: data.message,
-              icon: recipientImage || undefined
+              icon: incomingMessage.image || undefined
             });
           }
         }
@@ -88,7 +136,15 @@ export default function Chat({
       socketRef.current = null;
       socket.close();
     };
-  }, [section, currentUserId, recipientUserId, recipientName, recipientImage]);
+  }, [
+    section,
+    currentUserId,
+    recipientUserId,
+    recipientName,
+    recipientImage,
+    currentUserName,
+    currentUserImage
+  ]);
 
   const sendMessage = (event) => {
     event.preventDefault();
@@ -99,7 +155,12 @@ export default function Chat({
     socket.send(message);
     setMessages((current) => [
       ...current,
-      { user: String(currentUserId), message }
+      {
+        user: String(currentUserId),
+        name: currentUserName || "Você",
+        image: currentUserImage || "",
+        message
+      }
     ]);
     setDraft("");
   };
@@ -117,9 +178,19 @@ export default function Chat({
       {section === "Chat" && (
         <div className="chat-panel">
           <header className="chat-header">
-            <div>
-              <h2>Chat</h2>
+            <div className="chat-header__person">
+              <img
+                src={recipientImage || hiddenPhoto}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = hiddenPhoto;
+                }}
+              />
+              <div>
+                <h2>{recipientName || "Chat"}</h2>
               <p className={`chat-status chat-status--${status}`}>{statusText}</p>
+              </div>
             </div>
             <button className="chat-close" type="button" onClick={onClose} aria-label="Voltar ao perfil">×</button>
           </header>
@@ -155,12 +226,26 @@ export default function Chat({
                 {messages.map((item, index) => {
                   const isOwnMessage = String(item.user) === String(currentUserId);
                   return (
-                    <p
+                    <article
                       key={`${item.user}-${index}`}
-                      className={isOwnMessage ? "chat-message chat-message--own" : "chat-message"}
+                      className={`chat-message-row${isOwnMessage ? " chat-message-row--own" : ""}`}
                     >
-                      {item.message}
-                    </p>
+                      <img
+                        className="chat-message__avatar"
+                        src={item.image || (isOwnMessage ? currentUserImage : recipientImage) || hiddenPhoto}
+                        alt=""
+                        onError={(event) => {
+                          event.currentTarget.onerror = null;
+                          event.currentTarget.src = hiddenPhoto;
+                        }}
+                      />
+                      <div className="chat-message__content">
+                        <span className="chat-message__name">
+                          {item.name || (isOwnMessage ? currentUserName : recipientName) || (isOwnMessage ? "Você" : "Pessoa")}
+                        </span>
+                        <p className="chat-message">{item.message}</p>
+                      </div>
+                    </article>
                   );
                 })}
                 {!messages.length && (
@@ -181,7 +266,14 @@ export default function Chat({
             </>
           ) : (
             <div className="chat-person">
-              <img src={recipientImage || undefined} alt="" />
+              <img
+                src={recipientImage || hiddenPhoto}
+                alt=""
+                onError={(event) => {
+                  event.currentTarget.onerror = null;
+                  event.currentTarget.src = hiddenPhoto;
+                }}
+              />
               <h3>{recipientName || "Pessoa"}</h3>
               <p>{recipientOnline ? "Online" : "Offline"}</p>
             </div>
