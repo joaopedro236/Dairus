@@ -60,7 +60,8 @@ def getProfile(request: Request):
                     ON post_author.session_token = p.session_token
             ),
             '[]'::json
-        ) AS reposted_posts
+        ) AS reposted_posts,
+        profile_user.id
     FROM users profile_user
     LEFT JOIN users viewer
         ON viewer.session_token = %s::uuid
@@ -82,6 +83,7 @@ def getProfile(request: Request):
                 "active": row[6],
                 "isFollowing": row[7],
                 "repostedPosts": row[8] or [],
+                "id": row[9],
             }
             profiles.append(profile)
         return {"Status": True, "Profiles": profiles}

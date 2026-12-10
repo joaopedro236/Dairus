@@ -4,14 +4,20 @@ import SpecularButton from '../../MotionBits/SpecularButton';
 import Post from '../../Components/Post/Post';
 import ProfileAvatar from '../../Components/ProfileAvatar/ProfileAvatar';
 import { useState, useEffect } from 'react';
-export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts }) {
+import Chat from '../../Components/Chat/Chat';
+export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts, currentUserId }) {
   const [isFollowing, setIsFollowing] = useState(false)
   const [followersQuantity, setFollowersQuantity] = useState(profileActive?.followersQuantity ?? 0)
+  const [isChatOpen, setIsChatOpen] = useState(false)
 
   useEffect(() => {
     setIsFollowing(profileActive?.isFollowing ?? false)
     setFollowersQuantity(profileActive?.followersQuantity ?? 0)
+    setIsChatOpen(false)
   }, [profileActive])
+  useEffect(() => {
+    if (section !== 'searchProfileActive') setIsChatOpen(false)
+  }, [section])
   const followProfile = () => {
     const nextFollowing = !isFollowing
 
@@ -58,7 +64,22 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
         <div className="profileButtons flex items-center justify-between w-full">
           <SpecularButton size="md" className="w-full" onClick={followProfile}>{isFollowing ? 'Deixar de seguir' : 'Seguir'}</SpecularButton>
           <SpecularButton size="md" className="w-full">Compartilhar Perfil</SpecularButton>
+          <SpecularButton
+            size="md"
+            className="w-full"
+            disabled={!currentUserId || !profileActive?.id}
+            onClick={() => setIsChatOpen((open) => !open)}
+          >
+            {isChatOpen ? 'Fechar chat' : 'Iniciar chat'}
+          </SpecularButton>
         </div>
+        {section === 'searchProfileActive' && isChatOpen && currentUserId && profileActive?.id && (
+          <Chat
+            currentUserId={currentUserId}
+            recipientUserId={profileActive.id}
+            onClose={() => setIsChatOpen(false)}
+          />
+        )}
         <div className="profilePosts flex flex-col items-center justify-center w-full gap-5 mt-5">
           <header className="flex flex-col">
             <h2 className="text-lg">Republicados</h2>
