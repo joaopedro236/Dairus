@@ -38,20 +38,7 @@ function App() {
       setErrorMessage
     });
 
-    activeUser({ setErrorMessage });
-
-    const handleExit = () => {
-      activeUser({
-        setErrorMessage,
-        isExit: true
-      });
-    };
-
-    window.addEventListener("pagehide", handleExit);
-
-    return () => {
-      window.removeEventListener("pagehide", handleExit);
-    };
+    
   }, []);
 
   const [startNotification, setStartNotification] = useState(false);
@@ -102,6 +89,20 @@ function App() {
       setSection("Home");
       getUserRequisition(setUserInformations, setErrorMessage);
       getPostRequisition(setErrorMessage, setPosts, postsQuantity)
+      activeUser({ setErrorMessage });
+
+    const handleExit = () => {
+      activeUser({
+        setErrorMessage,
+        isExit: true
+      });
+    };
+
+    window.addEventListener("pagehide", handleExit);
+
+    return () => {
+      window.removeEventListener("pagehide", handleExit);
+    };
     }
   }, [accountExists]);
   useEffect(() => {
