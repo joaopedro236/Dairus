@@ -7,12 +7,22 @@ export default function Login({ section, setSection, setErrorMessage }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-     if (!executeRecaptcha) {
-    return;
-  }
-    const token = await executeRecaptcha("login");
-    const formData = Object.fromEntries(new FormData(e.target));
-    await loginRequisition(token, formData, setErrorMessage,);
+    if (!executeRecaptcha) {
+      setErrorMessage("O sistema de segurança não está disponível. Atualize a página e tente novamente.");
+      return;
+    }
+
+    try {
+      const token = await executeRecaptcha("login");
+      if (!token) {
+        setErrorMessage("Não foi possível validar a segurança. Tente novamente.");
+        return;
+      }
+      const formData = Object.fromEntries(new FormData(e.target));
+      await loginRequisition(token, formData, setErrorMessage);
+    } catch {
+      setErrorMessage("Não foi possível validar a segurança. Tente novamente.");
+    }
   };
   return (
     <>

@@ -6,7 +6,7 @@ import httpx
 async def verify_recaptcha(token: str, expected_action: str) -> bool:
     secret_key = os.getenv("RECAPTCHA_SECRET_KEY")
 
-    if not secret_key or not token:
+    if not secret_key or not token or not token.strip():
         return False
 
     try:
@@ -15,7 +15,7 @@ async def verify_recaptcha(token: str, expected_action: str) -> bool:
                 "https://www.google.com/recaptcha/api/siteverify",
                 data={
                     "secret": secret_key,
-                    "response": token
+                    "response": token.strip()
                 }
             )
 
