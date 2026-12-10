@@ -2,7 +2,7 @@ import './postsActive.css';
 import ProfileAvatar from "../ProfileAvatar/ProfileAvatar";
 import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import createComment from '../../Requisitions/createComment';
 import addViewRequisition from '../../Requisitions/addViewRequisition';
 import addRepostedRequisition from '../../Requisitions/addReposted';
