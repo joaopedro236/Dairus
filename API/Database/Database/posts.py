@@ -27,12 +27,7 @@ def database():
             globe_locations text 
 
         )""")   
-        cursor.execute(
-            'ALTER TABLE "Posts" ADD COLUMN IF NOT EXISTS globe BOOLEAN NOT NULL DEFAULT false'
-        )
-        cursor.execute(
-            'ALTER TABLE "Posts" ADD COLUMN IF NOT EXISTS globe_locations TEXT'
-        )
+       
         conn.commit()
     except Exception:
         if conn:

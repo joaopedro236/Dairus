@@ -9,7 +9,9 @@ export default async function getPostRequisition(setErrorMessage, setPosts, post
             setErrorMessage(data?.Error)
         }
         setPosts(data.posts)
+        return data.posts
     }catch(error) {
         setErrorMessage(error)
+        return null
     }
 }

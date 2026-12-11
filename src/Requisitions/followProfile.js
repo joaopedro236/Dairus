@@ -18,7 +18,9 @@ export default async function followProfileRequisition({setErrorMessage, profile
         if (data?.Status){
             setIsFollowing(nextFollowing)
         }
+        return data
     } catch (error) {
         setErrorMessage(error)
+        return null
     }
 }

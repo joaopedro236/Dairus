@@ -9,7 +9,7 @@ import addRepostedRequisition from '../../Requisitions/addReposted';
 import { ResponsiveContainer, LineChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import SpecularButton from '../../MotionBits/SpecularButton';
 import { Globe, parseGlobeLocation } from '@/Components/ui/globe';
-export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage }) {
+export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage, refreshPosts }) {
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
@@ -59,6 +59,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
             });
 
             form.reset();
+            await refreshPosts?.();
         }
 
         commentLoadingRef.current = false;
@@ -85,14 +86,15 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
             id: selectedPosts?.id,
             title: selectedPosts?.title,
         };
-        const timeout = setTimeout(() => {
-            addViewRequisition({ setErrorMessage, data });
+        const timeout = setTimeout(async () => {
+            const result = await addViewRequisition({ setErrorMessage, data });
+            if (result?.Status) await refreshPosts?.();
         }, 15000);
 
         return () => {
             clearTimeout(timeout);
         };
-    }, [selectedPosts]);
+    }, [selectedPosts, refreshPosts]);
 
     useEffect(() => {
         if (selectedPosts == null) return;
@@ -116,7 +118,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
 
         setLikeLoading(true);
         const result = await addLikeRequisition(setErrorMessage, selectedPosts.id);
-        if (result?.Status && Number.isInteger(result.likes)) setLikes(result.likes);
+        if (result?.Status && Number.isInteger(result.likes)) {
+            setLikes(result.likes);
+            await refreshPosts?.();
+        }
         setLikeLoading(false);
     };
 
@@ -126,7 +131,10 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
 
         setDeslikeLoading(true);
         const result = await deslikesRequisition(setErrorMessage, selectedPosts.id);
-        if (result?.Status && Number.isInteger(result.deslikes)) setDeslikes(result.deslikes);
+        if (result?.Status && Number.isInteger(result.deslikes)) {
+            setDeslikes(result.deslikes);
+            await refreshPosts?.();
+        }
         setDeslikeLoading(false);
     };
 
@@ -142,6 +150,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         if (result?.Status) {
             setReposted(result.reposted);
             setSelectedPosts(prev => prev ? { ...prev, reposted: result.reposted } : prev);
+            await refreshPosts?.();
         }
         setRepostedLoading(false);
     };

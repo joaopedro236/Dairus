@@ -5,7 +5,7 @@ import addLikeRequisition from '../../Requisitions/addLikeRequisition';
 import deslikesRequisition from '../../Requisitions/deslikeRequisition';
 import { useEffect, useRef, useState } from "react";
 import addRepostedRequisition from '../../Requisitions/addReposted';
-export default function Post({ info, setErrorMessage, setSelectedPosts }) {
+export default function Post({ info, setErrorMessage, setSelectedPosts, refreshPosts }) {
 
     const cardRef = useRef(null);
     const [isVisible, setIsVisible] = useState(false);
@@ -57,6 +57,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
 
         if (result?.Status && Number.isInteger(result.likes)) {
             setLikes(result.likes);
+            await refreshPosts?.();
         }
         setLikeLoading(false);
     }
@@ -69,6 +70,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
 
         if (result?.Status && Number.isInteger(result.deslikes)) {
             setDeslikes(result.deslikes);
+            await refreshPosts?.();
         }
         setDeslikeLoading(false);
     }
@@ -81,7 +83,10 @@ export default function Post({ info, setErrorMessage, setSelectedPosts }) {
             setErrorMessage,
             postId: info.id
         });
-        if (result?.Status) setReposted(result.reposted);
+        if (result?.Status) {
+            setReposted(result.reposted);
+            await refreshPosts?.();
+        }
         setRepostedLoading(false);
     }
 

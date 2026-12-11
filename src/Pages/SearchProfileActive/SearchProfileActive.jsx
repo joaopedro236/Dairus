@@ -4,7 +4,7 @@ import SpecularButton from '../../MotionBits/SpecularButton';
 import Post from '../../Components/Post/Post';
 import ProfileAvatar from '../../Components/ProfileAvatar/ProfileAvatar';
 import { useState, useEffect } from 'react';
-export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts, currentUserId, setSection }) {
+export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts, currentUserId, setSection, refreshPosts }) {
   const [isFollowing, setIsFollowing] = useState(false)
   const [followersQuantity, setFollowersQuantity] = useState(profileActive?.followersQuantity ?? 0)
 
@@ -12,18 +12,19 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
     setIsFollowing(profileActive?.isFollowing ?? false)
     setFollowersQuantity(profileActive?.followersQuantity ?? 0)
   }, [profileActive])
-  const followProfile = () => {
+  const followProfile = async () => {
     const nextFollowing = !isFollowing
 
     setIsFollowing(nextFollowing)
     setFollowersQuantity(prev => prev + (nextFollowing ? 1 : -1))
 
-    followProfileRequisition({
+    const result = await followProfileRequisition({
       setErrorMessage,
       profileActive,
       setIsFollowing,
       nextFollowing
     })
+    if (result?.Status) await refreshProfileActive?.()
   }
   return (
     <>
@@ -83,6 +84,7 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
               info={post}
               setErrorMessage={setErrorMessage}
               setSelectedPosts={setSelectedPosts}
+              refreshPosts={refreshPosts}
             />
           ))}
           {!profileActive?.repostedPosts?.length && (

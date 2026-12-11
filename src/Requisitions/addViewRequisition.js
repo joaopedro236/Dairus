@@ -13,7 +13,9 @@ export default async function addViewRequisition({ setErrorMessage, data }) {
         if (dataResponse?.Error) {
             setErrorMessage(dataResponse?.Error)
         }
+        return dataResponse
     } catch (error) {
         setErrorMessage(error)
+        return null
     }
 }

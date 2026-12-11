@@ -20,6 +20,7 @@ import SearchProfile from "./Pages/SearchProfile/SearchProfile";
 import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive";
 import activeUser from "./Requisitions/activeUser";
 import Chat from "./Components/Chat/Chat";
+import getProfilesRequisition from "./Requisitions/getProfiles";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -139,7 +140,18 @@ function App() {
     setPostsQuantity(newPostsQuantity);
     getPostRequisition(setErrorMessage, setPosts, newPostsQuantity);
   }
+  const refreshPosts = () => getPostRequisition(setErrorMessage, setPosts, postsQuantity);
   const [profileActive, setProfileActive] = useState([])
+  const refreshProfileActive = async () => {
+    const profiles = await getProfilesRequisition({
+      setErrorMessage,
+      setProfiles: () => {}
+    });
+    const updatedProfile = profiles?.find(
+      (profile) => String(profile.id) === String(profileActive?.id)
+    );
+    if (updatedProfile) setProfileActive(updatedProfile);
+  };
   return (
     <>
 
@@ -164,13 +176,14 @@ function App() {
             setSelectedPosts={setSelectedPosts}
             selectedPosts={selectedPosts}
             setErrorMessage={setErrorMessage}
+            refreshPosts={refreshPosts}
           />
-          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} />
-          <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
-          <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} />
+          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
+          <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
+          <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
           <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
           <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
-          <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} />
+          <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} refreshPosts={refreshPosts} refreshProfileActive={refreshProfileActive} />
           <Chat
             section={section}
             currentUserId={userInformations?.id}

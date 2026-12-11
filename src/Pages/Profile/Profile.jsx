@@ -3,7 +3,7 @@ import EditProfile from "../EditProfile/EditProfile";
 import Post from "../../Components/Post/Post";
 import SpecularButton from "../../MotionBits/SpecularButton";
 import ProfileAvatar from "../../Components/ProfileAvatar/ProfileAvatar";
-export default function Profile({ userInformations, section, setSection, setErrorMessage, setSelectedPosts, selectedPosts }) {
+export default function Profile({ userInformations, section, setSection, setErrorMessage, setSelectedPosts, selectedPosts, refreshPosts }) {
   const posts = userInformations?.posts?.map((post) => ({
     ...post,
     name: userInformations.name,
@@ -57,6 +57,7 @@ export default function Profile({ userInformations, section, setSection, setErro
               info={post}
               setErrorMessage={setErrorMessage}
               setSelectedPosts={setSelectedPosts}
+              refreshPosts={refreshPosts}
             />
           ))}
         </div>
@@ -70,6 +71,7 @@ export default function Profile({ userInformations, section, setSection, setErro
               info={post}
               setErrorMessage={setErrorMessage}
               setSelectedPosts={setSelectedPosts}
+              refreshPosts={refreshPosts}
             />
           ))}
           {!userInformations?.repostedPosts?.length && (

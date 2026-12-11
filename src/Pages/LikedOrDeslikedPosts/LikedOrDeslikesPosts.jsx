@@ -13,16 +13,19 @@ function filterPosts(posts, filter) {
     );
 }
 
-export default function LikedOrDislikedPosts({ section, setErrorMessage, setSelectedPosts,setSection, selectedPosts }) {
+export default function LikedOrDislikedPosts({ section, setErrorMessage, setSelectedPosts,setSection, selectedPosts, refreshPosts }) {
     const [likedPosts, setLikedPosts] = useState([]);
     const [deslikedPosts, setDeslikedPosts] = useState([]);
     const [likedFilter, setLikedFilter] = useState("");
     const [deslikedFilter, setDeslikedFilter] = useState("");
     const [viewFilter, setViewFilter] = useState("all");
 
+    const refreshLikedPosts = () =>
+        getLikedPostsRequisition(setErrorMessage, setLikedPosts, setDeslikedPosts);
+
     useEffect(() => {
         if (section !== "LikedOrDeslikedPosts") return;
-        getLikedPostsRequisition(setErrorMessage, setLikedPosts, setDeslikedPosts)
+        refreshLikedPosts()
     }, [section, setErrorMessage]);
 
     const postGroups = [
@@ -84,6 +87,10 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage, setSele
                                         setErrorMessage={setErrorMessage}
                                         setSelectedPosts={setSelectedPosts}
                                         selectedPosts={selectedPosts}
+                                        refreshPosts={async () => {
+                                            await refreshPosts?.();
+                                            await refreshLikedPosts();
+                                        }}
                                     />
                                 ))}
                             </div>

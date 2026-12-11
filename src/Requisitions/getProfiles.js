@@ -8,7 +8,9 @@ export default async function getProfilesRequisition({setErrorMessage, setProfil
             setErrorMessage(data?.Error)
         }
         setProfiles(data.Profiles)
+        return data.Profiles
     } catch (error) {
         setErrorMessage(error)
+        return null
     }
 }

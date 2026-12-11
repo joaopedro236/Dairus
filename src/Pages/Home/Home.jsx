@@ -1,7 +1,7 @@
 import './home.css'
 import Post from '../../Components/Post/Post'
 import { useState } from 'react'
-export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts, addQuantityPost }) {
+export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts, addQuantityPost, refreshPosts }) {
     const [search, setSearch] = useState('')
     
     const filterSearch = postsInformations?.filter((post) => {
@@ -23,6 +23,7 @@ export default function Home({ postsInformations, setErrorMessage, section, setS
 
                             setErrorMessage={setErrorMessage}
                             setSelectedPosts={setSelectedPosts}
+                            refreshPosts={refreshPosts}
                         />
                     ))}
                 </div>
