@@ -6,8 +6,7 @@ export default function cryptCesar(message) {
             numberOfCharacters = numberOfCharacters + 10;
         }
 
-        const key = numberOfCharacters % 26;
-        if (key === 0) key = 1;
+        const key = (numberOfCharacters % 26) || 1;
         return message.replace(/[a-zA-Z]/g, (characters) => {
             const codeBase = characters >= 'a' && characters <= 'z' ? 97 : 65;
             const positionInTheAlphabet = characters.charCodeAt(0) - codeBase;

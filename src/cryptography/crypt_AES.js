@@ -10,9 +10,9 @@ function encodeBase64(value) {
 }
 
 export default async function crypt_AES(message) {
-    const encodedKey = import.meta.env.VITE_CHAT_ENCRYPTION_KEY;
+    const encodedKey = process.env.key_crypt;
     if (!encodedKey) {
-        throw new Error("A variável VITE_CHAT_ENCRYPTION_KEY não está configurada.");
+        throw new Error("A variável key_crypt não está configurada.");
     }
     const keyBytes = decodeBase64(encodedKey);
 
