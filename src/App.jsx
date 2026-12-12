@@ -30,15 +30,15 @@ function App() {
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
   const [selectedPosts, setSelectedPosts] = useState(null);
-  
+
   useEffect(() => {
     checkUserRequisition({
       setAccountExists,
       setLoading,
       setErrorMessage
     });
+     getPostRequisition(setErrorMessage, setPosts, postsQuantity);
 
-    
   }, []);
 
   const [startNotification, setStartNotification] = useState(false);
@@ -91,22 +91,22 @@ function App() {
 
       const loadPosts = async () => {
         await activeUser({ setErrorMessage });
-        await getPostRequisition(setErrorMessage, setPosts, postsQuantity);
+
       };
       loadPosts();
 
-    const handleExit = () => {
-      activeUser({
-        setErrorMessage,
-        isExit: true
-      });
-    };
+      const handleExit = () => {
+        activeUser({
+          setErrorMessage,
+          isExit: true
+        });
+      };
 
-    window.addEventListener("pagehide", handleExit);
+      window.addEventListener("pagehide", handleExit);
 
-    return () => {
-      window.removeEventListener("pagehide", handleExit);
-    };
+      return () => {
+        window.removeEventListener("pagehide", handleExit);
+      };
     }
   }, [accountExists]);
   useEffect(() => {
@@ -145,7 +145,7 @@ function App() {
   const refreshProfileActive = async () => {
     const profiles = await getProfilesRequisition({
       setErrorMessage,
-      setProfiles: () => {}
+      setProfiles: () => { }
     });
     const updatedProfile = profiles?.find(
       (profile) => String(profile.id) === String(profileActive?.id)
@@ -155,48 +155,48 @@ function App() {
   return (
     <>
 
-        <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
+      <Alert errorMessage={errorMessage} setErrorMessage={setErrorMessage} />
 
-        {loading && <Loading />}
-        <section className={`${!accountExists ? "flex" : "hidden"}`}>
-          <CreateAccount
-            setErrorMessage={setErrorMessage}
-            section={section}
-            setSection={setSection}
-          />
-          <Login
-            section={section}
-            setErrorMessage={setErrorMessage}
-            setSection={setSection}
-          />
-        </section>
-        <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
-          <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists} />
-          <PostsActive
-            setSelectedPosts={setSelectedPosts}
-            selectedPosts={selectedPosts}
-            setErrorMessage={setErrorMessage}
-            refreshPosts={refreshPosts}
-          />
-          <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
-          <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
-          <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
-          <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
-          <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
-          <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} refreshPosts={refreshPosts} refreshProfileActive={refreshProfileActive} />
-          <Chat
-            section={section}
-            currentUserId={userInformations?.id}
-            recipientUserId={profileActive?.id}
-            recipientName={profileActive?.name}
-            recipientImage={profileActive?.image_url}
-            recipientOnline={profileActive?.active}
-            currentUserName={userInformations?.name}
-            currentUserImage={userInformations?.image_url}
-            onClose={() => setSection("searchProfileActive")}
-            onOpenChat={() => setSection("Chat")}
-          />
-        </main>
+      {loading && <Loading />}
+      <section className={`${!accountExists ? "flex" : "hidden"}`}>
+        <CreateAccount
+          setErrorMessage={setErrorMessage}
+          section={section}
+          setSection={setSection}
+        />
+        <Login
+          section={section}
+          setErrorMessage={setErrorMessage}
+          setSection={setSection}
+        />
+      </section>
+      <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
+        <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists} />
+        <PostsActive
+          setSelectedPosts={setSelectedPosts}
+          selectedPosts={selectedPosts}
+          setErrorMessage={setErrorMessage}
+          refreshPosts={refreshPosts}
+        />
+        <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
+        <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
+        <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
+        <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
+        <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
+        <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} refreshPosts={refreshPosts} refreshProfileActive={refreshProfileActive} />
+        <Chat
+          section={section}
+          currentUserId={userInformations?.id}
+          recipientUserId={profileActive?.id}
+          recipientName={profileActive?.name}
+          recipientImage={profileActive?.image_url}
+          recipientOnline={profileActive?.active}
+          currentUserName={userInformations?.name}
+          currentUserImage={userInformations?.image_url}
+          onClose={() => setSection("searchProfileActive")}
+          onOpenChat={() => setSection("Chat")}
+        />
+      </main>
     </>
   );
 }
