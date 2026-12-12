@@ -53,7 +53,7 @@ export default function SearchProfile({ section, setErrorMessage,setProfileActiv
                         ))
                     }
                 </div>
-                <p className='text-sm text-blue-600 text-center flex items-center justify-center' onClick={()=> {
+                <p className='text-sm text-blue-600 text-center flex items-center justify-center cursor-pointer' onClick={()=> {
                     if (!loading){
                         addPosts()
                     }
