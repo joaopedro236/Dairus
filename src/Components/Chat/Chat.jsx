@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import "./chat.css";
-
+import cryptMessage from "@/cryptography/crypt";
+import decryptionMessage from "@/decryption/decryption";
 export default function Chat({
   section,
   currentUserId,
@@ -29,6 +30,28 @@ export default function Chat({
   const conversationKey = currentUserId && recipientUserId
     ? `dairus-chat:${[String(currentUserId), String(recipientUserId)].sort().join(":")}`
     : null;
+
+  const decryptChatMessage = async (message) => {
+    try {
+      const encryptedMessage = JSON.parse(message);
+      if (
+        !encryptedMessage?.message ||
+        typeof encryptedMessage.message.message !== "string" ||
+        typeof encryptedMessage.message.iv !== "string"
+      ) {
+        return message;
+      }
+
+      const decrypted = await decryptionMessage(encryptedMessage);
+      if (typeof decrypted?.message !== "string") {
+        throw new Error("Não foi possível descriptografar a mensagem.");
+      }
+      return decrypted.message;
+    } catch (error) {
+      if (error instanceof SyntaxError) return message;
+      throw error;
+    }
+  };
 
   useEffect(() => {
     sectionRef.current = section;
@@ -109,7 +132,7 @@ export default function Chat({
       setStatus("waiting");
       setConnectionError("");
     };
-    socket.onmessage = (event) => {
+    socket.onmessage = async (event) => {
       try {
         const data = JSON.parse(event.data);
         if (data?.type === "error") {
@@ -126,9 +149,15 @@ export default function Chat({
           return;
         }
         if (data?.type === "history" && Array.isArray(data.messages)) {
+          const decryptedMessages = await Promise.all(
+            data.messages.map(async (item) => ({
+              ...item,
+              message: await decryptChatMessage(item.message)
+            }))
+          );
           setMessages((current) => {
             const uniqueMessages = new Map();
-            for (const item of [...current, ...data.messages]) {
+            for (const item of [...current, ...decryptedMessages]) {
               const key = item.id !== undefined
                 ? `id:${item.id}`
                 : `${item.user}|${item.created_at || ""}|${item.message}`;
@@ -143,8 +172,10 @@ export default function Chat({
           return;
         }
         if (typeof data?.message === "string" && data.user) {
+          const message = await decryptChatMessage(data.message);
           const incomingMessage = {
             ...data,
+            message,
             name: data.name || recipientName || "Pessoa",
             image: data.image || recipientImage || ""
           };
@@ -167,14 +198,14 @@ export default function Chat({
             Notification.permission === "granted"
           ) {
             new Notification(`Mensagem de ${incomingMessage.name}`, {
-              body: data.message,
+              body: incomingMessage.message,
               icon: incomingMessage.image || undefined
             });
           }
         }
-      } catch {
+      } catch (error) {
         setStatus("error");
-        setConnectionError("A API enviou uma mensagem inválida.");
+        setConnectionError(error.message || "A API enviou uma mensagem inválida.");
       }
     };
     socket.onerror = () => {
@@ -207,17 +238,25 @@ export default function Chat({
     currentUserImage
   ]);
 
-  const sendMessage = (event) => {
+  const sendMessage = async (event) => {
     event.preventDefault();
     const message = draft.trim();
     const socket = socketRef.current;
     if (!message || isSending || !socket || socket.readyState !== WebSocket.OPEN) return;
 
+    setIsSending(true);
     try {
-      socket.send(message);
-      setIsSending(true);
+      const encryptedMessage = await cryptMessage(message);
+      if (!encryptedMessage?.message?.message || !encryptedMessage.message.iv) {
+        throw new Error("Não foi possível criptografar a mensagem.");
+      }
+      if (socketRef.current !== socket || socket.readyState !== WebSocket.OPEN) {
+        throw new Error("A conexão foi encerrada antes do envio da mensagem.");
+      }
+      socket.send(JSON.stringify(encryptedMessage));
     } catch (error) {
       setConnectionError(error.message || "Não foi possível enviar a mensagem.");
+      setIsSending(false);
     }
   };
 
