@@ -1,6 +1,7 @@
-export default async function getProfilesRequisition({setErrorMessage, setProfiles}){
+export default async function getProfilesRequisition({setErrorMessage, setProfiles,profilesQuantity, setLoading}){
     try {
-        const response = await fetch (`${import.meta.env.VITE_API_URL}/GetProfile`, {
+        setLoading(true)
+        const response = await fetch (`${import.meta.env.VITE_API_URL}/GetProfile/${profilesQuantity}`, {
             credentials:'include'
         })
         const data = await response.json()
@@ -11,6 +12,8 @@ export default async function getProfilesRequisition({setErrorMessage, setProfil
         return data.Profiles
     } catch (error) {
         setErrorMessage(error)
-        return null
+        return null 
+    }finally {
+        setLoading(false)
     }
 }

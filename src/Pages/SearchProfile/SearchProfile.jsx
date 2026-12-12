@@ -5,18 +5,30 @@ import getProfilesRequisition from '../../Requisitions/getProfiles'
 import ProfileAvatar from '../../Components/ProfileAvatar/ProfileAvatar'
 export default function SearchProfile({ section, setErrorMessage,setProfileActive, setSection}) {
     const [profiles, setProfiles] = useState([])
+    const [loading, setLoading] = useState(false)
+    const [profilesQuantity, setProfilesQuantity] = useState(50)
     const [search, setSearch] = useState('')
     useEffect(() => {
         if (section !== "SearchProfiles") return;
         getProfilesRequisition({
             setErrorMessage,
-            setProfiles
+            setProfiles,
+            profilesQuantity,
+            setLoading
         })
-        console.log(profiles)
     }, [section, setErrorMessage])
     const filterSearch = profiles?.filter((profile) => {
         return profile.name.toLowerCase().includes(search.toLowerCase())
     })
+    const addPosts = ()=> {
+        setProfilesQuantity(profilesQuantity + 50)
+         getProfilesRequisition({
+            setErrorMessage,
+            setProfiles,
+            profilesQuantity,
+            setLoading
+        })
+    }
     return (
         <>
             <section className={`searchProfile w-full flex-col items-center justify-center gap-10 ${section == 'SearchProfiles' ? 'flex' : 'hidden'}`}>
@@ -41,6 +53,11 @@ export default function SearchProfile({ section, setErrorMessage,setProfileActiv
                         ))
                     }
                 </div>
+                <p className='text-sm text-blue-600 text-center flex items-center justify-center' onClick={()=> {
+                    if (!loading){
+                        addPosts()
+                    }
+                }}>{loading ? 'Carregando...' : 'Ver mais posts'}'</p>
             </section>
         </>
     )

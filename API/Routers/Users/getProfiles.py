@@ -5,8 +5,8 @@ from Database.Conn.users import connect_database, poolUser
 router = APIRouter()
 
 
-@router.get("/GetProfile")
-def getProfile(request: Request):
+@router.get("/GetProfile/{profilesQuantity}")
+def getProfile(profilesQuantity:int,request: Request):
     conn = None
     cursor = None
     try:
@@ -66,8 +66,9 @@ def getProfile(request: Request):
     LEFT JOIN users viewer
         ON viewer.session_token = %s::uuid
     WHERE profile_user.session_token != %s::uuid
+    LIMIT %s
     """,
-            (session_token, session_token, session_token),
+            (session_token, session_token, session_token, profilesQuantity),
         )
 
         response = cursor.fetchall()
