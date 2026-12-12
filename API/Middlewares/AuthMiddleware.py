@@ -5,6 +5,7 @@ from Database.Conn.release_database import release_database
 
 PUBLIC_ROUTES = {
     ("GET", "/checkUser"),
+    ("HEAD", "/"),
     ("POST", "/createAccount"),
     ("POST", "/createAccount/googleAuth"),
     ("POST", "/login"),
@@ -42,4 +43,3 @@ async def AuthMiddleware(request: Request, call_next):
         )
 
     return await call_next(request)
-
