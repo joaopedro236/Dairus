@@ -38,7 +38,7 @@ function App() {
   const [accountExists, setAccountExists] = useState(false);
   const [selectedPosts, setSelectedPosts] = useState(null);
 
-  const loadPosts = async (quantity) => {
+  const loadPosts = useCallback(async (quantity) => {
     postsRequestCount.current += 1;
     setPostsLoading(true);
 
@@ -48,7 +48,7 @@ function App() {
       postsRequestCount.current -= 1;
       if (postsRequestCount.current === 0) setPostsLoading(false);
     }
-  };
+  }, [setErrorMessage]);
 
   useEffect(() => {
     checkUserRequisition({
@@ -56,9 +56,12 @@ function App() {
       setLoading,
       setErrorMessage
     });
-     loadPosts(postsQuantity);
 
   }, []);
+
+  useEffect(() => {
+    if (accountExists) loadPosts(postsQuantity);
+  }, [accountExists, loadPosts, postsQuantity]);
 
   const [startNotification, setStartNotification] = useState(false);
 
@@ -108,11 +111,11 @@ function App() {
       setSection("Home");
       getUserRequisition(setUserInformations, setErrorMessage);
 
-      const loadPosts = async () => {
+      const markUserActive = async () => {
         await activeUser({ setErrorMessage });
 
       };
-      loadPosts();
+      markUserActive();
 
       const handleExit = () => {
         activeUser({
@@ -131,7 +134,6 @@ function App() {
   const addQuantityPost = () => {
     const newPostsQuantity = postsQuantity + 50;
     setPostsQuantity(newPostsQuantity);
-    loadPosts(newPostsQuantity);
   }
   const [profileActive, setProfileActive] = useState([])
   const refreshProfileActive = async () => {
