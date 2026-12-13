@@ -93,7 +93,10 @@ function Sidebar({
       data-side={side}
       data-variant={variant}
       data-collapsible={state === "collapsed" ? collapsible : ""}
-      className="group peer relative hidden shrink-0 md:block"
+      className={cn(
+        "group peer relative hidden shrink-0 md:block",
+        className
+      )}
     >
       <SidebarPrimitive.Gap
         data-slot="sidebar-gap"
