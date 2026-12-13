@@ -20,6 +20,15 @@
     gap: 20px;
     align-items: start;
 }
+
+.post-skeleton {
+    min-height: 190px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-card);
+    box-shadow: var(--shadow);
+    opacity: 0.45;
+}
 .home header {
     padding: 10px;
 }

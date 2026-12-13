@@ -5,7 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import {
   SidebarMenuButton,
   useSidebar,
-} from "@/components/ui/sidebar";
+} from "@/Components/ui/sidebar";
 import "./themebutton.css";
 
 const themeChangeEvent = "dairus:theme-change";

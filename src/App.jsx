@@ -1,7 +1,7 @@
 import "./StylesGlobals/reset.css";
 import "./StylesGlobals/root.css";
 import "./StylesGlobals/assets.css";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Loading from "./Pages/Loading/Loading";
 import CreateAccount from "./Pages/CreateAccount/CreateAccount";
 import Login from "./Pages/Login/Login";
@@ -24,7 +24,7 @@ import getProfilesRequisition from "./Requisitions/getProfiles";
 import {
   SidebarProvider,
   SidebarInset,
-} from "@/components/ui/sidebar";
+} from "@/Components/ui/sidebar";
 import Sidebar from "./Pages/SideBar/SideBar";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
@@ -32,9 +32,23 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [postsQuantity, setPostsQuantity] = useState(50)
   const [posts, setPosts] = useState([])
+  const [postsLoading, setPostsLoading] = useState(true)
+  const postsRequestCount = useRef(0)
   const [userInformations, setUserInformations] = useState({});
   const [accountExists, setAccountExists] = useState(false);
   const [selectedPosts, setSelectedPosts] = useState(null);
+
+  const loadPosts = async (quantity) => {
+    postsRequestCount.current += 1;
+    setPostsLoading(true);
+
+    try {
+      await getPostRequisition(setErrorMessage, setPosts, quantity);
+    } finally {
+      postsRequestCount.current -= 1;
+      if (postsRequestCount.current === 0) setPostsLoading(false);
+    }
+  };
 
   useEffect(() => {
     checkUserRequisition({
@@ -42,7 +56,7 @@ function App() {
       setLoading,
       setErrorMessage
     });
-     getPostRequisition(setErrorMessage, setPosts, postsQuantity);
+     loadPosts(postsQuantity);
 
   }, []);
 
@@ -117,9 +131,9 @@ function App() {
   const addQuantityPost = () => {
     const newPostsQuantity = postsQuantity + 50;
     setPostsQuantity(newPostsQuantity);
-    getPostRequisition(setErrorMessage, setPosts, newPostsQuantity);
+    loadPosts(newPostsQuantity);
   }
-  const refreshPosts = () => getPostRequisition(setErrorMessage, setPosts, postsQuantity);
+  const refreshPosts = () => loadPosts(postsQuantity);
   const [profileActive, setProfileActive] = useState([])
   const refreshProfileActive = async () => {
     const profiles = await getProfilesRequisition({
@@ -173,7 +187,7 @@ function App() {
               setErrorMessage={setErrorMessage}
               refreshPosts={refreshPosts}
             />
-            <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
+            <Home postsInformations={posts} postsLoading={postsLoading} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
             <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
             <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
             <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />

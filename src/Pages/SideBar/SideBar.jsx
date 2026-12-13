@@ -28,7 +28,7 @@ import {
     SidebarSeparator,
     SidebarTrigger,
     useSidebar,
-} from "@/components/ui/sidebar";
+} from "@/Components/ui/sidebar";
 
 const navigationItems = [
     { title: "Início", section: "Home", icon: Home },

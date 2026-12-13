@@ -2,7 +2,7 @@ import './home.css'
 import Post from '../../Components/Post/Post'
 import { useState } from 'react'
 import { Search, X } from 'lucide-react'
-export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts, addQuantityPost, refreshPosts }) {
+export default function Home({ postsInformations, postsLoading, setErrorMessage, section, setSelectedPosts, addQuantityPost, refreshPosts }) {
     const [search, setSearch] = useState('')
     
     const filterSearch = postsInformations?.filter((post) => {
@@ -36,23 +36,30 @@ export default function Home({ postsInformations, setErrorMessage, section, setS
                         )}
                     </div>
                 </header>
-                <div className="posts">
-
-
-                    {filterSearch?.map((post, index) => (
-                        <Post
-                            key={post.id || index}
-                            info={post}
-
-                            setErrorMessage={setErrorMessage}
-                            setSelectedPosts={setSelectedPosts}
-                            refreshPosts={refreshPosts}
-                        />
-                    ))}
-                </div>
-                <p className='text-center text-sm text-blue-600 cursor-pointer' onClick={addQuantityPost}>
-                    Ver mais posts
-                </p>
+                {postsLoading ? (
+                    <div className="posts post-skeletons" role="status" aria-label="Carregando posts">
+                        {Array.from({ length: 4 }, (_, index) => (
+                            <div className="post-skeleton" aria-hidden="true" key={index} />
+                        ))}
+                    </div>
+                ) : (
+                    <>
+                        <div className="posts">
+                            {filterSearch?.map((post, index) => (
+                                <Post
+                                    key={post.id || index}
+                                    info={post}
+                                    setErrorMessage={setErrorMessage}
+                                    setSelectedPosts={setSelectedPosts}
+                                    refreshPosts={refreshPosts}
+                                />
+                            ))}
+                        </div>
+                        <p className='text-center text-sm text-blue-600 cursor-pointer' onClick={addQuantityPost}>
+                            Ver mais posts
+                        </p>
+                    </>
+                )}
             </section>
                 
             
