@@ -1,3 +1,4 @@
+import asyncio
 import json
 import logging
 
@@ -5,6 +6,7 @@ from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
 from Database.Conn.chat import connect_database, poolChat
 from Database.Conn.release_database import release_database
+from Services.notification import notification
 
 router = APIRouter()
 connections = {}
@@ -214,6 +216,19 @@ async def chat(
                     "message": "Não foi possível salvar sua mensagem. Tente novamente.",
                 })
                 continue
+
+            if recipient_id and recipient_id not in connections[room_id]:
+                notification_result = await asyncio.to_thread(
+                    notification,
+                    f"Nova mensagem de {user_name}",
+                    recipient_id,
+                )
+                if not notification_result.get("Status"):
+                    logger.warning(
+                        "Could not send chat push notification to user %s: %s",
+                        recipient_id,
+                        notification_result.get("Error"),
+                    )
 
             for uid, connection in list(connections[room_id].items()):
                 if uid in (user_id, recipient_id):
