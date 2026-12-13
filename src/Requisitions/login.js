@@ -16,5 +16,6 @@ export default async function loginRequisition(token,formData,setErrorMessage,) 
         if (data?.Status) window.location.reload()
     } catch (error) {
         console.error(error)
+        setErrorMessage("Não foi possível conectar à API para fazer login. Tente novamente.")
     }
 }

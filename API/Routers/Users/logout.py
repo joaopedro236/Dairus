@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Request, Response
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
+from Services.session_cookie import delete_session_cookie
 
 router = APIRouter()
 
@@ -10,13 +11,7 @@ def logout(request: Request, response: Response):
     conn = None
     cursor = None
     try:
-        response.delete_cookie(
-            key="user_session_token",
-            httponly=True,
-            samesite="none",
-            secure=True,
-            path="/",
-        )
+        delete_session_cookie(request, response)
 
         session_token = request.cookies.get("user_session_token")
         if session_token:

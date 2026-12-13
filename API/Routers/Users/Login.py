@@ -1,17 +1,18 @@
-﻿from fastapi import APIRouter, Response
+﻿from fastapi import APIRouter, Request, Response
 from Schemas.Users.loginSchema import loginSchema
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from Services.recapcha import verify_recaptcha
+from Services.session_cookie import set_session_cookie
 
 ph = PasswordHasher()
 router = APIRouter()
 
 
 @router.post("/login")
-async def login(data: loginSchema, response: Response):
+async def login(data: loginSchema, request: Request, response: Response):
     conn = None
     cursor = None
     try:
@@ -30,15 +31,7 @@ async def login(data: loginSchema, response: Response):
             ph.verify(result[0], data.password)
         except VerifyMismatchError:
             return {"Status": False, "Error": "Invalid password"}
-        response.set_cookie(
-            key="user_session_token",
-            value=result[1],
-            httponly=True,
-            max_age=60 * 60 * 24 * 7,
-            samesite="none",
-            secure=True,
-            path="/",
-        )
+        set_session_cookie(request, response, str(result[1]))
         return {"Status": True}
     except Exception as e:
         return {"Status": False, "Error": str(e)}

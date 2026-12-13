@@ -1,10 +1,11 @@
-﻿from fastapi import APIRouter, Response
+﻿from fastapi import APIRouter, Request, Response
 from Schemas.Users.createAccount import createAccountSchema
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
 from Validation.createAccountValidation import createAccountValidation
 import uuid
 from Services.recapcha import verify_recaptcha
+from Services.session_cookie import set_session_cookie
 from argon2 import PasswordHasher
 
 router = APIRouter()
@@ -12,7 +13,7 @@ ph = PasswordHasher()
 
 
 @router.post("/createAccount")
-async def createAccount(data: createAccountSchema, responseCookie: Response):
+async def createAccount(data: createAccountSchema, request: Request, responseCookie: Response):
     conn = None
     cursor = None
 
@@ -34,15 +35,7 @@ async def createAccount(data: createAccountSchema, responseCookie: Response):
             (data.name, data.email, hashPassword, session_token),
         )
         conn.commit()
-        responseCookie.set_cookie(
-            key="user_session_token",
-            value=session_token,
-            httponly=True,
-            max_age=60 * 60 * 24 * 7,
-            samesite="none",
-            secure=True,
-            path="/",       
-        )
+        set_session_cookie(request, responseCookie, session_token)
         return {"Status": True}
     except Exception as e:
         return {"Status": False, "Error": str(e)}

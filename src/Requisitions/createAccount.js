@@ -20,6 +20,7 @@ export default async function createAccountRequisition(data, setLoading, setErro
 
     } catch (error) {
         console.error(error)
+        setErrorMessage("Não foi possível conectar à API para criar a conta. Tente novamente.")
     } finally {
         setLoading(false)
     }

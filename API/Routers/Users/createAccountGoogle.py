@@ -1,4 +1,4 @@
-﻿from fastapi import APIRouter, Response
+﻿from fastapi import APIRouter, Request, Response
 from google.oauth2 import id_token
 from google.auth.transport import requests
 from Schemas.Users.createAccountGoogle import createAccountGoogleSchema
@@ -9,6 +9,7 @@ import os
 from Services.recapcha import verify_recaptcha
 from argon2 import PasswordHasher
 from Validation.createAccountGoogleValidation import createAccountGoogleValidation
+from Services.session_cookie import set_session_cookie
 
 ph = PasswordHasher()
 
@@ -17,7 +18,7 @@ GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID")
 
 
 @router.post("/createAccount/googleAuth")
-async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response):
+async def googleLogin(data: createAccountGoogleSchema, request: Request, responseCookie: Response):
     conn = None
     cursor = None
 
@@ -67,28 +68,15 @@ async def googleLogin(data: createAccountGoogleSchema, responseCookie: Response)
                 'select session_token from users where email = %s', (email,)
             )
             session_token = cursor.fetchone()[0]
-            responseCookie.set_cookie(
-                key="user_session_token",
-                value=session_token,
-                httponly=True,
-                max_age=60 * 60 * 24 * 14,
-                samesite="none",
-                secure=True,
-                path="/",
-            )
-
         if not user:
             raise Exception("Error creating user")
 
         conn.commit()
-        responseCookie.set_cookie(
-            key="user_session_token",
-            value=session_token,
-            httponly=True,
+        set_session_cookie(
+            request,
+            responseCookie,
+            session_token,
             max_age=60 * 60 * 24 * 14,
-            samesite="none",
-            secure=True,
-            path="/",
         )
 
         return {"Status": True}
