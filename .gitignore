@@ -28,8 +28,6 @@ cryptography
 *cryptography
 decryption
 *decryption
-!src/cryptography/
-!src/decryption/
 
 .env
 .env.*

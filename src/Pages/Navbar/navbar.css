@@ -188,7 +188,7 @@
     transform: translateX(3px);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 767px) {
     .navbar-content {
         width: calc(100% - 36px);
         height: 66px;

@@ -12,7 +12,7 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
   return (
     <>
       <Accessibility ref={accessibilityRef} />
-      <header className="Navbar">
+      <header className="Navbar lg:hidden!" >
         <div className="navbar-content">
           <div aria-label="Dairus" style={{
             display: 'inline-flex',

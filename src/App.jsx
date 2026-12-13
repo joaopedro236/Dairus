@@ -21,6 +21,11 @@ import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive
 import activeUser from "./Requisitions/activeUser";
 import Chat from "./Components/Chat/Chat";
 import getProfilesRequisition from "./Requisitions/getProfiles";
+import {
+  SidebarProvider,
+  SidebarInset,
+} from "@/components/ui/sidebar";
+import Sidebar from "./Pages/SideBar/SideBar";
 function App() {
   const [errorMessage, setErrorMessage] = useState("");
   const [section, setSection] = useState("login");
@@ -109,32 +114,6 @@ function App() {
       };
     }
   }, [accountExists]);
-  useEffect(() => {
-    if (!accountExists) {
-      document.body.style.paddingTop = "";
-      return;
-    }
-
-    const navbar = document.querySelector(".Navbar");
-    if (!navbar) return;
-
-    const originalPosition = navbar.style.position;
-    const originalTop = navbar.style.top;
-    const updateBodyPadding = () => {
-      navbar.style.position = "fixed";
-      navbar.style.top = "0";
-      document.body.style.paddingTop = `${navbar.getBoundingClientRect().height + 20}px`;
-    };
-
-    updateBodyPadding();
-    window.addEventListener("resize", updateBodyPadding);
-    return () => {
-      window.removeEventListener("resize", updateBodyPadding);
-      navbar.style.position = originalPosition;
-      navbar.style.top = originalTop;
-      document.body.style.paddingTop = "";
-    };
-  }, [accountExists]);
   const addQuantityPost = () => {
     const newPostsQuantity = postsQuantity + 50;
     setPostsQuantity(newPostsQuantity);
@@ -170,33 +149,51 @@ function App() {
           setSection={setSection}
         />
       </section>
-      <main className={`${accountExists ? "flex" : "hidden"} flex-col `}>
-        <Navbar userInformations={userInformations} setSection={setSection} setErrorMessage={setErrorMessage} setAccountExists={setAccountExists} />
-        <PostsActive
-          setSelectedPosts={setSelectedPosts}
-          selectedPosts={selectedPosts}
-          setErrorMessage={setErrorMessage}
-          refreshPosts={refreshPosts}
-        />
-        <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
-        <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
-        <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
-        <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
-        <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
-        <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} refreshPosts={refreshPosts} refreshProfileActive={refreshProfileActive} />
-        <Chat
-          section={section}
-          currentUserId={userInformations?.id}
-          recipientUserId={profileActive?.id}
-          recipientName={profileActive?.name}
-          recipientImage={profileActive?.image_url}
-          recipientOnline={profileActive?.active}
-          currentUserName={userInformations?.name}
-          currentUserImage={userInformations?.image_url}
-          onClose={() => setSection("searchProfileActive")}
-          onOpenChat={() => setSection("Chat")}
-        />
-      </main>
+      <div className={`${accountExists ? "flex" : "hidden"} flex-col`}>
+        <SidebarProvider>
+          {accountExists && (
+            <Sidebar
+              userInformations={userInformations}
+              activeSection={section}
+              setSection={setSection}
+              setErrorMessage={setErrorMessage}
+              setAccountExists={setAccountExists}
+            />
+          )}
+          <SidebarInset>
+            {accountExists && (
+              <Navbar
+                userInformations={userInformations}
+                setSection={setSection}
+              />
+            )}
+            <PostsActive
+              setSelectedPosts={setSelectedPosts}
+              selectedPosts={selectedPosts}
+              setErrorMessage={setErrorMessage}
+              refreshPosts={refreshPosts}
+            />
+            <Home postsInformations={posts} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
+            <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
+            <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
+            <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
+            <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
+            <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} refreshPosts={refreshPosts} refreshProfileActive={refreshProfileActive} />
+            <Chat
+              section={section}
+              currentUserId={userInformations?.id}
+              recipientUserId={profileActive?.id}
+              recipientName={profileActive?.name}
+              recipientImage={profileActive?.image_url}
+              recipientOnline={profileActive?.active}
+              currentUserName={userInformations?.name}
+              currentUserImage={userInformations?.image_url}
+              onClose={() => setSection("searchProfileActive")}
+              onOpenChat={() => setSection("Chat")}
+            />
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
     </>
   );
 }
