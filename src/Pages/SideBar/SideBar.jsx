@@ -95,7 +95,7 @@ export default function Sidebar({
                 <SidebarContent className="!gap-6 !p-4">
                     <SidebarGroup className="!w-full !p-0">
                         {!isCollapsed && (
-                            <SidebarGroupLabel className="!px-2">
+                            <SidebarGroupLabel className="!px-2 text-sm!">
                                 Navegação principal
                             </SidebarGroupLabel>
                         )}
@@ -126,7 +126,7 @@ export default function Sidebar({
 
                     <SidebarGroup className="!w-full !p-0">
                         {!isCollapsed && (
-                            <SidebarGroupLabel className="!px-2">
+                            <SidebarGroupLabel className="!px-2 text-sm!">
                                 Preferências
                             </SidebarGroupLabel>
                         )}
