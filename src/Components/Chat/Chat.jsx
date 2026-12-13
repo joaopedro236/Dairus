@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import hiddenPhoto from "../../assets/no-profile-picture-icon.webp";
 import "./chat.css";
 import cryptMessage from "@/cryptography/crypt";
@@ -94,10 +94,10 @@ export default function Chat({
     if (section === "Chat") setNotification("");
   }, [section]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const messageList = messagesContainerRef.current;
     if (messageList) messageList.scrollTop = messageList.scrollHeight;
-  }, [messages]);
+  }, [messages, section, activeTab]);
 
   useEffect(() => {
     if (!currentUserId || !recipientUserId) return undefined;
