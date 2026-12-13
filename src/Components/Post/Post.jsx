@@ -116,6 +116,7 @@ export default function Post({ info, setErrorMessage, setSelectedPosts, onPostUp
                             isOnline={info?.active}
                             alt="image user"
                             loading="lazy"
+                            className="post-author-avatar"
                         />
                         <p className=' text-gray'>{info?.name}</p>
                     </header>

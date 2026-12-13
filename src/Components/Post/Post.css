@@ -43,13 +43,21 @@
     min-width: 0;
 }
 
-.post header .profile-avatar {
-    width: 38px;
-    height: 38px;
-    flex: 0 0 38px;
+.post header .post-author-avatar {
+    --post-author-avatar-size: 38px;
+    width: var(--post-author-avatar-size);
+    height: var(--post-author-avatar-size);
+    min-width: var(--post-author-avatar-size);
+    max-width: var(--post-author-avatar-size);
+    min-height: var(--post-author-avatar-size);
+    max-height: var(--post-author-avatar-size);
+    flex: 0 0 var(--post-author-avatar-size);
+    overflow: hidden;
 }
 
-.post header .profile-avatar__image {
+.post header .post-author-avatar .profile-avatar__image {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     object-position: center;
     background: var(--bg-muted);
@@ -200,10 +208,8 @@
         gap: 12px;
     }
 
-    .post header .profile-avatar {
-        width: 34px;
-        height: 34px;
-        flex-basis: 34px;
+    .post header .post-author-avatar {
+        --post-author-avatar-size: 34px;
     }
 
     .post h1 {
