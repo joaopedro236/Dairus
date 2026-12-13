@@ -72,9 +72,9 @@ export default function Sidebar({
 
     return (
         <>
-            <Accessibility ref={accessibilityRef} className="hidden md:flex" />
+            <Accessibility ref={accessibilityRef}  />
 
-            <SidebarLayout collapsible="icon">
+            <SidebarLayout collapsible="icon" className="hidden md:flex">
                 <SidebarHeader className="px-4 py-3">
                     <div
                         className={`flex h-10 w-full items-center ${isCollapsed ? "justify-center" : "justify-between"
