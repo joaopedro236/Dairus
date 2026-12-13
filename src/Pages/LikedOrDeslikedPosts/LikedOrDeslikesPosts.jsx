@@ -13,7 +13,7 @@ function filterPosts(posts, filter) {
     );
 }
 
-export default function LikedOrDislikedPosts({ section, setErrorMessage, setSelectedPosts,setSection, selectedPosts, refreshPosts }) {
+export default function LikedOrDislikedPosts({ section, setErrorMessage, setSelectedPosts,setSection, selectedPosts, onPostUpdated }) {
     const [likedPosts, setLikedPosts] = useState([]);
     const [deslikedPosts, setDeslikedPosts] = useState([]);
     const [likedFilter, setLikedFilter] = useState("");
@@ -22,6 +22,21 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage, setSele
 
     const refreshLikedPosts = () =>
         getLikedPostsRequisition(setErrorMessage, setLikedPosts, setDeslikedPosts);
+
+    const handlePostUpdated = (updatedPost) => {
+        onPostUpdated?.(updatedPost);
+
+        const updateMembership = (posts, membership) => {
+            const existingPost = posts.find((post) => String(post.id) === String(updatedPost.id));
+            const isMember = updatedPost[membership] ?? Boolean(existingPost);
+            const updatedPosts = posts.filter((post) => String(post.id) !== String(updatedPost.id));
+            if (!isMember) return updatedPosts;
+            return [{ ...existingPost, ...updatedPost }, ...updatedPosts];
+        };
+
+        setLikedPosts((posts) => updateMembership(posts, "liked"));
+        setDeslikedPosts((posts) => updateMembership(posts, "disliked"));
+    };
 
     useEffect(() => {
         if (section !== "LikedOrDeslikedPosts") return;
@@ -87,10 +102,7 @@ export default function LikedOrDislikedPosts({ section, setErrorMessage, setSele
                                         setErrorMessage={setErrorMessage}
                                         setSelectedPosts={setSelectedPosts}
                                         selectedPosts={selectedPosts}
-                                        refreshPosts={async () => {
-                                            await refreshPosts?.();
-                                            await refreshLikedPosts();
-                                        }}
+                                        onPostUpdated={handlePostUpdated}
                                     />
                                 ))}
                             </div>

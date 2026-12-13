@@ -1,7 +1,7 @@
 import "./StylesGlobals/reset.css";
 import "./StylesGlobals/root.css";
 import "./StylesGlobals/assets.css";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Loading from "./Pages/Loading/Loading";
 import CreateAccount from "./Pages/CreateAccount/CreateAccount";
 import Login from "./Pages/Login/Login";
@@ -133,18 +133,54 @@ function App() {
     setPostsQuantity(newPostsQuantity);
     loadPosts(newPostsQuantity);
   }
-  const refreshPosts = () => loadPosts(postsQuantity);
   const [profileActive, setProfileActive] = useState([])
   const refreshProfileActive = async () => {
     const profiles = await getProfilesRequisition({
       setErrorMessage,
-      setProfiles: () => { }
+      setProfiles: () => { },
+      setLoading: () => { }
     });
     const updatedProfile = profiles?.find(
       (profile) => String(profile.id) === String(profileActive?.id)
     );
     if (updatedProfile) setProfileActive(updatedProfile);
   };
+  const updatePostData = useCallback((updatedPost) => {
+    if (!updatedPost?.id) return;
+
+    const matchesPost = (post) => String(post.id) === String(updatedPost.id);
+    const updateCollection = (collection = []) =>
+      collection.map((post) => matchesPost(post) ? { ...post, ...updatedPost } : post);
+
+    setPosts((currentPosts) => updateCollection(currentPosts));
+    setUserInformations((currentUser) => {
+      if (!currentUser) return currentUser;
+
+      const currentRepostedPost = currentUser.repostedPosts?.find(matchesPost);
+      const repostedPost = {
+        ...(currentRepostedPost || {}),
+        ...updatedPost
+      };
+      const repostedPosts = (currentUser.repostedPosts || []).filter(
+        (post) => !matchesPost(post)
+      );
+
+      if (updatedPost.reposted) repostedPosts.push(repostedPost);
+
+      return {
+        ...currentUser,
+        posts: updateCollection(currentUser.posts),
+        repostedPosts
+      };
+    });
+    setProfileActive((currentProfile) => {
+      if (!currentProfile?.id) return currentProfile;
+      return {
+        ...currentProfile,
+        repostedPosts: updateCollection(currentProfile.repostedPosts)
+      };
+    });
+  }, []);
   return (
     <>
 
@@ -185,14 +221,14 @@ function App() {
               setSelectedPosts={setSelectedPosts}
               selectedPosts={selectedPosts}
               setErrorMessage={setErrorMessage}
-              refreshPosts={refreshPosts}
+              onPostUpdated={updatePostData}
             />
-            <Home postsInformations={posts} postsLoading={postsLoading} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} refreshPosts={refreshPosts} />
-            <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
-            <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} refreshPosts={refreshPosts} />
+            <Home postsInformations={posts} postsLoading={postsLoading} section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} addQuantityPost={addQuantityPost} onPostUpdated={updatePostData} />
+            <LikedOrDislikedPosts section={section} setErrorMessage={setErrorMessage} setSection={setSection} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} onPostUpdated={updatePostData} />
+            <Profile userInformations={userInformations} section={section} setSection={setSection} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} selectedPosts={selectedPosts} onPostUpdated={updatePostData} />
             <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
             <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
-            <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} refreshPosts={refreshPosts} refreshProfileActive={refreshProfileActive} />
+            <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} onPostUpdated={updatePostData} refreshProfileActive={refreshProfileActive} />
             <Chat
               section={section}
               currentUserId={userInformations?.id}

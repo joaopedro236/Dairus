@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from "react";
-import { auto, enable, disable, isEnabled } from "darkreader";
+import { enable, disable, isEnabled } from "darkreader";
 import { Moon, Sun } from "lucide-react";
 import {
   SidebarMenuButton,
@@ -42,12 +42,13 @@ function SidebarThemeButton({ dark, onClick }) {
 }
 
 export default function ThemeButton({ variant = "navbar" }) {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
 
   useEffect(() => {
     mountedThemeButtons += 1;
     if (mountedThemeButtons === 1) {
-      auto({
+      document.documentElement.classList.add("dark");
+      enable({
         brightness: 100,
         contrast: 90,
         sepia: 0,

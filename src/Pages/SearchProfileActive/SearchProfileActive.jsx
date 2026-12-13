@@ -4,7 +4,7 @@ import SpecularButton from '../../MotionBits/SpecularButton';
 import Post from '../../Components/Post/Post';
 import ProfileAvatar from '../../Components/ProfileAvatar/ProfileAvatar';
 import { useState, useEffect } from 'react';
-export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts, currentUserId, setSection, refreshPosts }) {
+export default function SearchProfileActive({ section, profileActive, setErrorMessage, setSelectedPosts, currentUserId, setSection, onPostUpdated, refreshProfileActive }) {
   const [isFollowing, setIsFollowing] = useState(false)
   const [followersQuantity, setFollowersQuantity] = useState(profileActive?.followersQuantity ?? 0)
 
@@ -84,7 +84,7 @@ export default function SearchProfileActive({ section, profileActive, setErrorMe
               info={post}
               setErrorMessage={setErrorMessage}
               setSelectedPosts={setSelectedPosts}
-              refreshPosts={refreshPosts}
+              onPostUpdated={onPostUpdated}
             />
           ))}
           {!profileActive?.repostedPosts?.length && (

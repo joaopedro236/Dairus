@@ -2,7 +2,7 @@ import './home.css'
 import Post from '../../Components/Post/Post'
 import { useState } from 'react'
 import { Search, X } from 'lucide-react'
-export default function Home({ postsInformations, postsLoading, setErrorMessage, section, setSelectedPosts, addQuantityPost, refreshPosts }) {
+export default function Home({ postsInformations, postsLoading, setErrorMessage, section, setSelectedPosts, addQuantityPost, onPostUpdated }) {
     const [search, setSearch] = useState('')
     
     const filterSearch = postsInformations?.filter((post) => {
@@ -51,7 +51,7 @@ export default function Home({ postsInformations, postsLoading, setErrorMessage,
                                     info={post}
                                     setErrorMessage={setErrorMessage}
                                     setSelectedPosts={setSelectedPosts}
-                                    refreshPosts={refreshPosts}
+                                    onPostUpdated={onPostUpdated}
                                 />
                             ))}
                         </div>

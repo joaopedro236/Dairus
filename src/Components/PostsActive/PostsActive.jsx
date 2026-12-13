@@ -9,7 +9,7 @@ import addRepostedRequisition from '../../Requisitions/addReposted';
 import { ResponsiveContainer, LineChart, BarChart, Line, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import SpecularButton from '../../MotionBits/SpecularButton';
 import { Globe, parseGlobeLocation } from '@/Components/ui/globe';
-export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage, refreshPosts }) {
+export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorMessage, onPostUpdated }) {
     const [likes, setLikes] = useState(selectedPosts?.likes || 0);
     const [deslikes, setDeslikes] = useState(selectedPosts?.deslikes || 0);
     const [likeLoading, setLikeLoading] = useState(false);
@@ -52,14 +52,14 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
 
             setComments(prev => [...prev, newComment]);
 
-            setSelectedPosts(prev => {
-                if (!prev) return prev;
-                const currentComments = prev.comments || [];
-                return { ...prev, comments: [...currentComments, newComment] };
-            });
+            const updatedPost = {
+                ...selectedPosts,
+                comments: [...(selectedPosts.comments || []), newComment]
+            };
+            setSelectedPosts(updatedPost);
+            onPostUpdated?.(updatedPost);
 
             form.reset();
-            await refreshPosts?.();
         }
 
         commentLoadingRef.current = false;
@@ -88,13 +88,20 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         };
         const timeout = setTimeout(async () => {
             const result = await addViewRequisition({ setErrorMessage, data });
-            if (result?.Status) await refreshPosts?.();
+            if (result?.Status) {
+                const updatedPost = {
+                    ...selectedPosts,
+                    viewsQuantity: (Number(selectedPosts.viewsQuantity) || 0) + 1
+                };
+                setSelectedPosts(updatedPost);
+                onPostUpdated?.(updatedPost);
+            }
         }, 15000);
 
         return () => {
             clearTimeout(timeout);
         };
-    }, [selectedPosts, refreshPosts]);
+    }, [selectedPosts, onPostUpdated, setSelectedPosts, setErrorMessage]);
 
     useEffect(() => {
         if (selectedPosts == null) return;
@@ -120,7 +127,8 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         const result = await addLikeRequisition(setErrorMessage, selectedPosts.id);
         if (result?.Status && Number.isInteger(result.likes)) {
             setLikes(result.likes);
-            await refreshPosts?.();
+            setSelectedPosts(prev => prev ? { ...prev, likes: result.likes, liked: result.liked } : prev);
+            onPostUpdated?.({ ...selectedPosts, likes: result.likes, liked: result.liked });
         }
         setLikeLoading(false);
     };
@@ -133,7 +141,8 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         const result = await deslikesRequisition(setErrorMessage, selectedPosts.id);
         if (result?.Status && Number.isInteger(result.deslikes)) {
             setDeslikes(result.deslikes);
-            await refreshPosts?.();
+            setSelectedPosts(prev => prev ? { ...prev, deslikes: result.deslikes, disliked: result.disliked } : prev);
+            onPostUpdated?.({ ...selectedPosts, deslikes: result.deslikes, disliked: result.disliked });
         }
         setDeslikeLoading(false);
     };
@@ -150,7 +159,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
         if (result?.Status) {
             setReposted(result.reposted);
             setSelectedPosts(prev => prev ? { ...prev, reposted: result.reposted } : prev);
-            await refreshPosts?.();
+            onPostUpdated?.({ ...selectedPosts, reposted: result.reposted });
         }
         setRepostedLoading(false);
     };
