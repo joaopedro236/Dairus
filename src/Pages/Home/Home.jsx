@@ -1,6 +1,7 @@
 import './home.css'
 import Post from '../../Components/Post/Post'
 import { useState } from 'react'
+import { Search, X } from 'lucide-react'
 export default function Home({ postsInformations, setErrorMessage, section, setSelectedPosts, addQuantityPost, refreshPosts }) {
     const [search, setSearch] = useState('')
     
@@ -11,7 +12,29 @@ export default function Home({ postsInformations, setErrorMessage, section, setS
         <>
             <section className={`home ${section === 'Home' ? 'flex' : 'hidden'} flex-col gap-5`}>
                 <header className='flex flex-col items-center justify-center'>
-                    <input type="search" name="search" id="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder='Procure o post que você deseja' className='bg-primary w-full inputSearch '/>
+                    <div className="home-search">
+                        <Search className="home-search-icon" aria-hidden="true" />
+                        <input
+                            type="search"
+                            name="search"
+                            id="search"
+                            aria-label="Pesquisar posts"
+                            value={search}
+                            onChange={(event) => setSearch(event.target.value)}
+                            placeholder="Procure o post que você deseja"
+                            className="bg-primary w-full inputSearch home-search-input"
+                        />
+                        {search && (
+                            <button
+                                type="button"
+                                className="home-search-clear"
+                                aria-label="Limpar pesquisa"
+                                onClick={() => setSearch("")}
+                            >
+                                <X aria-hidden="true" />
+                            </button>
+                        )}
+                    </div>
                 </header>
                 <div className="posts">
 

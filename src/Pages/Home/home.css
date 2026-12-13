@@ -29,6 +29,60 @@
     border-radius: 10px;
     max-width: 950px;
 }
+
+.home-search {
+    position: relative;
+    width: 100%;
+    max-width: 950px;
+}
+
+.home-search-input {
+    padding: 15px 48px;
+}
+
+.home-search-input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.home-search-icon,
+.home-search-clear {
+    position: absolute;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    color: var(--text-gray);
+    transform: translateY(-50%);
+}
+
+.home-search-icon {
+    left: 16px;
+    pointer-events: none;
+}
+
+.home-search-clear {
+    right: 16px;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.home-search-clear:hover {
+    color: var(--text-primary);
+}
+
+.home-search-clear:focus-visible {
+    outline: 2px solid var(--focus-color);
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+.home-search-clear svg {
+    width: 18px;
+    height: 18px;
+}
 @media (min-width: 768px) {
     .posts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
