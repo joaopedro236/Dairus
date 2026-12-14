@@ -36,13 +36,22 @@ async def notificationCenter(websocket: WebSocket, user_id: str):
     conn = None
     cursor = None
     pubsub = None
+    redis_pubsub_ready = False
     listener_task = None
     receive_task = None
     try:
         if shared_redis:
-            await shared_redis.ping()
-            pubsub = shared_redis.pubsub()
-            await pubsub.subscribe(_notification_channel(user_key))
+            try:
+                await shared_redis.ping()
+                pubsub = shared_redis.pubsub()
+                await pubsub.subscribe(_notification_channel(user_key))
+                redis_pubsub_ready = True
+            except RedisError:
+                logger.warning(
+                    "Redis unavailable; using local notifications for user %s",
+                    user_key,
+                    exc_info=True,
+                )
 
         conn, cursor = connect_database()
         cursor.execute(
@@ -52,7 +61,7 @@ async def notificationCenter(websocket: WebSocket, user_id: str):
         history = row[0] if row and row[0] else []
         await websocket.send_json({"type": "history", "data": history})
 
-        if shared_redis:
+        if redis_pubsub_ready:
             async def send_new_notifications():
                 async for event in pubsub.listen():
                     if event.get("type") == "message":
@@ -123,8 +132,15 @@ async def notify_user(user_id, text: str):
         release_database(conn, cursor,poolUser      )
 
     if shared_redis:
-        await shared_redis.publish(_notification_channel(str(user_id)), text)
-        return
+        try:
+            await shared_redis.publish(_notification_channel(str(user_id)), text)
+            return
+        except RedisError:
+            logger.warning(
+                "Redis unavailable; using local notification for user %s",
+                user_id,
+                exc_info=True,
+            )
 
     websocket = active_connections.get(str(user_id))
     if websocket:
