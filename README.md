@@ -25,7 +25,7 @@ Dairus é uma aplicação full-stack para criar contas, publicar conteúdos, con
 - Separação de publicações curtidas e descurtidas
 - Seguimento de perfis e indicação de usuários ativos
 - Chat em tempo real com histórico persistido no PostgreSQL
-- Cache opcional de publicações com Redis
+- Cache de publicações e transmissão em tempo real de notificações entre instâncias com Redis
 - Notificações com OneSignal
 - Interface responsiva e recursos de acessibilidade
 - Limitação de requisições por endereço IP
@@ -139,7 +139,7 @@ Copy-Item .env.example .env
 | `GOOGLE_CLIENT_ID` | Backend | Validação de tokens do Google |
 | `RECAPTCHA_SECRET_KEY` | Backend | Chave secreta do reCAPTCHA |
 | `FRONTEND_URLS` | Backend | Origens permitidas pelo CORS, separadas por vírgula |
-| `REDIS_URL` | Backend | URL de conexão com Redis |
+| `REDIS_URL` | Backend | URL de conexão com Redis para cache e notificações em tempo real entre instâncias |
 | `IMGBB_URL` | Backend | Chave ou configuração da integração com ImgBB |
 | `GROQ_API_KEY` | Backend | Chave opcional da API Groq |
 | `ONESIGNAL_APP_ID` | Backend | ID do aplicativo OneSignal |
