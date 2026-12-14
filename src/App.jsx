@@ -21,6 +21,7 @@ import SearchProfileActive from "./Pages/SearchProfileActive/SearchProfileActive
 import activeUser from "./Requisitions/activeUser";
 import Chat from "./Components/Chat/Chat";
 import getProfilesRequisition from "./Requisitions/getProfiles";
+import NotificationCenter from "./Pages/NotificationCenter/NotificationCenter";
 import {
   SidebarProvider,
   SidebarInset,
@@ -231,6 +232,7 @@ function App() {
             <SearchProfile section={section} setErrorMessage={setErrorMessage} setProfileActive={setProfileActive} setSection={setSection} />
             <CreatePost section={section} setErrorMessage={setErrorMessage} setLoading={setLoading} />
             <SearchProfileActive section={section} profileActive={profileActive} setErrorMessage={setErrorMessage} setSelectedPosts={setSelectedPosts} currentUserId={userInformations?.id} setSection={setSection} onPostUpdated={updatePostData} refreshProfileActive={refreshProfileActive} />
+            <NotificationCenter section={section} id={userInformations?.id} />
             <Chat
               section={section}
               currentUserId={userInformations?.id}

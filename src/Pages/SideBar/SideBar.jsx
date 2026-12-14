@@ -6,6 +6,7 @@ import {
     UserRound,
     ThumbsUp,
     Search,
+    Bell,
     Accessibility as AccessibilityIcon,
     LogOut,
 } from "lucide-react";
@@ -44,6 +45,11 @@ const navigationItems = [
         section: "SearchProfiles",
         icon: Search,
     },
+    {
+        title:'Central de notificação',
+        section: 'NotificationCenter',
+        icon: Bell
+    }
 ];
 
 export default function Sidebar({

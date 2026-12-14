@@ -9,13 +9,13 @@ active_connections: dict[str, WebSocket] = {}
 @router.websocket("/notificationCenter/{userID}")
 async def notificationCenter(websocket: WebSocket, user_id: str):
     await websocket.accept()
-    active_connections[user_id] = websocket
+    active_connections[str(user_id)] = websocket
     conn = None
     cursor = None
     try:
         conn, cursor = connect_database()
         cursor.execute(
-            "SELECT notifications FROM users WHERE id = %s;", (user_id,)
+            "SELECT notification FROM users WHERE id = %s;", (user_id,)
         )
         row = cursor.fetchone()
         history = row[0] if row and row[0] else []
@@ -23,8 +23,10 @@ async def notificationCenter(websocket: WebSocket, user_id: str):
         while True:
             await websocket.receive_text()
     except WebSocketDisconnect:
-        active_connections.pop(user_id, None)
+        active_connections.pop(str(user_id), None)
     finally:
+        if active_connections.get(str(user_id)) is websocket:
+            active_connections.pop(str(user_id), None)
         release_database(conn, cursor, poolUser)
 
 async def notify_user(user_id, text: str):
@@ -33,12 +35,12 @@ async def notify_user(user_id, text: str):
     try:
         conn, cursor = connect_database()
         cursor.execute(
-            """INSERT INTO users (id, notifications)
+            """INSERT INTO users (id, notification)
                 VALUES (%s, ARRAY[%s])
                 ON CONFLICT (id)
-                DO UPDATE SET notifications = array_append(
-                    COALESCE(users.notifications, '{}'), 
-                    EXCLUDED.notifications[1]
+                DO UPDATE SET notification = array_append(
+                    COALESCE(users.notification, '{}'),
+                    EXCLUDED.notification[1]
                 );
             """,
             (user_id, text)
@@ -47,6 +49,6 @@ async def notify_user(user_id, text: str):
     finally:
         release_database(conn, cursor,poolUser      )
 
-    websocket = active_connections.get(user_id)
+    websocket = active_connections.get(str(user_id))
     if websocket:
-        await websocket.send_text(text)
+        await websocket.send_json({"type": "new", "data": text})
