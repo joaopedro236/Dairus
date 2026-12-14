@@ -88,13 +88,6 @@ async def followProfile(data: followProfile, request: Request):
         if not result:
             return {"Status": False, "Error": "Post or user not found"}
         if result[0] and result[1]:
-            notification_result = notification(
-                f"{result[2]} começou a seguir você!",
-                result[0]
-            )
-        else:
-            notification_result = {"Status": False, "Skipped": "unfollow"}
-        if result[0] and result[1]:
             await notify_user(
                 result[0],
                 f"(Novo seguidor!) {result[2]} começou a seguir você! {date()}",
@@ -103,6 +96,12 @@ async def followProfile(data: followProfile, request: Request):
                 result[3],
                 f"(Você seguiu um perfil!) Você seguiu o perfil {data.name}! {date()}",
             )
+            notification_result = notification(
+                f"{result[2]} começou a seguir você!",
+                result[0]
+            )
+        else:
+            notification_result = {"Status": False, "Skipped": "unfollow"}
 
         return {"Status": True, "notification": notification_result}
     except Exception as e:
