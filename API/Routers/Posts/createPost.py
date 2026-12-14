@@ -6,11 +6,13 @@ from Services.imgbb import imgbbUpload
 from Database.Conn.posts import connect_database, poolPost
 from Database.Conn.release_database import release_database
 from Validation.editProfileValidation import editProfileValidation
+from Services.date import date
+from Routers.Users.notificationCenter import notify_user
 router = APIRouter()
 
 
 @router.post("/createPost")
-def create_post(
+async def create_post(
     request: Request,
     title: str = Form(...),
     description: str = Form(...),
@@ -103,7 +105,8 @@ def create_post(
             )
             UPDATE users
             SET posts_quantity = COALESCE(posts_quantity, 0) + 1
-            WHERE session_token = (SELECT session_token FROM post);
+            WHERE session_token = (SELECT session_token FROM post)
+            RETURNING id;
             """,
             (
                 title,
@@ -118,7 +121,16 @@ def create_post(
             ),
         )
 
+        created_by = cursor.fetchone()
+        if not created_by:
+            conn.rollback()
+            return {"Status": False, "Error": "Post creator not found"}
+
         conn.commit()
+        await notify_user(
+            created_by[0],
+            f"(Publicação criada!) Você criou uma publicação! {date()}",
+        )
         return {"Status": True}
     except Exception as e:
         conn.rollback()

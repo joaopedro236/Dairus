@@ -3,12 +3,13 @@ from Database.Conn.users import connect_database, poolUser
 from Database.Conn.release_database import release_database
 from Schemas.Users.followProfile import followProfile
 from Services.notification import notification
-
+from Services.date import date
+from Routers.Users.notificationCenter import notify_user
 router = APIRouter()
 
 
 @router.post("/followProfile")
-def followProfile(data: followProfile, request: Request):
+async def followProfile(data: followProfile, request: Request):
     conn = None
     cursor = None
     try:
@@ -88,6 +89,9 @@ def followProfile(data: followProfile, request: Request):
             )
         else:
             notification_result = {"Status": False, "Error": "Post owner not found"}
+        if result[0]:
+            await notify_user(result[0], f"(Você seguiu um perfil!) Você seguiu o {data.name}! {date()}")
+
         return {"Status": True}
     except Exception as e:
         return {"Status": False, "Error": str(e)}

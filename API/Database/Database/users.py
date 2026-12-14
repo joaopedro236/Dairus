@@ -19,7 +19,8 @@ def database():
         posts_quantity INTEGER NOT NULL DEFAULT 0,
         follower_session_token UUID[],
         reposted int[],
-        active bool default false
+        active bool default false,
+        notification text[]
         )""")
         conn.commit()
     except Exception:

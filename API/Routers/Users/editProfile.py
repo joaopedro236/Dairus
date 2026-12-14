@@ -4,6 +4,8 @@ from Database.Conn.users import connect_database, poolUser
 from Services.imgbb import imgbbUpload
 from argon2 import PasswordHasher
 from Validation.editProfileValidation import editProfileValidation
+from Services.date import date
+from Routers.Users.notificationCenter import notify_user
 ph = PasswordHasher()
 
 router = APIRouter()
@@ -71,6 +73,7 @@ async def edit_profile(
         cursor.execute(f"UPDATE users SET {columns} WHERE id = %s", tuple(values))
 
         conn.commit()
+        await notify_user(user[0], f"(Atualização) Seu perfil foi atualizado! {date()}")
 
         return {"Status": True, "Message": "Profile updated successfully"}
 

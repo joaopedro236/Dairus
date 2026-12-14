@@ -2,10 +2,12 @@
 from Database.Conn.release_database import release_database
 from fastapi import APIRouter, Request
 from Schemas.Posts.like import idPostSchema
+from Services.date import date
+from Routers.Users.notificationCenter import notify_user
 
 router = APIRouter()
 @router.post('/deslike')
-def deslike(data: idPostSchema, request: Request):
+async def deslike(data: idPostSchema, request: Request):
     conn = None
     cursor = None
     try:
@@ -30,7 +32,12 @@ def deslike(data: idPostSchema, request: Request):
         WHERE id = %s
         RETURNING
             deslikes,
-            %s::uuid = ANY(disliked_by_user_session_token) AS disliked
+            %s::uuid = ANY(disliked_by_user_session_token) AS disliked,
+            (
+                SELECT id
+                FROM users
+                WHERE users.session_token = %s::uuid
+            ) AS disliker_id
     """, (
         session_token,
         session_token,
@@ -38,13 +45,19 @@ def deslike(data: idPostSchema, request: Request):
         session_token,
         data.post_id,
         session_token,
+        session_token,
     ))
 
         result = cursor.fetchone()
 
-        conn.commit()
-
         if result:
+            conn.commit()
+            disliker_id = result[2]
+            if disliker_id:
+                await notify_user(
+                    disliker_id,
+                    f"(Você deu deslike!) Você deu deslike em um post! {date()}",
+                )
             return {
                 "Status": True,
                 "message": "Deslike atualizado!",

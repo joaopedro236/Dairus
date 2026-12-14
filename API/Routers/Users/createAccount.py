@@ -3,6 +3,7 @@ from Schemas.Users.createAccount import createAccountSchema
 from Database.Conn.release_database import release_database
 from Database.Conn.users import connect_database, poolUser
 from Validation.createAccountValidation import createAccountValidation
+
 import uuid
 from Services.recapcha import verify_recaptcha
 from Services.session_cookie import set_session_cookie
@@ -21,7 +22,7 @@ async def createAccount(data: createAccountSchema, request: Request, responseCoo
         recaptcha_valid = await verify_recaptcha(data.recaptcha_token, "create_account")
 
         if not recaptcha_valid:
-            return {"Status": False, "Error": "Security check failed."}
+            return {"Status": False, "Error": "Security check failed."} 
         conn, cursor = connect_database()
         validation = createAccountValidation(data, cursor)
         if validation.get("Status") == False:

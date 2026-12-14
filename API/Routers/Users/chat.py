@@ -3,11 +3,11 @@ import json
 import logging
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
-
+from Services.date import date
 from Database.Conn.chat import connect_database, poolChat
 from Database.Conn.release_database import release_database
 from Services.notification import notification
-
+from Routers.Users.notificationCenter import notify_user
 router = APIRouter()
 connections = {}
 logger = logging.getLogger(__name__)
@@ -115,7 +115,7 @@ async def chat(
         await websocket.send_json({
             "type": "error",
             "message": "Não foi possível carregar o histórico da conversa.",
-        })
+        })  
         await websocket.close(code=1011)
         return
 
@@ -146,6 +146,7 @@ async def chat(
 
         while True:
             raw_message = await websocket.receive_text()
+            
             try:
                 command = json.loads(raw_message)
             except json.JSONDecodeError:
@@ -216,6 +217,19 @@ async def chat(
                     "message": "Não foi possível salvar sua mensagem. Tente novamente.",
                 })
                 continue
+
+            if recipient_id:
+                try:
+                    dateNow = date()
+                    await notify_user(
+                        recipient_id,
+                        f"(Nova mensagem de {user_name}) Você recebeu uma nova mensagem ! {dateNow}",
+                    )
+                except Exception:
+                    logger.exception(
+                        "Could not send in-app chat notification to user %s",
+                        recipient_id,
+                    )
 
             if recipient_id and recipient_id not in connections[room_id]:
                 notification_result = await asyncio.to_thread(
