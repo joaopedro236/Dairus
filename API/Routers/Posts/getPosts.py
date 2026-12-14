@@ -6,8 +6,13 @@ from Database.Conn.redis import redis_client
 import json
 from fastapi.encoders import jsonable_encoder
 from Services.qrcode import get_qrcode
+from LLM.dataset import ALLOWED_CATEGORIES
 router = APIRouter()
 CACHE_TTL = 60
+CATEGORY_INDEX = {
+    category: index
+    for index, category in enumerate(ALLOWED_CATEGORIES)
+}
 
 
 def _include_reposted_status(response, session_token):
@@ -21,6 +26,7 @@ def _include_reposted_status(response, session_token):
         {token for token in owner_session_tokens if token}
     )
     active_by_session_token = {}
+    preference_scores = [0] * len(ALLOWED_CATEGORIES)
     conn_user = None
     cursor_user = None
     if session_token or session_tokens:
@@ -29,7 +35,7 @@ def _include_reposted_status(response, session_token):
             if session_token:
                 cursor_user.execute(
                     """
-                    SELECT session_token, active, reposted
+                    SELECT session_token, active, reposted, feed
                     FROM users
                     WHERE session_token = ANY(%s::uuid[])
                        OR session_token = %s::uuid
@@ -39,24 +45,37 @@ def _include_reposted_status(response, session_token):
             else:
                 cursor_user.execute(
                     """
-                    SELECT session_token, active, reposted
+                    SELECT session_token, active, reposted, feed
                     FROM users
                     WHERE session_token = ANY(%s::uuid[])
                     """,
                     (session_tokens,)
                 )
 
-            for user_session_token, active, reposted in cursor_user.fetchall():
+            for user_session_token, active, reposted, feed in cursor_user.fetchall():
                 user_session_token = str(user_session_token)
                 active_by_session_token[user_session_token] = active
                 if session_token and user_session_token == str(session_token):
                     reposted_ids = set(reposted or [])
+                    preference_scores = [
+                        int(feed[index] or 0) if feed and index < len(feed) else 0
+                        for index in range(len(ALLOWED_CATEGORIES))
+                    ]
         finally:
             release_database(conn_user, cursor_user, poolUser)
 
+    def preference_score(post):
+        category = str(post.get("category") or "").strip().lower()
+        category_index = CATEGORY_INDEX.get(category)
+        if category_index is None:
+            return 0
+        return preference_scores[category_index]
+
+    posts.sort(key=preference_score, reverse=True)
     for post, owner_session_token in zip(posts, owner_session_tokens):
         post["active"] = active_by_session_token.get(owner_session_token, False)
         post["reposted"] = post["id"] in reposted_ids
+        post.pop("category", None)
     return response
 
 
@@ -65,7 +84,7 @@ def getPosts(postsQuantity: int, request: Request):
     connPosts = None
     cursorPosts = None
     session_token = request.cookies.get("user_session_token")
-    cache_key = f"posts:getposts:{postsQuantity}:v4"
+    cache_key = f"posts:getposts:{postsQuantity}:v5"
     cached_response = None
     try:
         cached = redis_client.get(cache_key)
@@ -100,7 +119,8 @@ def getPosts(postsQuantity: int, request: Request):
                 u.active AS user_active,
                 u.session_token AS user_session_token,
                 p.globe,
-                p.globe_locations
+                p.globe_locations,
+                p.category
 
             FROM "Posts" p
 
@@ -161,7 +181,8 @@ def getPosts(postsQuantity: int, request: Request):
                     str(row[14]) if row[14] else None
                 ),
                 "globe": row[15],
-                "globe_locations": row[16]
+                "globe_locations": row[16],
+                "category": row[17],
             }
 
             posts.append(post)

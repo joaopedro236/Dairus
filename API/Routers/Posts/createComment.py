@@ -6,6 +6,7 @@ from Validation.editProfileValidation import editProfileValidation
 from Services.notification import notification
 from Services.date import date
 from Routers.Users.notificationCenter import notify_user
+from Services.preferences import update_user_preferences
 
 router = APIRouter()
 @router.post('/createComment')
@@ -61,6 +62,7 @@ async def createComment(data: createCommentSchema, request:Request):
         owner_id = response[3]
         commenter_id = response[4]
 
+        update_user_preferences(cursor, session_token, data.id)
         conn.commit()
 
         if owner_id:

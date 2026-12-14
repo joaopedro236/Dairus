@@ -5,6 +5,7 @@ from Schemas.Posts.like import idPostSchema
 from Services.notification import notification
 from Services.date import date
 from Routers.Users.notificationCenter import notify_user
+from Services.preferences import update_user_preferences
 
 router = APIRouter()
 
@@ -67,6 +68,8 @@ async def addLike(data: idPostSchema, request: Request):
             owner_id = result[2]
             liker_id = result[3]
 
+            if liked:
+                update_user_preferences(cursor, session_token, data.post_id)
             conn.commit()
             if not liked:
                 notification_result = {"Status": False, "Skipped": "unlike"}

@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from Schemas.Posts.like import idPostSchema
 from Services.date import date
 from Routers.Users.notificationCenter import notify_user
+from Services.preferences import update_user_preferences
 
 router = APIRouter()
 @router.post('/deslike')
@@ -51,6 +52,8 @@ async def deslike(data: idPostSchema, request: Request):
         result = cursor.fetchone()
 
         if result:
+            if result[1]:
+                update_user_preferences(cursor, session_token, data.post_id, -1)
             conn.commit()
             disliker_id = result[2]
             if disliker_id:

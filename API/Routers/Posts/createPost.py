@@ -1,3 +1,4 @@
+import asyncio
 import math
 import re
 from fastapi import APIRouter, File, Form, Form, File, UploadFile, UploadFile, Request
@@ -8,6 +9,8 @@ from Database.Conn.release_database import release_database
 from Validation.editProfileValidation import editProfileValidation
 from Services.date import date
 from Routers.Users.notificationCenter import notify_user
+from LLM.Training import identify_post_type
+from LLM.dataset import ALLOWED_CATEGORIES
 router = APIRouter()
 
 
@@ -24,8 +27,9 @@ async def create_post(
     globe_locations: str | None = Form(None),
 ):
     session_token = request.cookies.get("user_session_token")
+    conn = None
+    cursor = None
     try:
-        conn, cursor = connect_database()
         values = None
         if globe not in (None, "yes", "no"):
             return {"Status": False, "Error": "Opção de globo inválida."}
@@ -86,6 +90,23 @@ async def create_post(
         createPostValidation = editProfileValidation(title, description)
         if not createPostValidation["Status"]:
             return createPostValidation
+
+        classification = await asyncio.to_thread(
+            identify_post_type,
+            title,
+            description,
+        )
+        category = classification.get("type")
+        if not classification.get("Status") or category not in ALLOWED_CATEGORIES:
+            return {
+                "Status": False,
+                "Error": classification.get(
+                    "Error",
+                    "A IA não retornou uma categoria válida para a publicação.",
+                ),
+            }
+
+        conn, cursor = connect_database()
         cursor.execute(
             """
             WITH post AS (
@@ -98,9 +119,10 @@ async def create_post(
                     chart_type,
                     link_qrcode,
                     globe,
-                    globe_locations
+                    globe_locations,
+                    category
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                 RETURNING session_token
             )
             UPDATE users
@@ -118,6 +140,7 @@ async def create_post(
                 linkQrCode if linkQrCode else None,
                 globe_status,
                 globe_locations_value,
+                category,
             ),
         )
 
@@ -133,7 +156,8 @@ async def create_post(
         )
         return {"Status": True}
     except Exception as e:
-        conn.rollback()
+        if conn:
+            conn.rollback()
         return {"Status": False, "Error": str(e)}
     finally:
         release_database(conn, cursor, poolPost)

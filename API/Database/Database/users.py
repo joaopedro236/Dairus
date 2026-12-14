@@ -20,7 +20,8 @@ def database():
         follower_session_token UUID[],
         reposted int[],
         active bool default false,
-        notification text[]
+        notification text[],
+        feed int[] DEFAULT ARRAY[0,0,0,0,0,0]
         )""")
         conn.commit()
     except Exception:

@@ -24,7 +24,8 @@ def database():
             comments text[],
             comments_session_token UUID[],
             globe bool default false,
-            globe_locations text 
+            globe_locations text ,
+            category text
 
         )""")   
        

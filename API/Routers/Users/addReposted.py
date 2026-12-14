@@ -5,6 +5,7 @@ from Schemas.Users.addReposted import addRespostedSchema
 from Services.notification import notification
 from Services.date import date
 from Routers.Users.notificationCenter import notify_user
+from Services.preferences import update_user_preferences
 router = APIRouter()
 @router.post('/addReposted')
 async def addReposted(data: addRespostedSchema,request: Request):
@@ -54,8 +55,10 @@ async def addReposted(data: addRespostedSchema,request: Request):
         if not result:
             return {'Status': False, 'Error': 'Post or user not found'}
 
-        conn.commit()
         reposted, request_user_id, request_user_name, post_owner_id = result
+        if reposted:
+            update_user_preferences(cursor, session_token, data.post_id)
+        conn.commit()
         if reposted and post_owner_id and post_owner_id != request_user_id:
             notification_result = notification(
                 "Alguém republicou sua publicação!",
