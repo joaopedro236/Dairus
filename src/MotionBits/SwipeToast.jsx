@@ -76,7 +76,7 @@ export default function SwipeToast({
     }, remaining.current);
   };
 
-  return (
+  return (  
     <AnimatePresence>
       {open && (
         <motion.div

@@ -170,7 +170,7 @@ export default function PostsActive({ setSelectedPosts, selectedPosts, setErrorM
 
     return (
         <section
-            className={`PostsActive ${selectedPosts != null ? 'flex' : 'hidden'} fixed left-0 z-50`}
+            className={`PostsActive ${selectedPosts != null ? 'flex' : 'hidden'} fixed left-0 z-100`}
             onClick={() => setSelectedPosts(null)}
         >
             <article className="postsContent" onClick={(event) => event.stopPropagation()}>

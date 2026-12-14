@@ -3,9 +3,10 @@
     width: 100%;
     min-height: calc(100dvh - 65px);
     padding: 35px 20px;
-    overflow-y: auto;
+    overflow-y: scroll;
     overflow-x: hidden;
     box-sizing: border-box;
+    
     background: var(--bg-primary);
     color: var(--text-primary);
 }
