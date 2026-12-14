@@ -6,7 +6,7 @@ router = APIRouter()
 active_connections: dict[str, WebSocket] = {}
 
 
-@router.websocket("/notificationCenter/{userID}")
+@router.websocket("/notificationCenter/{user_id}")
 async def notificationCenter(websocket: WebSocket, user_id: str):
     await websocket.accept()
     active_connections[str(user_id)] = websocket
