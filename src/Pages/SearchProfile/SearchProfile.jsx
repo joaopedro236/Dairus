@@ -57,7 +57,7 @@ export default function SearchProfile({ section, setErrorMessage,setProfileActiv
                     if (!loading){
                         addPosts()
                     }
-                }}>{loading ? 'Carregando...' : 'Ver mais posts'}'</p>
+                }}>{loading ? 'Carregando...' : 'Ver mais perfils'}'</p>
             </section>
         </>
     )

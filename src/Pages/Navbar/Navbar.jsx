@@ -105,6 +105,10 @@ export default function Navbar({ userInformations, setSection, setErrorMessage, 
                 <span>Seus likes e deslikes</span>
                 <span className="navbar-navigation-arrow" aria-hidden="true">→</span>
               </a>
+              <a onClick={() => { setIsMenuOpen(false); setSection("NotificationCenter"); }}>
+                <span>Central de Notificação</span>
+                <span className="navbar-navigation-arrow" aria-hidden="true">→</span>
+              </a>
               <a onClick={() => { setIsMenuOpen(false); setSection('SearchProfiles'); }}>
                 <span>Pesquisar Perfils</span>
                 <span className="navbar-navigation-arrow" aria-hidden="true">→</span>
