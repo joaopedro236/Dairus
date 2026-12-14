@@ -35,16 +35,18 @@ async def notify_user(user_id, text: str):
     try:
         conn, cursor = connect_database()
         cursor.execute(
-            """INSERT INTO users (id, notification)
-                VALUES (%s, ARRAY[%s])
-                ON CONFLICT (id)
-                DO UPDATE SET notification = array_append(
-                    COALESCE(users.notification, '{}'),
-                    EXCLUDED.notification[1]
-                );
+            """UPDATE users
+                SET notification = array_append(
+                    COALESCE(notification, '{}'),
+                    %s
+                )
+                WHERE id = %s;
             """,
-            (user_id, text)
+            (text, user_id)
         )
+        if cursor.rowcount == 0:
+            conn.rollback()
+            raise LookupError(f"User {user_id} not found for notification")
         conn.commit()
     finally:
         release_database(conn, cursor,poolUser      )
