@@ -64,7 +64,11 @@ async def followProfile(data: followProfile, request: Request):
                 CASE WHEN updated_target.should_follow THEN 1 ELSE -1 END
             FROM updated_target
             WHERE users.session_token = %s::uuid
-            RETURNING updated_target.id, updated_target.should_follow, users.name;
+            RETURNING
+                updated_target.id,
+                updated_target.should_follow,
+                users.name,
+                users.id;
             """,
             (
                 data.name,
@@ -94,6 +98,10 @@ async def followProfile(data: followProfile, request: Request):
             await notify_user(
                 result[0],
                 f"(Novo seguidor!) {result[2]} começou a seguir você! {date()}",
+            )
+            await notify_user(
+                result[3],
+                f"(Você seguiu um perfil!) Você seguiu o perfil {data.name}! {date()}",
             )
 
         return {"Status": True, "notification": notification_result}

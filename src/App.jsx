@@ -141,6 +141,7 @@ function App() {
     const profiles = await getProfilesRequisition({
       setErrorMessage,
       setProfiles: () => { },
+      profilesQuantity: 50,
       setLoading: () => { }
     });
     const updatedProfile = profiles?.find(
