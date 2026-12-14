@@ -64,7 +64,7 @@ async def followProfile(data: followProfile, request: Request):
                 CASE WHEN updated_target.should_follow THEN 1 ELSE -1 END
             FROM updated_target
             WHERE users.session_token = %s::uuid
-            RETURNING updated_target.id, updated_target.should_follow;
+            RETURNING updated_target.id, updated_target.should_follow, users.name;
             """,
             (
                 data.name,
@@ -83,16 +83,20 @@ async def followProfile(data: followProfile, request: Request):
         conn.commit()
         if not result:
             return {"Status": False, "Error": "Post or user not found"}
-        if result[0] and result[1] :
+        if result[0] and result[1]:
             notification_result = notification(
-                "Novo Seguidor!", result[0]
+                f"{result[2]} começou a seguir você!",
+                result[0]
             )
         else:
-            notification_result = {"Status": False, "Error": "Post owner not found"}
-        if result[0]:
-            await notify_user(result[0], f"(Você seguiu um perfil!) Você seguiu o {data.name}! {date()}")
+            notification_result = {"Status": False, "Skipped": "unfollow"}
+        if result[0] and result[1]:
+            await notify_user(
+                result[0],
+                f"(Novo seguidor!) {result[2]} começou a seguir você! {date()}",
+            )
 
-        return {"Status": True}
+        return {"Status": True, "notification": notification_result}
     except Exception as e:
         return {"Status": False, "Error": str(e)}
     finally:

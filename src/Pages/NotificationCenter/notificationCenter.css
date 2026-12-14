@@ -2,22 +2,84 @@
     width: 100%;
     max-width: 1100px;
     margin: 0 auto;
-    padding: 32px 24px;
+    padding: 36px 28px;
     box-sizing: border-box;
 }
 
-.notificationCenter > header,
-.notificationCenter > p,
-.notificationCenter > ul {
+.notificationCenter > header {
     width: 100%;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.notificationCenter h1 {
+    color: var(--text-primary);
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 700;
 }
 
 .notificationCenter > ul {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
     max-width: none;
+    padding: 0;
+    list-style: none;
+}
+
+.notificationCenter > ul > li {
+    width: 100%;
+    padding: 18px 20px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    box-shadow: var(--shadow);
+    transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.notificationCenter > ul > li:hover {
+    border-color: var(--focus-color);
+    transform: translateY(-1px);
+}
+
+.notificationCenter > ul > li > div {
+    gap: 12px;
+}
+
+.notificationCenter > ul > li strong {
+    color: var(--text-primary);
+    font-size: 15px;
+}
+
+.notificationCenter > ul > li span {
+    color: var(--text-gray);
+    white-space: nowrap;
+}
+
+.notificationCenter > ul > li p {
+    margin-top: 6px;
+    color: var(--text-gray);
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.notificationCenter > p {
+    width: 100%;
+    padding: 36px 20px;
+    border: 1px dashed var(--border-color);
+    border-radius: 14px;
+    color: var(--text-gray);
+    text-align: center;
 }
 
 @media (max-width: 640px) {
     .notificationCenter {
-        padding: 20px 14px;
+        padding: 24px 14px;
+    }
+
+    .notificationCenter > ul > li {
+        padding: 15px;
     }
 }
